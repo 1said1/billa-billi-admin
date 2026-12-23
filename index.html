@@ -562,6 +562,7 @@ hi:{
  subBlockedDone:"Sub-admin block ho gaya. Access turant band hai.",
  subUnblockedDone:"Sub-admin wapas chalu ho gaya.",
  subPermsSaveBtn:"Permissions save karo", subPermsSaved:"Permissions badal gayi ✅ Agli baar panel khulte hi laagu hongi.",
+ subPermsNotSaved:"⚠️ Kuch permission Save nahi hui: {list}. Backend mein woh switch abhi nahi aaya hai — pehle backend-ban-permission-fix.sql Supabase SQL Editor mein Run karo, phir tick karke dobara Save karo.",
  subSqlMissing:"Sub-admin system ke liye pehle backend-sub-admins.sql Supabase SQL Editor mein Run karo. Uske baad ye tab chalega.",
  subCatL:"Category / Tag (sirf pehchan ke liye)", subCatNone:"Koi tag nahi",
  subCatCustom:"Apna tag likho…", subCatCustomL:"Apna tag",
@@ -866,6 +867,7 @@ en:{
  subBlockedDone:"Sub-admin blocked. Access has stopped at once.",
  subUnblockedDone:"Sub-admin reactivated.",
  subPermsSaveBtn:"Save permissions", subPermsSaved:"Permissions changed ✅ They apply the next time the panel opens.",
+ subPermsNotSaved:"⚠️ Some permissions did not save: {list}. That switch has not reached the backend yet — first run backend-ban-permission-fix.sql in the Supabase SQL Editor, then tick and Save again.",
  subSqlMissing:"For the sub-admin system, first run backend-sub-admins.sql in the Supabase SQL Editor. Then this tab will work.",
  subCatL:"Category / Tag (for identification only)", subCatNone:"No tag",
  subCatCustom:"Write your own tag…", subCatCustomL:"Your own tag",
@@ -2679,9 +2681,22 @@ async function createSubAdmin(){
     : tagFail ? t("subCreatedTagFail") : t("subCreated"));
 }
 async function saveSubPerms(id){
-  await rpc("admin_set_sub_admin_permissions",
-    {p_user_id:id, p_permissions:readPerms("sub-"+id)});
-  await loadSubAdmins(); msg(t("subPermsSaved"));
+  const wanted = readPerms("sub-"+id);
+  let saved = null;
+  try{
+    saved = await rpc("admin_set_sub_admin_permissions",
+      {p_user_id:id, p_permissions:wanted});
+  }catch(e){ msg(t("errorPrefix") + e.message); return; }
+  await loadSubAdmins();
+  // Backend permission list saaf karke wapas bhejta hai. Tick kiya hua
+  // switch wapas na aaye toh woh backend mein hai hi nahi (SQL Run
+  // nahi hua) — chup-chaap "save ho gaya" mat bolo, saaf batao.
+  const missing = PERMS.filter(k=>wanted[k] && !(saved && saved[k] === true));
+  if(missing.length){
+    msg(t("subPermsNotSaved",{list:missing.map(k=>t("perm_"+k)).join(", ")}));
+    return;
+  }
+  msg(t("subPermsSaved"));
 }
 async function saveSubName(id){
   const el = $("sub-"+id+"-name");
