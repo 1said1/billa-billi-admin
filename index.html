@@ -314,11 +314,12 @@ const T = {
  anonymous:" (anonymous/guest)", revealBtn:"Show full (will be logged)",
  emailConfirmYes:"Confirmed", emailConfirmNo:"Not confirmed", preference:"Preference",
  verifiedYes:"✓ Verified — ", notVerified:"Not verified.", decision:"Decision: ",
- revokeVerifyBtn:"Revoke verification", revokeVerifyReasonPh:"Reason (optional, the user may see it)",
+ revokeVerifyBtn:"Revoke verification", revokeVerifyReasonPh:"Reason for revoke (required, the user may see it)",
+ revokeVerifyReasonRequired:"Write the reason for the verification revoke first — it will not happen without a reason.",
  revokeVerifyNote:"Revoking removes the ✓ badge and verification benefits at once. The user will have to do selfie verification again.",
  revokeVerifyConfirm:"Revoke this user's verification? The ✓ badge will be removed and they will have to verify again.",
  revokeVerifyDone:"Verification revoked. It has been written to the Admin Log.",
- revokeVerifySqlMissing:"First run backend-verification-revoke.sql in the Supabase SQL Editor, then this button will work.",
+ revokeVerifySqlMissing:"First run backend-verification-revoke-permission.sql in the Supabase SQL Editor, then this button will work.",
  safetyReports:"Safety — reports on this ID ({n})", reportedBy:"Reported by: ",
  adminNote:"Admin note: ", reportsGiven:"Reports made by this user ({n})",
  blockedLine:"Blocked: {a} · Blocked by: {b}", banReason:"Ban reason: ",
@@ -830,7 +831,9 @@ async function revealEmail(id){
   $("emailBox").textContent = email || "—";
 }
 async function revokeVerification(id){
-  const reason = $("revokeVerifyReason")?.value.trim() || null;
+  if(!can("verification")) return;
+  const reason = ($("revokeVerifyReason")?.value||"").trim();
+  if(!reason){ msg(t("revokeVerifyReasonRequired")); $("revokeVerifyReason")?.focus(); return; }
   if(!confirm(t("revokeVerifyConfirm"))) return;
   try{
     await rpc("admin_revoke_verification",{p_user_id:id,p_reason:reason});
@@ -2418,7 +2421,7 @@ async function loadLog(){
   $("tab-log").innerHTML = `<div class="card"><h2>Admin Log</h2>` +
     (rows.length?`<table><tr><th>${t("colWhen")}</th>${whoReady?`<th>${t("colWho")}</th>`:""}<th>${t("colAction")}</th><th>${t("colTarget")}</th><th>${t("colDetail")}</th></tr>`+
       rows.map(r=>`<tr><td class="small">${dt(r.created_at)}</td>${whoReady?whoCell(r):""}<td>${esc(r.action)}</td>
-      <td class="small">${esc(r.target_id||"")}</td><td class="small">${esc(String(r.detail||"").replace(/(^|[\s·—-])wajah:/gi,"$1reason:"))}</td></tr>`).join("")+"</table>"
+      <td class="small">${esc(r.target_id||"")}</td><td class="small">${esc(String(r.detail||"").replace(/wajah\s*:/gi,"reason:").replace(/· naam: /g,"· name: ").replace(/\(koi nahi\)/g,"(none)").replace(/, asal ₹/g,", actual ₹").replace(/keemat ₹/g,"price ₹").replace(/premium din/g,"premium days"))}</td></tr>`).join("")+"</table>"
     :"<p class='muted'>"+t("logEmpty")+"</p>")+"</div>";
 }
 // Password: change it from Settings, or by email recovery from the
