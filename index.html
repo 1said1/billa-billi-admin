@@ -118,6 +118,11 @@ hi:{
  anonymous:" (anonymous/guest)", revealBtn:"Poora dekho (log hoga)",
  emailConfirmYes:"Confirm hai", emailConfirmNo:"Confirm nahi", preference:"Pasand",
  verifiedYes:"✓ Verified — ", notVerified:"Verified nahi hai.", decision:"Faisla: ",
+ revokeVerifyBtn:"Verification revoke karo", revokeVerifyReasonPh:"Wajah (optional, user ko dikh sakti hai)",
+ revokeVerifyNote:"Revoke karte hi ✓ tag aur verification ke fayde hat jayenge. User ko dobara selfie verification karna hoga.",
+ revokeVerifyConfirm:"Is user ka verification revoke karein? ✓ tag hat jayega aur dobara verification karna hoga.",
+ revokeVerifyDone:"Verification revoke ho gaya. Admin Log mein likh gaya.",
+ revokeVerifySqlMissing:"Pehle backend-verification-revoke.sql Supabase SQL Editor mein Run karo, phir ye button chalega.",
  safetyReports:"Safety — is ID par reports ({n})", reportedBy:"Report karne wala: ",
  adminNote:"Admin note: ", reportsGiven:"Is user ne reports ki ({n})",
  blockedLine:"Block kiya: {a} ko · Ise block kiya: {b} ne", banReason:"Ban reason: ",
@@ -146,14 +151,31 @@ hi:{
  reportBanConfirm:"Reported user ko ban karein?", reportDismissConfirm:"Report dismiss karein?",
  reportBanNote:"Report par ban (admin website)", reportDismissNote:"Report dismiss (admin website)",
  offerNowOn:"Abhi offer <b>ON hai</b>.", offerNowOff:"Abhi offer <b>OFF hai</b>.",
- offerDesc:"ON: Weekly <s>₹49</s> ₹10 · Monthly <s>₹199</s> ₹30 · Yearly <s>₹2,299</s> ₹280 · Lifetime <s>₹6,999</s> ₹1,000<br>OFF: sirf asal keemat ₹49 / ₹199 / ₹2,299 / ₹6,999. Koi date deadline nahi — jab tum band karo tab band.<br>Pehle kharid chuke users ka premium nahi katega. Pehla period offer, renewal asal keemat.",
+ offerDesc:"ON: offer keemat lagegi, asal keemat kata hua dikhega. OFF: sirf asal keemat. Koi date deadline nahi — jab tum band karo tab band.<br>Pehle kharid chuke users ka premium nahi katega. Pehla period offer, renewal asal keemat.",
  offerBtnOff:"Offer OFF karo", offerBtnOn:"Offer ON karo",
  offerOnConfirm:"Launching Offer ON karein?",
  offerOffConfirm:"Offer band karne par naye khariddar ko asal keemat lagegi, pakka?",
  offerOnDone:"Offer ON ho gaya 🎉", offerOffDone:"Offer OFF ho gaya.",
+ editOffersH:"✏️ Keemat badlo — maujooda offers",
+ editOffersNote:"Naam, offer keemat, asal keemat aur din badal kar Save dabao. App mein dikhana band karna ho toh \"App mein dikhao\" hata do. Har badlav Admin Log mein jayega.",
+ offerName:"Offer ka naam", offerPrice:"Offer keemat (₹)", actualPrice:"Asal keemat (₹)",
+ daysLabel:"Kitne din (0 = Lifetime)", showInApp:"App mein dikhao", saveBtn:"Save karo",
+ newOfferH:"➕ Naya offer banao",
+ newOfferNote:"Naam, keemat aur kitne din — bas itna bharo. Asal keemat khaali chhodo toh offer keemat hi asal hogi (koi % OFF nahi dikhega).",
+ offerNamePh:"Jaise: Sunday Boost", offerPricePh:"Offer keemat ₹, jaise 99",
+ actualPricePh:"Asal keemat ₹ (optional), jaise 299", daysPh:"Din, jaise 3 (0 = Lifetime)",
+ createBtn:"Offer banao", offerCreated:"Naya offer ban gaya 🎉 App ke paywall mein dikhega.",
+ offerUpdated:"Keemat badal gayi ✅ App ke paywall mein nayi keemat dikhegi.",
+ offerInvalid:"Naam kam se kam 2 akshar, offer keemat kam se kam ₹1, asal keemat offer se kam nahi, aur din 0 se 3650 ke beech rakho.",
+ offerSqlMissing:"Offer add/edit ke liye pehle backend-admin-offers.sql Supabase SQL Editor mein Run karo. Tab tak sirf ON/OFF chalega.",
+ appPriceNote:"Keemat badalte hi app ke paywall mein nayi keemat dikhegi (paywall dobara khulne par). Iske liye app ka naya version (APK) ek baar lagna zaroori hai.",
+ playNote:"Dhyaan: ye app mein dikhne wali keemat hai. Asli paisa Google Play se katega — Play Console mein bhi wahi product/keemat banana hoga, wahan ki keemat apne aap nahi badlegi.",
+ lifetimeWord:"Lifetime", daysWord:"din",
+ createConfirm:"Naya offer banayein? Ye app ke paywall mein dikhne lagega.",
+ updateConfirm:"Is offer ki keemat badlein? App mein nayi keemat dikhne lagegi.",
  colWhen:"Kab", colAction:"Action", colTarget:"Kis par", colDetail:"Detail",
  logEmpty:"Abhi log khaali hai.",
- status:{pending:"Pending",approved:"Approved",rejected:"Rejected",active:"Active",cancelled:"Cancelled",open:"Open",reviewing:"Reviewing",actioned:"Actioned",dismissed:"Dismissed",expired:"Expired"},
+ status:{pending:"Pending",approved:"Approved",rejected:"Rejected",revoked:"Revoked",active:"Active",cancelled:"Cancelled",open:"Open",reviewing:"Reviewing",actioned:"Actioned",dismissed:"Dismissed",expired:"Expired"},
  plan:{weekly:"Weekly",monthly:"Monthly",yearly:"Yearly",lifetime:"Lifetime",custom:"Custom"}
 },
 en:{
@@ -177,6 +199,11 @@ en:{
  anonymous:" (anonymous/guest)", revealBtn:"Show full (will be logged)",
  emailConfirmYes:"Confirmed", emailConfirmNo:"Not confirmed", preference:"Preference",
  verifiedYes:"✓ Verified — ", notVerified:"Not verified.", decision:"Decision: ",
+ revokeVerifyBtn:"Revoke verification", revokeVerifyReasonPh:"Reason (optional, the user may see it)",
+ revokeVerifyNote:"Revoking removes the ✓ badge and verification benefits at once. The user will have to do selfie verification again.",
+ revokeVerifyConfirm:"Revoke this user's verification? The ✓ badge will be removed and they will have to verify again.",
+ revokeVerifyDone:"Verification revoked. It has been written to the Admin Log.",
+ revokeVerifySqlMissing:"First run backend-verification-revoke.sql in the Supabase SQL Editor, then this button will work.",
  safetyReports:"Safety — reports on this ID ({n})", reportedBy:"Reported by: ",
  adminNote:"Admin note: ", reportsGiven:"Reports made by this user ({n})",
  blockedLine:"Blocked: {a} · Blocked by: {b}", banReason:"Ban reason: ",
@@ -205,14 +232,31 @@ en:{
  reportBanConfirm:"Ban the reported user?", reportDismissConfirm:"Dismiss this report?",
  reportBanNote:"Banned on report (admin website)", reportDismissNote:"Report dismissed (admin website)",
  offerNowOn:"The offer is <b>ON</b> right now.", offerNowOff:"The offer is <b>OFF</b> right now.",
- offerDesc:"ON: Weekly <s>₹49</s> ₹10 · Monthly <s>₹199</s> ₹30 · Yearly <s>₹2,299</s> ₹280 · Lifetime <s>₹6,999</s> ₹1,000<br>OFF: only the actual prices ₹49 / ₹199 / ₹2,299 / ₹6,999. No date deadline — it stays until you turn it off.<br>Premium of users who already bought will not be cut. First period at offer price, renewal at actual price.",
+ offerDesc:"ON: the offer price applies and the actual price shows struck through. OFF: only the actual price. No date deadline — it stays until you turn it off.<br>Premium of users who already bought will not be cut. First period at offer price, renewal at actual price.",
  offerBtnOff:"Turn offer OFF", offerBtnOn:"Turn offer ON",
  offerOnConfirm:"Turn the Launching Offer ON?",
  offerOffConfirm:"After turning the offer off, new buyers will pay the actual price. Sure?",
  offerOnDone:"Offer turned ON 🎉", offerOffDone:"Offer turned OFF.",
+ editOffersH:"✏️ Change prices — existing offers",
+ editOffersNote:"Change the name, offer price, actual price or days and press Save. Untick \"Show in app\" to hide it from the app. Every change goes to the Admin Log.",
+ offerName:"Offer name", offerPrice:"Offer price (₹)", actualPrice:"Actual price (₹)",
+ daysLabel:"How many days (0 = Lifetime)", showInApp:"Show in app", saveBtn:"Save",
+ newOfferH:"➕ Create a new offer",
+ newOfferNote:"Just fill the name, price and how many days. Leave the actual price empty and the offer price becomes the actual price (no % OFF will show).",
+ offerNamePh:"For example: Sunday Boost", offerPricePh:"Offer price ₹, for example 99",
+ actualPricePh:"Actual price ₹ (optional), for example 299", daysPh:"Days, for example 3 (0 = Lifetime)",
+ createBtn:"Create offer", offerCreated:"New offer created 🎉 It will show on the app paywall.",
+ offerUpdated:"Price changed ✅ The new price will show on the app paywall.",
+ offerInvalid:"Keep the name at least 2 characters, offer price at least ₹1, actual price not below the offer price, and days between 0 and 3650.",
+ offerSqlMissing:"To add/edit offers, first run backend-admin-offers.sql in the Supabase SQL Editor. Until then only ON/OFF will work.",
+ appPriceNote:"As soon as you change a price, the new price shows on the app paywall (when it is opened again). For this, the new app version (APK) must be installed once.",
+ playNote:"Note: this is the price shown in the app. Real money is charged by Google Play — the same product/price must also be created in Play Console; the price there does not change on its own.",
+ lifetimeWord:"Lifetime", daysWord:"days",
+ createConfirm:"Create this new offer? It will start showing on the app paywall.",
+ updateConfirm:"Change this offer's price? The new price will start showing in the app.",
  colWhen:"When", colAction:"Action", colTarget:"Target", colDetail:"Detail",
  logEmpty:"The log is empty for now.",
- status:{pending:"Pending",approved:"Approved",rejected:"Rejected",active:"Active",cancelled:"Cancelled",open:"Open",reviewing:"Reviewing",actioned:"Actioned",dismissed:"Dismissed",expired:"Expired"},
+ status:{pending:"Pending",approved:"Approved",rejected:"Rejected",revoked:"Revoked",active:"Active",cancelled:"Cancelled",open:"Open",reviewing:"Reviewing",actioned:"Actioned",dismissed:"Dismissed",expired:"Expired"},
  plan:{weekly:"Weekly",monthly:"Monthly",yearly:"Yearly",lifetime:"Lifetime",custom:"Custom"}
 }};
 function t(k,v){ let s=(T[lang][k] ?? T.hi[k] ?? k); if(v) for(const x in v) s=s.replaceAll("{"+x+"}", v[x]); return s; }
@@ -344,6 +388,11 @@ async function openUser(id){
 
     <h3>Verification</h3>
     <p>${u.is_verified?t("verifiedYes")+dt(u.verified_at):t("notVerified")}</p>
+    ${u.is_verified?`<p class="muted small">${t("revokeVerifyNote")}</p>
+    <div class="row">
+      <div style="flex:2;min-width:200px"><input id="revokeVerifyReason" maxlength="300" placeholder="${t("revokeVerifyReasonPh")}"></div>
+      <button class="red" onclick="revokeVerification('${u.user_id}')">${t("revokeVerifyBtn")}</button>
+    </div>`:""}
     ${list(u.verification_history,v=>`<div class="small">${dt(v.created_at)} — <b>${esc(st(v.status))}</b>${v.reason?" · "+esc(v.reason):""}${v.reviewed_at?" · "+t("decision")+dt(v.reviewed_at):""}</div>`)}
 
     <h3>${t("safetyReports",{n:(u.reports_received||[]).length})}</h3>
@@ -385,6 +434,18 @@ async function openUser(id){
 async function revealEmail(id){
   const email = await rpc("admin_reveal_email",{p_user_id:id});
   $("emailBox").textContent = email || "—";
+}
+async function revokeVerification(id){
+  const reason = $("revokeVerifyReason")?.value.trim() || null;
+  if(!confirm(t("revokeVerifyConfirm"))) return;
+  try{
+    await rpc("admin_revoke_verification",{p_user_id:id,p_reason:reason});
+  }catch(e){
+    const missing = /admin_revoke_verification|schema cache|function/i.test(e.message);
+    msg(t("errorPrefix") + e.message + (missing ? "\n\n" + t("revokeVerifySqlMissing") : ""));
+    return;
+  }
+  await openUser(id); msg(t("revokeVerifyDone"));
 }
 async function giftPremium(id){
   const plan=$("giftPlan").value, days=parseInt($("giftDays").value)||null;
@@ -473,13 +534,96 @@ async function reviewReport(id, ban){
     p_note:ban?t("reportBanNote"):t("reportDismissNote")});
   loadReports();
 }
+const inr = n => "₹" + Number(n||0).toLocaleString("en-IN");
+const offPct = o => o.actual_price_inr > o.offer_price_inr
+  ? Math.round((1 - o.offer_price_inr/o.actual_price_inr)*100) + "% OFF" : "";
+const daysText = o => o.days === 0 ? t("lifetimeWord") : o.days + " " + t("daysWord");
+function offerFields(prefix, o){
+  o = o || {};
+  return `<div class="row">
+    <div style="flex:2;min-width:160px"><label class="small muted">${t("offerName")}</label>
+      <input id="${prefix}-name" value="${esc(o.name||"")}" placeholder="${t("offerNamePh")}"></div>
+    <div style="flex:1;min-width:120px"><label class="small muted">${t("offerPrice")}</label>
+      <input id="${prefix}-offer" type="number" min="1" step="1" value="${esc(o.offer_price_inr ?? "")}" placeholder="${t("offerPricePh")}"></div>
+    <div style="flex:1;min-width:120px"><label class="small muted">${t("actualPrice")}</label>
+      <input id="${prefix}-actual" type="number" min="1" step="1" value="${esc(o.actual_price_inr ?? "")}" placeholder="${t("actualPricePh")}"></div>
+    <div style="flex:1;min-width:120px"><label class="small muted">${t("daysLabel")}</label>
+      <input id="${prefix}-days" type="number" min="0" max="3650" step="1" value="${esc(o.days ?? "")}" placeholder="${t("daysPh")}"></div>
+  </div>`;
+}
+function readOffer(prefix, actualOptional){
+  const name = $(prefix+"-name").value.trim();
+  const offer = parseInt($(prefix+"-offer").value, 10);
+  const actualRaw = $(prefix+"-actual").value.trim();
+  const actual = actualRaw === "" && actualOptional ? offer : parseInt(actualRaw, 10);
+  const days = parseInt($(prefix+"-days").value, 10);
+  if(name.length < 2 || name.length > 40 || !(offer >= 1) ||
+     !(actual >= offer) || !(days >= 0 && days <= 3650)) return null;
+  return {name, offer, actual, days};
+}
 async function loadOffer(){
-  const s = await rpc("admin_dashboard_stats");
-  $("tab-offer").innerHTML = `<div class="card"><h2>🎉 Launching Offer</h2>
-    <p>${s.offer_active?t("offerNowOn"):t("offerNowOff")}</p>
+  let data = null;
+  try{ data = await rpc("admin_list_offers"); }catch(e){ data = null; }
+  if(!data){
+    // backend-admin-offers.sql abhi Run nahi hua — purana ON/OFF hi dikhao.
+    const s = await rpc("admin_dashboard_stats");
+    $("tab-offer").innerHTML = `<div class="card"><h2>🎉 Launching Offer</h2>
+      <p>${s.offer_active?t("offerNowOn"):t("offerNowOff")}</p>
+      <p class="muted">${t("offerDesc")}</p>
+      <p class="muted">⚠️ ${t("offerSqlMissing")}</p>
+      <button class="switch ${s.offer_active?"red":"green"}" onclick="setOffer(${!s.offer_active})">
+        ${s.offer_active?t("offerBtnOff"):t("offerBtnOn")}</button></div>`;
+    return;
+  }
+  const offers = data.offers || [];
+  const summary = offers.filter(o=>o.is_active).map(o =>
+    `${esc(o.name)} <s>${inr(o.actual_price_inr)}</s> <b>${inr(o.offer_price_inr)}</b>` +
+    (offPct(o) ? ` (${offPct(o)})` : "") + ` · ${daysText(o)}`).join("<br>");
+  $("tab-offer").innerHTML = `
+  <div class="card"><h2>🎉 Launching Offer</h2>
+    <p>${data.offer_active?t("offerNowOn"):t("offerNowOff")}</p>
     <p class="muted">${t("offerDesc")}</p>
-    <button class="switch ${s.offer_active?"red":"green"}" onclick="setOffer(${!s.offer_active})">
-      ${s.offer_active?t("offerBtnOff"):t("offerBtnOn")}</button></div>`;
+    ${summary?`<p>${summary}</p>`:""}
+    <button class="switch ${data.offer_active?"red":"green"}" onclick="setOffer(${!data.offer_active})">
+      ${data.offer_active?t("offerBtnOff"):t("offerBtnOn")}</button>
+    <p class="muted small">${t("appPriceNote")}<br>${t("playNote")}</p></div>
+
+  <div class="card"><h2>${t("editOffersH")}</h2>
+    <p class="muted small">${t("editOffersNote")}</p>
+    ${offers.map(o=>`<div class="card" style="margin:8px 0">
+      <b>${esc(o.name)}</b> ${offPct(o)?`<span class="badge yellow">${offPct(o)}</span>`:""}
+      ${o.is_active?"":`<span class="badge red">OFF</span>`}
+      <span class="muted small">· ${daysText(o)}</span>
+      ${offerFields("off-"+o.id, o)}
+      <div class="row" style="align-items:center">
+        <label class="small"><input id="off-${esc(o.id)}-active" type="checkbox"
+          style="width:auto;margin:0 6px 0 0" ${o.is_active?"checked":""}>${t("showInApp")}</label>
+        <button class="yellow" onclick="saveOffer('${esc(o.id)}')">${t("saveBtn")}</button>
+      </div></div>`).join("")}
+  </div>
+
+  <div class="card"><h2>${t("newOfferH")}</h2>
+    <p class="muted small">${t("newOfferNote")}</p>
+    ${offerFields("new", null)}
+    <button class="green" onclick="createOffer()">${t("createBtn")}</button>
+  </div>`;
+}
+async function saveOffer(id){
+  const v = readOffer("off-"+id, false);
+  if(!v){ msg(t("offerInvalid")); return; }
+  if(!confirm(t("updateConfirm"))) return;
+  await rpc("admin_update_offer",{p_id:id, p_name:v.name,
+    p_offer_price_inr:v.offer, p_actual_price_inr:v.actual,
+    p_days:v.days, p_is_active:$("off-"+id+"-active").checked});
+  await loadOffer(); msg(t("offerUpdated"));
+}
+async function createOffer(){
+  const v = readOffer("new", true);
+  if(!v){ msg(t("offerInvalid")); return; }
+  if(!confirm(t("createConfirm"))) return;
+  await rpc("admin_create_offer",{p_name:v.name,
+    p_offer_price_inr:v.offer, p_actual_price_inr:v.actual, p_days:v.days});
+  await loadOffer(); msg(t("offerCreated"));
 }
 async function setOffer(active){
   if(!confirm(active?t("offerOnConfirm"):t("offerOffConfirm"))) return;
@@ -499,4 +643,3 @@ enter().catch(()=>{});
 </script>
 </body>
 </html>
-
