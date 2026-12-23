@@ -60,6 +60,7 @@ h1{margin:8px 0}h2{margin:6px 0 12px}h3{margin:16px 0 8px}
 <button data-t="verify" onclick="show('verify')">🛡️ Verification</button>
 <button data-t="reports" onclick="show('reports')">🚩 Reports Inbox</button>
 <button data-t="offer" onclick="show('offer')">🎉 Offer</button>
+<button data-t="push" onclick="show('push')">🔔 Push</button>
 <button data-t="log" onclick="show('log')">Admin Log</button>
 </nav>
 
@@ -80,6 +81,7 @@ h1{margin:8px 0}h2{margin:6px 0 12px}h3{margin:16px 0 8px}
 <div id="tab-verify" class="hide"></div>
 <div id="tab-reports" class="hide"></div>
 <div id="tab-offer" class="hide"></div>
+<div id="tab-push" class="hide"></div>
 <div id="tab-log" class="hide"></div>
 </section>
 </div>
@@ -175,6 +177,35 @@ hi:{
  updateConfirm:"Is offer ki keemat badlein? App mein nayi keemat dikhne lagegi.",
  colWhen:"Kab", colAction:"Action", colTarget:"Kis par", colDetail:"Detail",
  logEmpty:"Abhi log khaali hai.",
+ pushH:"🔔 Push Notification bhejo",
+ pushNote:"Sirf permission diye hue users ko jayega. Din mein max 2 marketing notification, raat 11 se subah 8 baje (IST) tak nahi, jhootha message bilkul nahi — ye rules database mein pakke hain.",
+ pushReadyH:"🎉 Ek-tap Launching Offer",
+ pushReadyNote:"Ready notification bhar jayega, tap karne par app mein paywall khulega. Bhejne se pehle preview aur confirm hoga.",
+ pushReadyBtn:"Launching Offer wala bharo",
+ pushReadyTitle:"🎉 Launching Offer aa gaya!",
+ pushReadyBody:"Premium sirf ₹10 se shuru — Weekly ₹10, Monthly ₹30. Offer band hone se pehle le lo!",
+ pushTitleL:"Title (max 80 akshar)", pushTitlePh:"Jaise: Naya match aaya hai 💘",
+ pushBodyL:"Message (max 240 akshar)", pushBodyPh:"Jaise: Kisi ne tumhe Deal diya hai, app khol ke dekho!",
+ pushAudienceL:"Kisko bhejna hai",
+ audAll:"Sab users", audFree:"Free users", audPremium:"Premium users",
+ audVerified:"Verified users", audBilla:"Sirf Billa", audBilli:"Sirf Billi", audCity:"Ek sheher",
+ pushCityL:"Sheher (sirf sheher wale option par)", pushCityPh:"Jaise: Gurugram",
+ pushScreenL:"Tap karne par kya khule",
+ scrPaywall:"Paywall (Premium/Offer)", scrChats:"Chats", scrSwipe:"Swipe (home)", scrMe:"Me page",
+ pushPreviewBtn:"Preview dekho", pushSendBtn:"Notification bhejo",
+ pushPreviewLine:"{users} users ke {devices} devices ko jayega. Aaj {today}/2 marketing bheje ja chuke hain.",
+ pushBlockedNight:"⛔ Raat 11 se subah 8 baje tak notification nahi bhej sakte.",
+ pushBlockedLimit:"⛔ Aaj ke 2 marketing notification ho gaye, kal bhejo.",
+ pushBlockedNone:"⛔ Is audience mein permission wala koi device nahi hai. Pehle users ko naya APK dekar notification ON karwana hoga.",
+ pushInvalid:"Title aur message bharo (title max 80, message max 240 akshar). Sheher wale option par sheher bhi likho.",
+ pushConfirm:"Pakka bhejein? {users} users ke {devices} devices ko ye notification jayega.",
+ pushSent:"Notification bhej diya 🔔 {n} devices ko gaya. History mein sent/failed dikhega.",
+ pushNoRecipients:"Koi device nahi mila, kuch nahi bheja.",
+ pushHistoryH:"Bheje hue notifications",
+ pushHistoryEmpty:"Abhi koi notification nahi bheja.",
+ pushSqlMissing:"Push ke liye pehle backend-push-notifications.sql Supabase SQL Editor mein Run karo. Uske baad ye tab chalega.",
+ pushFcmNote:"Dhyaan: Android par asli delivery ke liye Expo/EAS mein FCM credentials lagne honge. Uske bina history mein failed dikhega.",
+ pushStatus:{sending:"Bhej rahe hain…",sent:"Bhej diya",partial:"Kuch gaya, kuch fail",failed:"Fail ho gaya"},
  status:{pending:"Pending",approved:"Approved",rejected:"Rejected",revoked:"Revoked",active:"Active",cancelled:"Cancelled",open:"Open",reviewing:"Reviewing",actioned:"Actioned",dismissed:"Dismissed",expired:"Expired"},
  plan:{weekly:"Weekly",monthly:"Monthly",yearly:"Yearly",lifetime:"Lifetime",custom:"Custom"}
 },
@@ -256,6 +287,35 @@ en:{
  updateConfirm:"Change this offer's price? The new price will start showing in the app.",
  colWhen:"When", colAction:"Action", colTarget:"Target", colDetail:"Detail",
  logEmpty:"The log is empty for now.",
+ pushH:"🔔 Send a Push Notification",
+ pushNote:"It only goes to users who gave permission. Maximum 2 marketing notifications a day, never between 11 pm and 8 am IST, and never a false message — these rules are locked in the database.",
+ pushReadyH:"🎉 One-tap Launching Offer",
+ pushReadyNote:"Fills a ready notification; tapping it opens the paywall in the app. You will preview and confirm before sending.",
+ pushReadyBtn:"Fill the Launching Offer one",
+ pushReadyTitle:"🎉 The Launching Offer is here!",
+ pushReadyBody:"Premium starts at just ₹10 — Weekly ₹10, Monthly ₹30. Grab it before the offer ends!",
+ pushTitleL:"Title (max 80 characters)", pushTitlePh:"For example: You have a new match 💘",
+ pushBodyL:"Message (max 240 characters)", pushBodyPh:"For example: Someone gave you a Deal, open the app and see!",
+ pushAudienceL:"Who should get it",
+ audAll:"All users", audFree:"Free users", audPremium:"Premium users",
+ audVerified:"Verified users", audBilla:"Only Billa", audBilli:"Only Billi", audCity:"One city",
+ pushCityL:"City (only for the city option)", pushCityPh:"For example: Gurugram",
+ pushScreenL:"What opens on tap",
+ scrPaywall:"Paywall (Premium/Offer)", scrChats:"Chats", scrSwipe:"Swipe (home)", scrMe:"Me page",
+ pushPreviewBtn:"Show preview", pushSendBtn:"Send notification",
+ pushPreviewLine:"It will go to {devices} devices of {users} users. {today}/2 marketing notifications sent today.",
+ pushBlockedNight:"⛔ Notifications cannot be sent between 11 pm and 8 am.",
+ pushBlockedLimit:"⛔ Today's 2 marketing notifications are done, send tomorrow.",
+ pushBlockedNone:"⛔ No device with permission in this audience. Users first need the new APK with notifications ON.",
+ pushInvalid:"Fill the title and message (title max 80, message max 240 characters). For the city option, write the city too.",
+ pushConfirm:"Send for sure? This notification will go to {devices} devices of {users} users.",
+ pushSent:"Notification sent 🔔 It went to {n} devices. Sent/failed will show in history.",
+ pushNoRecipients:"No device found, nothing was sent.",
+ pushHistoryH:"Sent notifications",
+ pushHistoryEmpty:"No notification sent yet.",
+ pushSqlMissing:"For push, first run backend-push-notifications.sql in the Supabase SQL Editor. Then this tab will work.",
+ pushFcmNote:"Note: real delivery on Android needs FCM credentials in Expo/EAS. Without them, history will show failed.",
+ pushStatus:{sending:"Sending…",sent:"Sent",partial:"Partly sent, partly failed",failed:"Failed"},
  status:{pending:"Pending",approved:"Approved",rejected:"Rejected",revoked:"Revoked",active:"Active",cancelled:"Cancelled",open:"Open",reviewing:"Reviewing",actioned:"Actioned",dismissed:"Dismissed",expired:"Expired"},
  plan:{weekly:"Weekly",monthly:"Monthly",yearly:"Yearly",lifetime:"Lifetime",custom:"Custom"}
 }};
@@ -324,10 +384,10 @@ async function enter(){
 function show(t){
   currentTab = t;
   document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on", b.dataset.t===t));
-  ["dash","users","photos","verify","reports","offer","log"].forEach(x=>$("tab-"+x).classList.toggle("hide", x!==t));
+  ["dash","users","photos","verify","reports","offer","push","log"].forEach(x=>$("tab-"+x).classList.toggle("hide", x!==t));
   clearMsg();
   ({dash:loadDash, users:loadUsers, photos:loadPhotos, verify:loadVerify,
-    reports:loadReports, offer:loadOffer, log:loadLog}[t] || (()=>{}))()
+    reports:loadReports, offer:loadOffer, push:loadPush, log:loadLog}[t] || (()=>{}))()
     .catch(e=>msg(t("errorPrefix") + e.message + t("fnMissing")));
 }
 async function loadDash(){
@@ -629,6 +689,110 @@ async function setOffer(active){
   if(!confirm(active?t("offerOnConfirm"):t("offerOffConfirm"))) return;
   await rpc("admin_set_offer",{p_active:active});
   msg(active?t("offerOnDone"):t("offerOffDone")); loadOffer();
+}
+
+// Push tab: preview -> confirm -> admin_send_push (database Expo ko bhejta
+// hai). Spam rules database mein hain; yahan sirf dikhaye jaate hain.
+let pushPreviewData = null;
+function pushForm(){
+  return {
+    title: $("pushTitle").value.trim(),
+    body: $("pushBody").value.trim(),
+    audience: $("pushAudience").value,
+    city: $("pushCity").value.trim() || null,
+    screen: $("pushScreen").value
+  };
+}
+function pushValid(f){
+  return f.title.length >= 1 && f.title.length <= 80 &&
+    f.body.length >= 1 && f.body.length <= 240 &&
+    (f.audience !== "city" || (f.city && f.city.length >= 2));
+}
+function pushBlockedText(reason){
+  return reason === "night" ? t("pushBlockedNight")
+    : reason === "daily_limit" ? t("pushBlockedLimit")
+    : reason === "no_recipients" ? t("pushBlockedNone") : "";
+}
+async function loadPush(){
+  let history = null;
+  try{ history = await rpc("admin_push_history",{p_limit:50}); }catch(e){ history = null; }
+  if(history === null){
+    $("tab-push").innerHTML = `<div class="card"><h2>${t("pushH")}</h2>
+      <p class="muted">${t("pushNote")}</p>
+      <p class="muted">⚠️ ${t("pushSqlMissing")}</p></div>`;
+    return;
+  }
+  pushPreviewData = null;
+  const aud = [["all","audAll"],["free","audFree"],["premium","audPremium"],
+    ["verified","audVerified"],["billa","audBilla"],["billi","audBilli"],["city","audCity"]];
+  const scr = [["paywall","scrPaywall"],["chats","scrChats"],["swipe","scrSwipe"],["me","scrMe"]];
+  $("tab-push").innerHTML = `
+  <div class="card"><h2>${t("pushH")}</h2>
+    <p class="muted small">${t("pushNote")}<br>${t("pushFcmNote")}</p>
+    <h3>${t("pushReadyH")}</h3>
+    <p class="muted small">${t("pushReadyNote")}</p>
+    <button class="yellow" onclick="fillReadyOffer()">${t("pushReadyBtn")}</button>
+    <h3>${t("pushTitleL")}</h3>
+    <input id="pushTitle" maxlength="80" placeholder="${t("pushTitlePh")}">
+    <h3>${t("pushBodyL")}</h3>
+    <textarea id="pushBody" maxlength="240" rows="3" placeholder="${t("pushBodyPh")}"></textarea>
+    <div class="row">
+      <div style="flex:1;min-width:160px"><label class="small muted">${t("pushAudienceL")}</label>
+        <select id="pushAudience">${aud.map(a=>`<option value="${a[0]}">${t(a[1])}</option>`).join("")}</select></div>
+      <div style="flex:1;min-width:160px"><label class="small muted">${t("pushCityL")}</label>
+        <input id="pushCity" placeholder="${t("pushCityPh")}"></div>
+      <div style="flex:1;min-width:160px"><label class="small muted">${t("pushScreenL")}</label>
+        <select id="pushScreen">${scr.map(a=>`<option value="${a[0]}">${t(a[1])}</option>`).join("")}</select></div>
+    </div>
+    <div id="pushPreviewBox" class="muted" style="margin:10px 0"></div>
+    <div class="row">
+      <button class="ghost" onclick="previewPush()">${t("pushPreviewBtn")}</button>
+      <button class="green" onclick="sendPush()">${t("pushSendBtn")}</button>
+    </div>
+  </div>
+  <div class="card"><h2>${t("pushHistoryH")}</h2>
+    ${history.length ? history.map(h=>`<div class="card" style="margin:8px 0">
+      <b>${esc(h.title)}</b> <span class="badge ${h.status==="sent"?"yellow":h.status==="failed"?"red":"pink"}">
+        ${esc((T[lang].pushStatus||{})[h.status] || h.status)}</span>
+      <div>${esc(h.body)}</div>
+      <div class="muted small">${dt(h.created_at)} · ${esc(h.audience)}${h.city?" ("+esc(h.city)+")":""}
+        · ${esc(h.screen)} · ${esc(h.sent_count)}/${esc(h.recipient_count)} sent
+        ${h.failed_count?("· "+esc(h.failed_count)+" failed"):""}</div>
+    </div>`).join("") : "<p class='muted'>"+t("pushHistoryEmpty")+"</p>"}
+  </div>`;
+}
+function fillReadyOffer(){
+  $("pushTitle").value = t("pushReadyTitle");
+  $("pushBody").value = t("pushReadyBody");
+  $("pushAudience").value = "all";
+  $("pushCity").value = "";
+  $("pushScreen").value = "paywall";
+  previewPush();
+}
+async function previewPush(){
+  const f = pushForm();
+  if(f.audience === "city" && !(f.city && f.city.length >= 2)){
+    msg(t("pushInvalid")); return null;
+  }
+  const pv = await rpc("admin_push_preview",{p_audience:f.audience, p_city:f.city});
+  pushPreviewData = pv;
+  $("pushPreviewBox").innerHTML =
+    esc(t("pushPreviewLine",{users:pv.eligible_users, devices:pv.devices, today:pv.sent_today})) +
+    (pv.blocked_reason ? "<br><b>"+esc(pushBlockedText(pv.blocked_reason))+"</b>" : "");
+  return pv;
+}
+async function sendPush(){
+  const f = pushForm();
+  if(!pushValid(f)){ msg(t("pushInvalid")); return; }
+  const pv = await previewPush();
+  if(!pv) return;
+  if(pv.blocked_reason){ msg(pushBlockedText(pv.blocked_reason)); return; }
+  if(!confirm(t("pushConfirm",{users:pv.eligible_users, devices:pv.devices}) +
+      "\n\n" + f.title + "\n" + f.body)) return;
+  const r = await rpc("admin_send_push",{p_title:f.title, p_body:f.body,
+    p_audience:f.audience, p_city:f.city, p_screen:f.screen});
+  await loadPush();
+  msg(r && r.recipients > 0 ? t("pushSent",{n:r.recipients}) : t("pushNoRecipients"));
 }
 async function loadLog(){
   const rows = await rpc("admin_action_log",{p_limit:100});
