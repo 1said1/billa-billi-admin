@@ -26,6 +26,13 @@ img.selfie{width:130px;height:130px;object-fit:cover;border-radius:14px;backgrou
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start}
 #msg{white-space:pre-wrap;background:#2a1845;border-radius:12px;padding:12px;display:none;margin:12px 0}
 .switch{font-size:20px;padding:16px 22px}
+.onoff{display:inline-flex;align-items:center;gap:10px;background:transparent;color:inherit;padding:6px 2px;font-size:16px}
+.onoff .track{width:64px;height:34px;border-radius:99px;background:#e5484d;position:relative;flex:none;transition:background .18s}
+.onoff .knob{position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .18s}
+.onoff[aria-checked="true"] .track{background:#1f9d63}
+.onoff[aria-checked="true"] .knob{left:34px}
+.onoff .state{font-weight:800;min-width:34px;text-align:left}
+body.sub .onoff{color:#1c1430}
 h1{margin:8px 0}h2{margin:6px 0 12px}h3{margin:16px 0 8px}
 .small{font-size:13px}.hide{display:none}
 .langbar{display:flex;gap:6px;justify-content:flex-end;margin-top:10px}
@@ -314,7 +321,7 @@ hi:{
  offerOffConfirm:"Offer band karne par naye khariddar ko asal keemat lagegi, pakka?",
  offerOnDone:"Offer ON ho gaya 🎉", offerOffDone:"Offer OFF ho gaya.",
  editOffersH:"✏️ Keemat badlo — maujooda offers",
- editOffersNote:"Naam, offer keemat, asal keemat aur din badal kar Save dabao. App mein dikhana band karna ho toh \"App mein dikhao\" hata do. Har badlav Admin Log mein jayega.",
+ editOffersNote:"Naam, offer keemat, asal keemat aur din badal kar Save dabao. ON/OFF switch dabate hi offer app mein dikhna chalu/band ho jayega. Har badlav Admin Log mein jayega.",
  offerName:"Offer ka naam", offerPrice:"Offer keemat (₹)", actualPrice:"Asal keemat (₹)",
  daysLabel:"Kitne din (0 = Lifetime)", showInApp:"App mein dikhao", saveBtn:"Save karo",
  newOfferH:"➕ Naya offer banao",
@@ -328,7 +335,7 @@ hi:{
  refH:"🎁 Referral — dost ko invite karo, premium pao", refMenu:"🎁 Referral offer",
  refDesc:"Har user ka invite code uska BBM code hai. Dost code se join kare aur uski selfie verification approve ho jaye, toh invite karne wale ko turant premium milta hai. Ek device se sirf ek claim. OFF karne par naye claim band honge; pehle se pending dost verify hoga toh reward phir bhi milega. Dobara ON karne par Me page ka card phir 1 mahine dikhega.",
  refNowOn:"Abhi referral <b>ON hai</b>.", refNowOff:"Abhi referral <b>OFF hai</b>.",
- refActive:"Referral ON rakho", refDays:"Ek claim par kitne din premium",
+ refActive:"Referral ON rakho", offerSwitch:"Offer ON/OFF", planOnDone:"{n} ON ho gaya ✅ App mein dikhega.", planOffDone:"{n} OFF ho gaya. App mein nahi dikhega.", refOnDone:"Referral offer ON ho gaya ✅", refOffDone:"Referral offer OFF ho gaya.", refDays:"Ek claim par kitne din premium",
  refMax:"Ek user ke max claim", refStats:"Pending claim: {p} · Premium mil chuka: {r} · Kul premium din diye: {d}",
  refSaveConfirm:"Referral setting badlein? Naye claim par nayi setting lagegi.",
  refSaved:"Referral setting save ho gayi ✅",
@@ -490,7 +497,7 @@ en:{
  offerOffConfirm:"After turning the offer off, new buyers will pay the actual price. Sure?",
  offerOnDone:"Offer turned ON 🎉", offerOffDone:"Offer turned OFF.",
  editOffersH:"✏️ Change prices — existing offers",
- editOffersNote:"Change the name, offer price, actual price or days and press Save. Untick \"Show in app\" to hide it from the app. Every change goes to the Admin Log.",
+ editOffersNote:"Change the name, offer price, actual price or days and press Save. The ON/OFF switch shows or hides it in the app right away. Every change goes to the Admin Log.",
  offerName:"Offer name", offerPrice:"Offer price (₹)", actualPrice:"Actual price (₹)",
  daysLabel:"How many days (0 = Lifetime)", showInApp:"Show in app", saveBtn:"Save",
  newOfferH:"➕ Create a new offer",
@@ -504,7 +511,7 @@ en:{
  refH:"🎁 Referral — invite a friend, get premium", refMenu:"🎁 Referral offer",
  refDesc:"Every user's invite code is their BBM code. When a friend joins with the code and their selfie verification is approved, the inviter gets premium right away. One claim per device. Turning it OFF stops new claims; an already-pending friend who verifies will still earn the reward. Turning it back ON shows the Me-page card again for one month.",
  refNowOn:"Referral is <b>ON</b> right now.", refNowOff:"Referral is <b>OFF</b> right now.",
- refActive:"Keep referral ON", refDays:"Premium days per claim",
+ refActive:"Keep referral ON", offerSwitch:"Offer ON/OFF", planOnDone:"{n} is ON ✅ It will show in the app.", planOffDone:"{n} is OFF. It will not show in the app.", refOnDone:"Referral offer is ON ✅", refOffDone:"Referral offer is OFF.", refDays:"Premium days per claim",
  refMax:"Max claims per user", refStats:"Pending claims: {p} · Premium given: {r} · Total premium days given: {d}",
  refSaveConfirm:"Change the referral setting? The new setting applies to new claims.",
  refSaved:"Referral setting saved ✅",
@@ -1035,6 +1042,14 @@ function readOffer(prefix, actualOptional){
 let selectedOfferKey = "launching";
 let offerMenuItems = [];
 let selectOfferName = null;
+let offersById = {};
+let referralState = null;
+// Bada saaf ON/OFF switch — dabate hi badal jata hai, Save nahi chahiye.
+function onOffSwitch(active, onclick, id){
+  return `<button type="button" class="onoff" role="switch" ${id?`id="${id}"`:""}
+    aria-checked="${active?"true":"false"}" aria-label="${esc(t("offerSwitch"))}"
+    onclick="${onclick}"><span class="track"><span class="knob"></span></span><span class="state">${active?"ON":"OFF"}</span></button>`;
+}
 function offerSection(titleHtml, bodyHtml){
   return `<div class="card"><h2>${titleHtml}</h2>${bodyHtml}</div>`;
 }
@@ -1064,19 +1079,23 @@ async function toggleOfferMenu(event){
   $("offerTabBtn").setAttribute("aria-expanded", "true");
   try{
     const data = await rpc("admin_list_offers");
-    offerMenuItems = buildOfferMenuItems(data);
+    let ref = referralState;
+    try{ ref = await rpc("admin_get_referral"); referralState = ref; }catch(e){}
+    offerMenuItems = buildOfferMenuItems(data, ref);
     renderOfferMenu();
   }catch(e){ /* SQL na chala ho toh Launching + Referral hi rahenge */ }
 }
-function buildOfferMenuItems(data){
-  const items = [{key:"launching", label:"🎉 " + esc(t("offerCard")),
-                  meta: data.offer_active ? "ON" : "OFF"}];
+function buildOfferMenuItems(data, ref){
+  // Naya offer banane ka option sabse upar, baaki offer uske neeche.
+  const items = [{key:"new", label:esc(t("newOfferH"))},
+    {key:"launching", label:"🎉 " + esc(t("offerCard")),
+     meta: data.offer_active ? "ON" : "OFF"}];
   (data.offers || []).forEach(o => items.push({
     key:"off-" + o.id, label:esc(o.name),
     meta: inr(o.offer_price_inr) + (offPct(o) ? " · " + offPct(o) : "") +
-          (o.is_active ? "" : " · OFF")}));
-  items.push({key:"new", label:esc(t("newOfferH"))});
-  items.push({key:"referral", label:esc(t("refMenu"))});
+          " · " + (o.is_active ? "ON" : "OFF")}));
+  items.push({key:"referral", label:esc(t("refMenu")),
+              meta: ref ? (ref.active ? "ON" : "OFF") : ""});
   return items;
 }
 function pickOffer(key){
@@ -1086,6 +1105,7 @@ function pickOffer(key){
 }
 // Referral card (backend-referral.sql): ON/OFF + din + max claim.
 function referralCard(ref){
+  referralState = ref;
   if(!ref) return offerSection(t("refH"),
     `<p class="muted">⚠️ ${t("refSqlMissing")}</p>`);
   return offerSection(
@@ -1101,10 +1121,22 @@ function referralCard(ref){
         <input id="ref-max" type="number" min="1" max="1000" step="1" value="${esc(ref.max_claims ?? 10)}"></div>
     </div>
     <div class="row" style="align-items:center">
-      <label class="small"><input id="ref-active" type="checkbox"
-        style="width:auto;margin:0 6px 0 0" ${ref.active?"checked":""}>${t("refActive")}</label>
+      ${onOffSwitch(!!ref.active, `toggleReferral(${!ref.active})`, "ref-active")}
       <button class="yellow" onclick="saveReferral()">${t("saveBtn")}</button>
     </div>`);
+}
+function referralFields(){
+  const days = parseInt($("ref-days")?.value, 10);
+  const max = parseInt($("ref-max")?.value, 10);
+  return {
+    days: days >= 1 && days <= 365 ? days : (referralState?.days ?? 5),
+    max: max >= 1 && max <= 1000 ? max : (referralState?.max_claims ?? 10)
+  };
+}
+async function toggleReferral(active){
+  const f = referralFields();
+  await rpc("admin_set_referral",{p_active:active, p_days:f.days, p_max_claims:f.max});
+  await loadOffer(); msg(active ? t("refOnDone") : t("refOffDone"));
 }
 async function saveReferral(){
   const days = parseInt($("ref-days").value, 10);
@@ -1113,7 +1145,8 @@ async function saveReferral(){
     msg(t("refInvalid")); return;
   }
   if(!confirm(t("refSaveConfirm"))) return;
-  await rpc("admin_set_referral",{p_active:$("ref-active").checked,
+  await rpc("admin_set_referral",{
+    p_active:$("ref-active").getAttribute("aria-checked") === "true",
     p_days:days, p_max_claims:max});
   await loadOffer(); msg(t("refSaved"));
 }
@@ -1128,7 +1161,8 @@ async function loadOffer(){
     offerMenuItems = [
       {key:"launching", label:"🎉 " + esc(t("offerCard")),
        meta: s.offer_active ? "ON" : "OFF"},
-      {key:"referral", label:esc(t("refMenu"))}];
+      {key:"referral", label:esc(t("refMenu")),
+       meta: ref ? (ref.active ? "ON" : "OFF") : ""}];
     if(selectedOfferKey !== "referral") selectedOfferKey = "launching";
     renderOfferMenu();
     $("tab-offer").innerHTML = selectedOfferKey === "referral"
@@ -1138,8 +1172,7 @@ async function loadOffer(){
         `<p>${s.offer_active?t("offerNowOn"):t("offerNowOff")}</p>
         <p class="muted">${t("offerDesc")}</p>
         <p class="muted">⚠️ ${t("offerSqlMissing")}</p>
-        <button class="switch ${s.offer_active?"red":"green"}" onclick="setOffer(${!s.offer_active})">
-          ${s.offer_active?t("offerBtnOff"):t("offerBtnOn")}</button>`);
+        ${onOffSwitch(!!s.offer_active, `setOffer(${!s.offer_active})`)}`);
     return;
   }
   const offers = data.offers || [];
@@ -1158,19 +1191,18 @@ async function loadOffer(){
     `<p>${data.offer_active?t("offerNowOn"):t("offerNowOff")}</p>
     <p class="muted">${t("offerDesc")}</p>
     ${summary?`<p>${summary}</p>`:""}
-    <button class="switch ${data.offer_active?"red":"green"}" onclick="setOffer(${!data.offer_active})">
-      ${data.offer_active?t("offerBtnOff"):t("offerBtnOn")}</button>
+    ${onOffSwitch(!!data.offer_active, `setOffer(${!data.offer_active})`)}
     <p class="muted small">${t("appPriceNote")}<br>${t("playNote")}</p>`);
+  offersById = Object.fromEntries(offers.map(o => [o.id, o]));
   offers.forEach(o => {
     sections["off-" + o.id] = offerSection(
       `<b>${esc(o.name)}</b> ${offPct(o)?`<span class="badge yellow">${offPct(o)}</span>`:""}
-       ${o.is_active?"":`<span class="badge red">OFF</span>`}
+       ${o.is_active?`<span class="badge yellow">ON</span>`:`<span class="badge red">OFF</span>`}
        <span class="muted small">· ${daysText(o)} · ${inr(o.offer_price_inr)}</span>`,
       `<p class="muted small">${t("editOffersNote")}</p>
       ${offerFields("off-"+o.id, o)}
       <div class="row" style="align-items:center">
-        <label class="small"><input id="off-${esc(o.id)}-active" type="checkbox"
-          style="width:auto;margin:0 6px 0 0" ${o.is_active?"checked":""}>${t("showInApp")}</label>
+        ${onOffSwitch(!!o.is_active, `togglePlanOffer('${esc(o.id)}', ${!o.is_active})`, "off-" + o.id + "-active")}
         <button class="yellow" onclick="saveOffer('${esc(o.id)}')">${t("saveBtn")}</button>
       </div>`);
   });
@@ -1180,7 +1212,7 @@ async function loadOffer(){
     <button class="green" onclick="createOffer()">${t("createBtn")}</button>`);
   sections.referral = referralCard(ref);
   if(!sections[selectedOfferKey]) selectedOfferKey = "launching";
-  offerMenuItems = buildOfferMenuItems(data);
+  offerMenuItems = buildOfferMenuItems(data, ref);
   renderOfferMenu();
   $("tab-offer").innerHTML = sections[selectedOfferKey];
 }
@@ -1190,8 +1222,21 @@ async function saveOffer(id){
   if(!confirm(t("updateConfirm"))) return;
   await rpc("admin_update_offer",{p_id:id, p_name:v.name,
     p_offer_price_inr:v.offer, p_actual_price_inr:v.actual,
-    p_days:v.days, p_is_active:$("off-"+id+"-active").checked});
+    p_days:v.days,
+    p_is_active:$("off-"+id+"-active").getAttribute("aria-checked") === "true"});
   await loadOffer(); msg(t("offerUpdated"));
+}
+async function togglePlanOffer(id, active){
+  const o = offersById[id];
+  const v = readOffer("off-"+id, false) || (o && {
+    name:o.name, offer:o.offer_price_inr,
+    actual:o.actual_price_inr, days:o.days});
+  if(!v){ msg(t("offerInvalid")); return; }
+  await rpc("admin_update_offer",{p_id:id, p_name:v.name,
+    p_offer_price_inr:v.offer, p_actual_price_inr:v.actual,
+    p_days:v.days, p_is_active:active});
+  await loadOffer();
+  msg(t(active ? "planOnDone" : "planOffDone", {n:v.name}));
 }
 async function createOffer(){
   const v = readOffer("new", true);
@@ -1203,9 +1248,9 @@ async function createOffer(){
   await loadOffer(); msg(t("offerCreated"));
 }
 async function setOffer(active){
-  if(!confirm(active?t("offerOnConfirm"):t("offerOffConfirm"))) return;
   await rpc("admin_set_offer",{p_active:active});
-  msg(active?t("offerOnDone"):t("offerOffDone")); loadOffer();
+  await loadOffer();
+  msg(active?t("offerOnDone"):t("offerOffDone"));
 }
 
 // Push tab: preview -> confirm -> admin_send_push (database Expo ko bhejta
