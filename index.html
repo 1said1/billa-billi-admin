@@ -233,6 +233,14 @@ hi:{
  premiumUsers:"Premium users", bannedLine:"Banned: {n}", todayMatchMsg:"Aaj match / message",
  revenue:"Kamai (Play)", revenueSub:"Billing judne par bharega",
  offerCard:"Launching Offer", offerChange:"Offer tab se badlo",
+ referralClaims:"🎁 Referral offer claims", referralClaimsSub:"Aaj: {a} · Pending reward: {p} · Premium mil chuka: {r}",
+ offersSummaryH:"🎉 Sab offers ki ginati", offersSummaryNote:"Khareed sirf Play wali gini hai. Admin gift aur referral premium muft hai, woh alag line mein hai. Play Billing judne tak khareed 0 dikhegi.",
+ thOffer:"Offer / plan", thPrice:"Keemat", thPurchases:"Kitno ne liya", thBuyers:"Kharidar", thRevenue:"Kamai",
+ refRowName:"🎁 Referral offer", refRowSub:"Claim: {c} · Referral se user aaye: {u} · Invite karne wale: {i} · Premium mil chuka: {r} ({d} din)",
+ giftRowName:"👑 Admin gift (muft premium)", purchasesTodayLine:"Aaj ki khareed: {n} · Kul kharidar: {b}", offerHidden:"(band hai)", lifetimeWord:"Lifetime", daysWord:"{n} din",
+ refListH:"🎁 Referral list — kisne kisko invite kiya", thInviter:"Invite karne wala", thCame:"Referral se aaya", thWhen:"Kab aaya", thReward:"Reward",
+ refEmpty:"Abhi koi referral se nahi aaya.", refListSql:"List ke liye backend-dashboard-offers.sql Run karo.",
+ verifiedTag:"✓ Verified", notVerifiedTag:"Verification nahi", rewardGiven:"Mil gaya ({n} din)", rewardPending:"Pending — verification baaki", rewardExpired:"Expire ho gaya",
  thPhoto:"Photo", thUser:"User", thCity:"City", thStatus:"Haalat", thReports:"Reports", thAccount:"Account",
  lastLogin:"Last login", noUser:"Koi user nahi mila.", nothing:"Kuch nahi hai.",
  exactLoc:"Exact location admin ko bhi nahi dikhti.", noPhoto:"Photo nahi hai.",
@@ -401,6 +409,14 @@ en:{
  premiumUsers:"Premium users", bannedLine:"Banned: {n}", todayMatchMsg:"Matches / messages today",
  revenue:"Revenue (Play)", revenueSub:"Fills in once billing is connected",
  offerCard:"Launching Offer", offerChange:"Change it in the Offer tab",
+ referralClaims:"🎁 Referral offer claims", referralClaimsSub:"Today: {a} · Pending reward: {p} · Premium given: {r}",
+ offersSummaryH:"🎉 All offers — counts", offersSummaryNote:"Purchases count Play sales only. Admin gifts and referral premium are free and shown on separate rows. Purchases stay 0 until Play Billing is connected.",
+ thOffer:"Offer / plan", thPrice:"Price", thPurchases:"Taken by", thBuyers:"Buyers", thRevenue:"Revenue",
+ refRowName:"🎁 Referral offer", refRowSub:"Claims: {c} · Users who came via referral: {u} · Inviters: {i} · Premium given: {r} ({d} days)",
+ giftRowName:"👑 Admin gift (free premium)", purchasesTodayLine:"Purchases today: {n} · Total buyers: {b}", offerHidden:"(hidden)", lifetimeWord:"Lifetime", daysWord:"{n} days",
+ refListH:"🎁 Referral list — who invited whom", thInviter:"Invited by", thCame:"Came via referral", thWhen:"When", thReward:"Reward",
+ refEmpty:"Nobody has joined via referral yet.", refListSql:"Run backend-dashboard-offers.sql for this list.",
+ verifiedTag:"✓ Verified", notVerifiedTag:"Not verified", rewardGiven:"Given ({n} days)", rewardPending:"Pending — verification awaited", rewardExpired:"Expired",
  thPhoto:"Photo", thUser:"User", thCity:"City", thStatus:"Status", thReports:"Reports", thAccount:"Account",
  lastLogin:"Last login", noUser:"No user found.", nothing:"Nothing here.",
  exactLoc:"Exact location is not shown even to the admin.", noPhoto:"No photo.",
@@ -648,9 +664,64 @@ async function loadDash(){
     can("premium") ? card(t("premiumUsers"),s.premium_active,t("bannedLine",{n:s.banned})) : "",
     card(t("todayMatchMsg"),s.matches_today+" / "+s.messages_today,""),
     can("premium") ? card(t("revenue"), "₹"+Number(s.revenue_total_inr||0).toLocaleString("en-IN"), t("revenueSub")) : "",
-    can("offer") ? card(t("offerCard"), s.offer_active ? "ON 🎉" : "OFF", t("offerChange")) : ""
+    can("offer") ? card(t("offerCard"), s.offer_active ? "ON 🎉" : "OFF", t("offerChange")) : "",
+    can("offer") ? card(t("referralClaims"), s.referral_claims_total ?? 0,
+      t("referralClaimsSub",{a:s.referral_claims_today ?? 0,
+        p:s.referral_pending_claims ?? 0, r:s.referral_rewarded_claims ?? 0})) : ""
   ];
-  $("tab-dash").innerHTML = `<div class="grid">${cards.join("")}</div>`;
+  let offersHtml = "";
+  if(can("offer")){
+    const inr = n => "₹"+Number(n||0).toLocaleString("en-IN");
+    const rows = (s.offers_summary || []).map(o=>`<tr>
+      <td><b>${esc(o.name)}</b>${o.is_active?"":" "+esc(t("offerHidden"))}
+        <div class="muted small">${o.days ? esc(t("daysWord",{n:o.days})) : esc(t("lifetimeWord"))}</div></td>
+      <td>${inr(o.offer_price_inr)}${Number(o.actual_price_inr) > Number(o.offer_price_inr)
+        ? ` <span class="muted small"><s>${inr(o.actual_price_inr)}</s></span>` : ""}</td>
+      <td>${esc(o.purchases ?? 0)}</td><td>${esc(o.buyers ?? 0)}</td>
+      <td>${inr(o.revenue_inr)}</td></tr>`).join("");
+    offersHtml = `<div class="card"><h2>${t("offersSummaryH")}</h2>
+      <p class="muted small">${t("offersSummaryNote")}</p>
+      <table><tr><th>${t("thOffer")}</th><th>${t("thPrice")}</th>
+        <th>${t("thPurchases")}</th><th>${t("thBuyers")}</th><th>${t("thRevenue")}</th></tr>
+      ${rows}
+      <tr><td><b>${t("refRowName")}</b>
+        <div class="muted small">${esc(t("refRowSub",{c:s.referral_claims_total ?? 0,
+          u:s.referral_users_came ?? 0, i:s.referral_inviters ?? 0,
+          r:s.referral_rewarded_claims ?? 0, d:s.referral_premium_days ?? 0}))}</div></td>
+        <td>₹0</td><td>${esc(s.referral_claims_total ?? 0)}</td>
+        <td>${esc(s.referral_users_came ?? 0)}</td><td>₹0</td></tr>
+      <tr><td><b>${t("giftRowName")}</b></td><td>₹0</td>
+        <td>${esc(s.admin_gifts_total ?? 0)}</td><td>—</td><td>₹0</td></tr>
+      </table>
+      <p class="muted small">${esc(t("purchasesTodayLine",
+        {n:s.purchases_today ?? 0, b:s.buyers_total ?? 0}))}</p>
+      <h3>${t("refListH")}</h3><div id="refList"><p class="muted small">…</p></div></div>`;
+  }
+  $("tab-dash").innerHTML = `<div class="grid">${cards.join("")}</div>` + offersHtml;
+  if(can("offer")){
+    const person = p => `<b>${esc(p?.name || "—")}</b> <span class="badge">${esc(code(p?.code))}</span>
+      <div class="muted small">${esc(p?.email_masked || "—")} ·
+      ${p?.is_verified ? esc(t("verifiedTag")) : esc(t("notVerifiedTag"))}</div>`;
+    try{
+      const list = await rpc("admin_referral_list",{p_limit:200});
+      $("refList").innerHTML = list.length
+        ? `<table><tr><th>${t("thInviter")}</th><th>${t("thCame")}</th>
+             <th>${t("thWhen")}</th><th>${t("thReward")}</th></tr>` +
+          list.map(r=>`<tr><td>${person(r.referrer)}</td><td>${person(r.referred)}</td>
+            <td class="small">${dt(r.claimed_at)}</td>
+            <td>${r.status==="rewarded" ? esc(t("rewardGiven",{n:r.reward_days}))
+              : r.status==="expired" ? esc(t("rewardExpired"))
+              : esc(t("rewardPending"))}
+              ${r.rewarded_at ? `<div class="muted small">${dt(r.rewarded_at)}</div>` : ""}</td></tr>`).join("")
+          + "</table>"
+        : `<p class="muted small">${t("refEmpty")}</p>`;
+    }catch(e){
+      const el = $("refList");
+      if(el) el.innerHTML = `<p class="muted small">⚠️ ${t("refListSql")}</p>`;
+    }
+    return;
+  }
+  $("tab-dash").innerHTML = `<div class="grid">${cards.join("")}</div>` + offersHtml;
 }
 async function loadUsers(){
   const rows = await rpc("admin_users_list",{p_search:$("q").value,p_gender:$("qGender").value,p_filter:$("qFilter").value});
