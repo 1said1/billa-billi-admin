@@ -114,6 +114,7 @@ body.sub .settings-menu button.on{background:#ff3e8a;color:#fff}
 <button data-t="photos" onclick="show('photos')">📷 Photos</button>
 <button data-t="verify" onclick="show('verify')">🛡️ Verification</button>
 <button data-t="reports" onclick="show('reports')">🚩 Reports Inbox</button>
+<button data-t="deletes" onclick="show('deletes')">🗑️ Delete Requests</button>
 <button data-t="offer" onclick="show('offer')">🎉 Offer</button>
 <button data-t="push" onclick="show('push')">🔔 Push</button>
 </nav>
@@ -134,6 +135,7 @@ body.sub .settings-menu button.on{background:#ff3e8a;color:#fff}
 <div id="tab-photos" class="hide"></div>
 <div id="tab-verify" class="hide"></div>
 <div id="tab-reports" class="hide"></div>
+<div id="tab-deletes" class="hide"></div>
 <div id="tab-offer" class="hide"></div>
 <div id="tab-push" class="hide"></div>
 <div id="tab-log" class="hide"></div>
@@ -162,7 +164,7 @@ let myRole = "main";
 let myPerms = Object.fromEntries(PERMS.map(k=>[k,true]));
 const can = p => myRole === "main" || myPerms[p] === true;
 const TAB_PERM = {users:"users", photos:"photos", verify:"verification",
-  reports:"reports", offer:"offer", push:"push"};
+  reports:"reports", deletes:"reports", offer:"offer", push:"push"};
 function tabAllowed(tab){
   if(tab === "log" || tab === "subadmins") return myRole === "main";
   return !TAB_PERM[tab] || can(TAB_PERM[tab]);
@@ -270,6 +272,19 @@ hi:{
  restH:"Baaki reports ({n})", noRest:"Baaki reports nahi hain.",
  reportBanConfirm:"Reported user ko ban karein?", reportDismissConfirm:"Report dismiss karein?",
  reportBanNote:"Report par ban (admin website)", reportDismissNote:"Report dismiss (admin website)",
+ reportDoneBtn:"Ho gaya ✓", reportDoneNote:"Help report par kaam ho gaya (admin website)",
+ kindHelp:"🆘 App Problem", kindDelete:"🗑️ Delete Account", kindDataDelete:"⚠️ Data Delete Request",
+ deletesH:"🗑️ Delete Requests ({n})", deletesNote:"Delete hue account yahan dikhte hain. Data 45 din retained rehta hai (accountability / government agency ki madad ke liye). Data-delete request par 24 ghante mein manual review karo — woh sabse upar aati hai. Asli data delete sirf Main Admin kar sakta hai.",
+ noDeletes:"Delete hua account nahi hai. 🎉", deletedOn:"Delete hua:", purgeOn:"45 din poore / data purge date:",
+ purgeDueBadge:"⏰ 45 din poore — data delete kar sakte ho", dataReqOn:"Data-delete request:", reviewDue:"Review deadline (24 ghante):",
+ reviewOverdueBadge:"🔴 24 ghante review deadline nikal gayi", reviewedOn:"Review ho gaya:", deleteReasonL:"Wajah:",
+ purgeBtn:"Data delete karo (hamesha ke liye)", purgeConfirm:"Is user ka poora data + photo/selfie + login account hamesha ke liye delete karein? Ye wapas nahi aayega.",
+ purgeDone:"Data delete ho gaya. Log mein likh gaya.", purgeDueBtn:"45 din poore hue sabka data delete karo",
+ purgeDueConfirm:"45 din poore hue saare delete account ka data delete karein? (Photo/selfie file ismein nahi hategi — file ke liye ek-ek karke delete karo.)",
+ purgeDueDone:"{n} account ka data delete ho gaya.", reviewHoldBtn:"Review karke data roko (wajah likho)",
+ reviewHoldPrompt:"Data kyun rok rahe ho? (jaise scam jaanch chal rahi hai)", reviewHoldDone:"Review likh gaya.",
+ restoreBtn:"Account wapas chalu karo", restoreConfirm:"Ye account wapas chalu karein? Matches/chat wapas nahi khulenge.",
+ restoreDone:"Account wapas chalu ho gaya.", mainOnlyNote:"Data delete / restore sirf Main Admin kar sakta hai.",
  offerNowOn:"Abhi offer <b>ON hai</b>.", offerNowOff:"Abhi offer <b>OFF hai</b>.",
  offerDesc:"ON: offer keemat lagegi, asal keemat kata hua dikhega. OFF: sirf asal keemat. Koi date deadline nahi — jab tum band karo tab band.<br>Pehle kharid chuke users ka premium nahi katega. Pehla period offer, renewal asal keemat.",
  offerBtnOff:"Offer OFF karo", offerBtnOn:"Offer ON karo",
@@ -288,6 +303,15 @@ hi:{
  offerUpdated:"Keemat badal gayi ✅ App ke paywall mein nayi keemat dikhegi.",
  offerInvalid:"Naam kam se kam 2 akshar, offer keemat kam se kam ₹1, asal keemat offer se kam nahi, aur din 0 se 3650 ke beech rakho.",
  offerSqlMissing:"Offer add/edit ke liye pehle backend-admin-offers.sql Supabase SQL Editor mein Run karo. Tab tak sirf ON/OFF chalega.",
+ refH:"🎁 Referral — dost ko invite karo, premium pao",
+ refDesc:"Har user ka invite code uska BBM code hai. Dost code se join kare aur uski selfie verification approve ho jaye, toh invite karne wale ko turant premium milta hai. Ek device se sirf ek claim. OFF karne par naye claim band honge; pehle se pending dost verify hoga toh reward phir bhi milega. Dobara ON karne par Me page ka card phir 1 mahine dikhega.",
+ refNowOn:"Abhi referral <b>ON hai</b>.", refNowOff:"Abhi referral <b>OFF hai</b>.",
+ refActive:"Referral ON rakho", refDays:"Ek claim par kitne din premium",
+ refMax:"Ek user ke max claim", refStats:"Pending claim: {p} · Premium mil chuka: {r} · Kul premium din diye: {d}",
+ refSaveConfirm:"Referral setting badlein? Naye claim par nayi setting lagegi.",
+ refSaved:"Referral setting save ho gayi ✅",
+ refInvalid:"Din 1 se 365 aur max claim 1 se 1000 ke beech rakho.",
+ refSqlMissing:"Referral ke liye pehle backend-referral.sql Supabase SQL Editor mein Run karo.",
  appPriceNote:"Keemat badalte hi app ke paywall mein nayi keemat dikhegi (paywall dobara khulne par). Iske liye app ka naya version (APK) ek baar lagna zaroori hai.",
  playNote:"Dhyaan: ye app mein dikhne wali keemat hai. Asli paisa Google Play se katega — Play Console mein bhi wahi product/keemat banana hoga, wahan ki keemat apne aap nahi badlegi.",
  lifetimeWord:"Lifetime", daysWord:"din",
@@ -416,6 +440,19 @@ en:{
  restH:"Other reports ({n})", noRest:"No other reports.",
  reportBanConfirm:"Ban the reported user?", reportDismissConfirm:"Dismiss this report?",
  reportBanNote:"Banned on report (admin website)", reportDismissNote:"Report dismissed (admin website)",
+ reportDoneBtn:"Done ✓", reportDoneNote:"Help report handled (admin website)",
+ kindHelp:"🆘 App Problem", kindDelete:"🗑️ Delete Account", kindDataDelete:"⚠️ Data Delete Request",
+ deletesH:"🗑️ Delete Requests ({n})", deletesNote:"Deleted accounts appear here. Data is retained for 45 days (for accountability / helping government agencies). Review a data-delete request manually within 24 hours — those come first. Only the Main Admin can actually delete data.",
+ noDeletes:"No deleted accounts. 🎉", deletedOn:"Deleted on:", purgeOn:"45 days complete / data purge date:",
+ purgeDueBadge:"⏰ 45 days complete — you can delete the data", dataReqOn:"Data-delete request:", reviewDue:"Review deadline (24 hours):",
+ reviewOverdueBadge:"🔴 24-hour review deadline has passed", reviewedOn:"Reviewed:", deleteReasonL:"Reason:",
+ purgeBtn:"Delete data (permanently)", purgeConfirm:"Permanently delete this user's full data + photos/selfies + login account? This cannot be undone.",
+ purgeDone:"Data deleted. Written to the log.", purgeDueBtn:"Delete data of all 45-day-complete accounts",
+ purgeDueConfirm:"Delete data of all deleted accounts whose 45 days are complete? (Photo/selfie files will not be removed by this — delete one by one for files.)",
+ purgeDueDone:"Data of {n} account(s) deleted.", reviewHoldBtn:"Review and hold data (write reason)",
+ reviewHoldPrompt:"Why are you holding the data? (e.g. a scam investigation is on)", reviewHoldDone:"Review recorded.",
+ restoreBtn:"Restore account", restoreConfirm:"Restore this account? Matches/chat will not reopen.",
+ restoreDone:"Account restored.", mainOnlyNote:"Only the Main Admin can delete data / restore.",
  offerNowOn:"The offer is <b>ON</b> right now.", offerNowOff:"The offer is <b>OFF</b> right now.",
  offerDesc:"ON: the offer price applies and the actual price shows struck through. OFF: only the actual price. No date deadline — it stays until you turn it off.<br>Premium of users who already bought will not be cut. First period at offer price, renewal at actual price.",
  offerBtnOff:"Turn offer OFF", offerBtnOn:"Turn offer ON",
@@ -434,6 +471,15 @@ en:{
  offerUpdated:"Price changed ✅ The new price will show on the app paywall.",
  offerInvalid:"Keep the name at least 2 characters, offer price at least ₹1, actual price not below the offer price, and days between 0 and 3650.",
  offerSqlMissing:"To add/edit offers, first run backend-admin-offers.sql in the Supabase SQL Editor. Until then only ON/OFF will work.",
+ refH:"🎁 Referral — invite a friend, get premium",
+ refDesc:"Every user's invite code is their BBM code. When a friend joins with the code and their selfie verification is approved, the inviter gets premium right away. One claim per device. Turning it OFF stops new claims; an already-pending friend who verifies will still earn the reward. Turning it back ON shows the Me-page card again for one month.",
+ refNowOn:"Referral is <b>ON</b> right now.", refNowOff:"Referral is <b>OFF</b> right now.",
+ refActive:"Keep referral ON", refDays:"Premium days per claim",
+ refMax:"Max claims per user", refStats:"Pending claims: {p} · Premium given: {r} · Total premium days given: {d}",
+ refSaveConfirm:"Change the referral setting? The new setting applies to new claims.",
+ refSaved:"Referral setting saved ✅",
+ refInvalid:"Keep days between 1 and 365 and max claims between 1 and 1000.",
+ refSqlMissing:"For referral, first run backend-referral.sql in the Supabase SQL Editor.",
  appPriceNote:"As soon as you change a price, the new price shows on the app paywall (when it is opened again). For this, the new app version (APK) must be installed once.",
  playNote:"Note: this is the price shown in the app. Real money is charged by Google Play — the same product/price must also be created in Play Console; the price there does not change on its own.",
  lifetimeWord:"Lifetime", daysWord:"days",
@@ -583,10 +629,10 @@ function show(t){
   document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on", b.dataset.t===t));
   $("settingsMenuBtn").classList.toggle("on", ["log","subadmins","settings"].includes(t));
   document.querySelectorAll("#settingsMenu button").forEach(b=>b.classList.toggle("on", b.dataset.settingsT===t));
-  ["dash","users","photos","verify","reports","offer","push","log","subadmins","settings"].forEach(x=>$("tab-"+x).classList.toggle("hide", x!==t));
+  ["dash","users","photos","verify","reports","deletes","offer","push","log","subadmins","settings"].forEach(x=>$("tab-"+x).classList.toggle("hide", x!==t));
   clearMsg();
   ({dash:loadDash, users:loadUsers, photos:loadPhotos, verify:loadVerify,
-    reports:loadReports, offer:loadOffer, push:loadPush, log:loadLog,
+    reports:loadReports, deletes:loadDeletes, offer:loadOffer, push:loadPush, log:loadLog,
     subadmins:loadSubAdmins, settings:loadSettings}[t] || (()=>{}))()
     .catch(e=>msg(t("errorPrefix") + e.message + t("fnMissing")));
 }
@@ -745,6 +791,7 @@ async function reviewPhoto(id, approve){
   loadPhotos();
 }
 async function loadVerify(){
+  cleanupSelfies();
   const rows = await rpc("admin_pending_verifications");
   let html = `<div class="card"><h2>${t("pendingVerifyH",{n:rows.length})}</h2>
   <p class="muted small">${t("selfieNote")}</p>`;
@@ -761,6 +808,20 @@ async function loadVerify(){
   }
   $("tab-verify").innerHTML = html + "</div>";
 }
+// Approve/reject ke baad selfies delete (backend-safety-distance.sql):
+// cleanup list se paths hatao, safal ho tabhi mark karo.
+async function cleanupSelfies(){
+  try{
+    const rows = await rpc("admin_pending_selfie_cleanup");
+    for(const r of rows||[]){
+      const paths = Array.isArray(r.selfie_paths) ? r.selfie_paths
+        : Object.values(r.selfie_paths||{});
+      if(!paths.length){ await rpc("admin_mark_selfies_deleted",{p_request_id:r.request_id}); continue; }
+      const { error } = await sb.storage.from("verification-selfies").remove(paths);
+      if(!error) await rpc("admin_mark_selfies_deleted",{p_request_id:r.request_id});
+    }
+  }catch(e){ /* SQL Run na hua ho toh chup-chaap chhodo */ }
+}
 async function reviewVerify(id, approve){
   if(approve){ await rpc("admin_approve_verification",{p_request_id:id}); }
   else{
@@ -768,20 +829,25 @@ async function reviewVerify(id, approve){
     if(reason===null) return;
     await rpc("admin_reject_verification",{p_request_id:id,p_reason:reason});
   }
+  await cleanupSelfies();
   loadVerify();
 }
 async function loadReports(){
   const rows = await rpc("admin_reports_inbox");
   const sensitive=rows.filter(r=>r.is_sensitive), rest=rows.filter(r=>!r.is_sensitive);
+  const kindBadge=r=>r.kind==="help"?'<span class="badge pink">'+t("kindHelp")+"</span>"
+    :r.kind==="delete_account"?'<span class="badge red">'+t("kindDelete")+"</span>"
+    :r.kind==="data_delete"?'<span class="badge red">'+t("kindDataDelete")+"</span>":"";
   const item=r=>`<div class="card" style="margin:8px 0">
-    ${r.is_sensitive?'<span class="badge red">'+t("lookFirst")+'</span>':""}
-    <b>${esc(r.reason)}</b> · ${esc(st(r.status))} · <span class="muted small">${dt(r.created_at)}</span><br>
+    ${r.is_sensitive?'<span class="badge red">'+t("lookFirst")+'</span>':""}${kindBadge(r)}
+    <b>${esc(r.kind==="help"?(r.help_option||r.reason):r.reason)}</b> · ${esc(st(r.status))} · <span class="muted small">${dt(r.created_at)}</span><br>
     Report: <a href="#" onclick="openUser('${r.reporter_id}');return false">${esc(r.reporter_name)} (${code(r.reporter_code)})</a>
-    → <a href="#" onclick="openUser('${r.reported_id}');return false">${esc(r.reported_name)} (${code(r.reported_code)})</a>
+    ${r.reported_id?`→ <a href="#" onclick="openUser('${r.reported_id}');return false">${esc(r.reported_name)} (${code(r.reported_code)})</a>`:""}
     ${r.details?"<br>"+esc(r.details):""}${r.admin_note?"<br><span class='muted'>"+t("adminNote")+esc(r.admin_note)+"</span>":""}
     ${["open","reviewing"].includes(r.status)?`<div class="row" style="margin-top:8px">
       <button class="ghost" onclick="reviewReport('${r.report_id}',false)">Dismiss</button>
-      <button class="red" onclick="reviewReport('${r.report_id}',true)">Ban + Actioned</button></div>`:""}
+      ${r.reported_id?`<button class="red" onclick="reviewReport('${r.report_id}',true)">Ban + Actioned</button>`
+        :`<button class="green" onclick="reviewReport('${r.report_id}',false,true)">${t("reportDoneBtn")}</button>`}</div>`:""}
   </div>`;
   $("tab-reports").innerHTML = `<div class="card"><h2>${t("reportsInboxH",{n:rows.length})}</h2>
     <h3>${t("sensitiveH",{n:sensitive.length})}</h3>
@@ -789,11 +855,66 @@ async function loadReports(){
     <h3>${t("restH",{n:rest.length})}</h3>
     ${rest.length?rest.map(item).join(""):"<p class='muted'>"+t("noRest")+"</p>"}</div>`;
 }
-async function reviewReport(id, ban){
-  if(!confirm(ban?t("reportBanConfirm"):t("reportDismissConfirm"))) return;
+async function reviewReport(id, ban, actioned){
+  if(!actioned && !confirm(ban?t("reportBanConfirm"):t("reportDismissConfirm"))) return;
   await rpc("admin_review_report",{p_report_id:id,p_ban:ban,
-    p_note:ban?t("reportBanNote"):t("reportDismissNote")});
+    p_note:ban?t("reportBanNote"):actioned?t("reportDoneNote"):t("reportDismissNote"),
+    p_actioned:!!actioned});
   loadReports();
+}
+// Delete Requests: data-delete (24 ghante review) sabse upar backend
+// order se aata hai. Data delete/restore sirf Main Admin — backend
+// bhi yahi check karta hai, yahan sirf button chhupaya hai.
+let deleteRows=[];
+async function loadDeletes(){
+  deleteRows = await rpc("admin_data_delete_requests");
+  const isMain = myRole==="main";
+  const item=r=>`<div class="card" style="margin:8px 0">
+    ${r.review_overdue?'<span class="badge red">'+t("reviewOverdueBadge")+"</span>":""}
+    ${r.data_delete_requested_at&&!r.data_delete_reviewed_at?'<span class="badge red">'+t("kindDataDelete")+"</span>":""}
+    ${r.purge_due?'<span class="badge yellow">'+t("purgeDueBadge")+"</span>":""}
+    <b>${esc(r.display_name)}</b> <span class="badge">${code(r.admin_code)}</span>
+    <span class="badge">${r.gender==="billi"?"Billi":"Billa"}</span> ${esc(r.city||"")}<br>
+    <span class="muted small">${t("deletedOn")} ${dt(r.deleted_at)} · ${t("purgeOn")} ${dt(r.data_purge_after)}</span><br>
+    ${t("deleteReasonL")} ${esc(r.delete_reason||"—")}
+    ${r.data_delete_requested_at?`<br>${t("dataReqOn")} ${dt(r.data_delete_requested_at)} · ${t("reviewDue")} <b>${dt(r.data_delete_review_due_at)}</b>`:""}
+    ${r.data_delete_reviewed_at?`<br><span class="muted">${t("reviewedOn")} ${dt(r.data_delete_reviewed_at)} — ${esc(r.data_delete_review_note||"")}</span>`:""}
+    <div class="row" style="margin-top:8px">
+      ${isMain?`<button class="red" onclick="purgeUser('${r.user_id}')">${t("purgeBtn")}</button>
+      <button class="ghost" onclick="restoreUser('${r.user_id}')">${t("restoreBtn")}</button>`
+      :`<span class="muted small">${t("mainOnlyNote")}</span>`}
+      ${r.data_delete_requested_at&&!r.data_delete_reviewed_at?`<button class="ghost" onclick="reviewHold('${r.user_id}')">${t("reviewHoldBtn")}</button>`:""}
+    </div></div>`;
+  $("tab-deletes").innerHTML = `<div class="card"><h2>${t("deletesH",{n:deleteRows.length})}</h2>
+    <p class="muted small">${t("deletesNote")}</p>
+    ${isMain&&deleteRows.some(r=>r.purge_due)?`<button class="red" onclick="purgeDue()">${t("purgeDueBtn")}</button>`:""}
+    ${deleteRows.length?deleteRows.map(item).join(""):"<p class='muted'>"+t("noDeletes")+"</p>"}</div>`;
+}
+async function purgeUser(id){
+  if(!confirm(t("purgeConfirm"))) return;
+  const r=deleteRows.find(x=>x.user_id===id)||{};
+  // Pehle storage se photo/selfie file hatao, phir database purge.
+  try{
+    if((r.photo_paths||[]).length) await sb.storage.from("profile-photos").remove(r.photo_paths);
+    if((r.selfie_paths||[]).length) await sb.storage.from("verification-selfies").remove(r.selfie_paths);
+  }catch(e){ /* file na hate toh bhi database purge aage badhega */ }
+  await rpc("admin_purge_deleted_user",{p_user_id:id,p_force:false});
+  msg(t("purgeDone")); loadDeletes();
+}
+async function purgeDue(){
+  if(!confirm(t("purgeDueConfirm"))) return;
+  const n = await rpc("admin_purge_due_deleted");
+  msg(t("purgeDueDone",{n})); loadDeletes();
+}
+async function reviewHold(id){
+  const note=prompt(t("reviewHoldPrompt")); if(!note) return;
+  await rpc("admin_review_data_delete",{p_user_id:id,p_note:note});
+  msg(t("reviewHoldDone")); loadDeletes();
+}
+async function restoreUser(id){
+  if(!confirm(t("restoreConfirm"))) return;
+  await rpc("admin_restore_deleted_account",{p_user_id:id});
+  msg(t("restoreDone")); loadDeletes();
 }
 const inr = n => "₹" + Number(n||0).toLocaleString("en-IN");
 const offPct = o => o.actual_price_inr > o.offer_price_inr
@@ -822,9 +943,43 @@ function readOffer(prefix, actualOptional){
      !(actual >= offer) || !(days >= 0 && days <= 3650)) return null;
   return {name, offer, actual, days};
 }
+// Referral card (backend-referral.sql): ON/OFF + din + max claim.
+function referralCard(ref){
+  if(!ref) return `<div class="card"><h2>${t("refH")}</h2>
+    <p class="muted">⚠️ ${t("refSqlMissing")}</p></div>`;
+  return `<div class="card"><h2>${t("refH")}</h2>
+    <p>${ref.active?t("refNowOn"):t("refNowOff")}</p>
+    <p class="muted">${t("refDesc")}</p>
+    <p class="muted small">${t("refStats",{p:ref.pending_claims??0,
+      r:ref.rewarded_claims??0, d:ref.premium_days_given??0})}</p>
+    <div class="row">
+      <div style="flex:1;min-width:140px"><label class="small muted">${t("refDays")}</label>
+        <input id="ref-days" type="number" min="1" max="365" step="1" value="${esc(ref.days ?? 5)}"></div>
+      <div style="flex:1;min-width:140px"><label class="small muted">${t("refMax")}</label>
+        <input id="ref-max" type="number" min="1" max="1000" step="1" value="${esc(ref.max_claims ?? 10)}"></div>
+    </div>
+    <div class="row" style="align-items:center">
+      <label class="small"><input id="ref-active" type="checkbox"
+        style="width:auto;margin:0 6px 0 0" ${ref.active?"checked":""}>${t("refActive")}</label>
+      <button class="yellow" onclick="saveReferral()">${t("saveBtn")}</button>
+    </div></div>`;
+}
+async function saveReferral(){
+  const days = parseInt($("ref-days").value, 10);
+  const max = parseInt($("ref-max").value, 10);
+  if(!(days >= 1 && days <= 365) || !(max >= 1 && max <= 1000)){
+    msg(t("refInvalid")); return;
+  }
+  if(!confirm(t("refSaveConfirm"))) return;
+  await rpc("admin_set_referral",{p_active:$("ref-active").checked,
+    p_days:days, p_max_claims:max});
+  await loadOffer(); msg(t("refSaved"));
+}
 async function loadOffer(){
   let data = null;
   try{ data = await rpc("admin_list_offers"); }catch(e){ data = null; }
+  let ref = null;
+  try{ ref = await rpc("admin_get_referral"); }catch(e){ ref = null; }
   if(!data){
     // backend-admin-offers.sql abhi Run nahi hua — purana ON/OFF hi dikhao.
     const s = await rpc("admin_dashboard_stats");
@@ -833,7 +988,8 @@ async function loadOffer(){
       <p class="muted">${t("offerDesc")}</p>
       <p class="muted">⚠️ ${t("offerSqlMissing")}</p>
       <button class="switch ${s.offer_active?"red":"green"}" onclick="setOffer(${!s.offer_active})">
-        ${s.offer_active?t("offerBtnOff"):t("offerBtnOn")}</button></div>`;
+        ${s.offer_active?t("offerBtnOff"):t("offerBtnOn")}</button></div>` +
+      referralCard(ref);
     return;
   }
   const offers = data.offers || [];
@@ -867,7 +1023,9 @@ async function loadOffer(){
     <p class="muted small">${t("newOfferNote")}</p>
     ${offerFields("new", null)}
     <button class="green" onclick="createOffer()">${t("createBtn")}</button>
-  </div>`;
+  </div>
+
+  ${referralCard(ref)}`;
 }
 async function saveOffer(id){
   const v = readOffer("off-"+id, false);
