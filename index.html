@@ -61,14 +61,16 @@ body.sub .settings-menu{background:#fff;border-color:#e3def0;box-shadow:0 12px 3
 body.sub .settings-menu button{background:transparent;color:#1c1430}
 body.sub .settings-menu button:hover,body.sub .settings-menu button:focus{background:#f3f0fa}
 body.sub .settings-menu button.on{background:#ff3e8a;color:#fff}
-.offer-acc{padding:0;overflow:hidden}
-.offer-acc-head{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;background:transparent;color:#fff;text-align:left;padding:16px;font-size:17px;border-radius:0}
-.offer-acc-head:hover,.offer-acc-head:focus{background:#2a1845}
-.offer-acc-arrow{transition:transform .2s;flex:none}
-.offer-acc.open .offer-acc-arrow{transform:rotate(180deg)}
-.offer-acc-body{padding:0 16px 16px}
-body.sub .offer-acc-head{color:#1c1430}
-body.sub .offer-acc-head:hover,body.sub .offer-acc-head:focus{background:#f3f0fa}
+.offer-menu-wrap{position:relative;display:inline-block}
+.offer-menu{position:absolute;left:0;top:calc(100% + 8px);z-index:20;min-width:260px;max-width:min(92vw,360px);padding:8px;background:#22113f;border:1px solid #3d2266;border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.35)}
+.offer-menu button{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;text-align:left;background:transparent;color:#fff;border-radius:10px;font-size:15px}
+.offer-menu button:hover,.offer-menu button:focus{background:#2a1845}
+.offer-menu button.on{background:#ff3e8a;color:#fff}
+.offer-menu .offer-menu-meta{font-size:12px;opacity:.75;flex:none}
+body.sub .offer-menu{background:#fff;border-color:#e3def0;box-shadow:0 12px 32px rgba(28,20,48,.14)}
+body.sub .offer-menu button{background:transparent;color:#1c1430}
+body.sub .offer-menu button:hover,body.sub .offer-menu button:focus{background:#f3f0fa}
+body.sub .offer-menu button.on{background:#ff3e8a;color:#fff}
 </style>
 </head>
 <body>
@@ -123,7 +125,10 @@ body.sub .offer-acc-head:hover,body.sub .offer-acc-head:focus{background:#f3f0fa
 <button data-t="verify" onclick="show('verify')">🛡️ Verification</button>
 <button data-t="reports" onclick="show('reports')">🚩 Reports Inbox</button>
 <button data-t="deletes" onclick="show('deletes')">🗑️ Delete Requests</button>
-<button data-t="offer" onclick="show('offer')">🎉 Offer</button>
+<span class="offer-menu-wrap" id="offerMenuWrap">
+<button id="offerTabBtn" data-t="offer" aria-haspopup="menu" aria-expanded="false" aria-controls="offerMenu" onclick="toggleOfferMenu(event)">🎉 Offer ▾</button>
+<div id="offerMenu" class="offer-menu hide" role="menu"></div>
+</span>
 <button data-t="push" onclick="show('push')">🔔 Push</button>
 </nav>
 
@@ -178,7 +183,7 @@ function tabAllowed(tab){
   return !TAB_PERM[tab] || can(TAB_PERM[tab]);
 }
 function applyTabVisibility(){
-  document.querySelectorAll("#tabs button").forEach(b=>{
+  document.querySelectorAll("#tabs > button, #offerTabBtn").forEach(b=>{
     b.classList.toggle("hide", !tabAllowed(b.dataset.t));
   });
   const isMain = myRole === "main";
@@ -202,9 +207,10 @@ function showSettingsSection(tab){
 }
 document.addEventListener("click", event=>{
   if(!$("settingsMenuWrap").contains(event.target)) closeSettingsMenu();
+  if(!$("offerMenuWrap").contains(event.target)) closeOfferMenu();
 });
 document.addEventListener("keydown", event=>{
-  if(event.key === "Escape") closeSettingsMenu();
+  if(event.key === "Escape"){ closeSettingsMenu(); closeOfferMenu(); }
 });
 function whoText(){
   return t("whoLogin") + whoEmail + " · " +
@@ -319,7 +325,7 @@ hi:{
  offerUpdated:"Keemat badal gayi ✅ App ke paywall mein nayi keemat dikhegi.",
  offerInvalid:"Naam kam se kam 2 akshar, offer keemat kam se kam ₹1, asal keemat offer se kam nahi, aur din 0 se 3650 ke beech rakho.",
  offerSqlMissing:"Offer add/edit ke liye pehle backend-admin-offers.sql Supabase SQL Editor mein Run karo. Tab tak sirf ON/OFF chalega.",
- refH:"🎁 Referral — dost ko invite karo, premium pao",
+ refH:"🎁 Referral — dost ko invite karo, premium pao", refMenu:"🎁 Referral offer",
  refDesc:"Har user ka invite code uska BBM code hai. Dost code se join kare aur uski selfie verification approve ho jaye, toh invite karne wale ko turant premium milta hai. Ek device se sirf ek claim. OFF karne par naye claim band honge; pehle se pending dost verify hoga toh reward phir bhi milega. Dobara ON karne par Me page ka card phir 1 mahine dikhega.",
  refNowOn:"Abhi referral <b>ON hai</b>.", refNowOff:"Abhi referral <b>OFF hai</b>.",
  refActive:"Referral ON rakho", refDays:"Ek claim par kitne din premium",
@@ -495,7 +501,7 @@ en:{
  offerUpdated:"Price changed ✅ The new price will show on the app paywall.",
  offerInvalid:"Keep the name at least 2 characters, offer price at least ₹1, actual price not below the offer price, and days between 0 and 3650.",
  offerSqlMissing:"To add/edit offers, first run backend-admin-offers.sql in the Supabase SQL Editor. Until then only ON/OFF will work.",
- refH:"🎁 Referral — invite a friend, get premium",
+ refH:"🎁 Referral — invite a friend, get premium", refMenu:"🎁 Referral offer",
  refDesc:"Every user's invite code is their BBM code. When a friend joins with the code and their selfie verification is approved, the inviter gets premium right away. One claim per device. Turning it OFF stops new claims; an already-pending friend who verifies will still earn the reward. Turning it back ON shows the Me-page card again for one month.",
  refNowOn:"Referral is <b>ON</b> right now.", refNowOff:"Referral is <b>OFF</b> right now.",
  refActive:"Keep referral ON", refDays:"Premium days per claim",
@@ -650,7 +656,8 @@ async function enter(){
 function show(t){
   if(!tabAllowed(t)) t = "dash";
   currentTab = t;
-  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on", b.dataset.t===t));
+  document.querySelectorAll("#tabs > button, #offerTabBtn").forEach(b=>b.classList.toggle("on", b.dataset.t===t));
+  closeOfferMenu();
   $("settingsMenuBtn").classList.toggle("on", ["log","subadmins","settings"].includes(t));
   document.querySelectorAll("#settingsMenu button").forEach(b=>b.classList.toggle("on", b.dataset.settingsT===t));
   ["dash","users","photos","verify","reports","deletes","offer","push","log","subadmins","settings"].forEach(x=>$("tab-"+x).classList.toggle("hide", x!==t));
@@ -1022,31 +1029,66 @@ function readOffer(prefix, actualOptional){
      !(actual >= offer) || !(days >= 0 && days <= 3650)) return null;
   return {name, offer, actual, days};
 }
-// Offer tab dropdown/accordion: naam par click, sirf wahi khule.
-let openOfferKey = null;
-function offerAcc(key, titleHtml, bodyHtml){
-  const open = openOfferKey === key;
-  return `<div class="card offer-acc${open?" open":""}" id="offer-acc-${key}">
-    <button class="offer-acc-head" aria-expanded="${open}" onclick="toggleOfferAcc('${key}')">
-      <span>${titleHtml}</span><span class="offer-acc-arrow">▾</span></button>
-    <div class="offer-acc-body${open?"":" hide"}" id="offer-acc-body-${key}">${bodyHtml}</div></div>`;
+// Offer dropdown (sketch wala): upar Offer ▾ button, click par offer
+// naamon ki list neeche khulti hai; naam chunne par list band ho jati hai
+// aur sirf wahi offer ka hissa dikhta hai.
+let selectedOfferKey = "launching";
+let offerMenuItems = [];
+let selectOfferName = null;
+function offerSection(titleHtml, bodyHtml){
+  return `<div class="card"><h2>${titleHtml}</h2>${bodyHtml}</div>`;
 }
-function toggleOfferAcc(key){
-  openOfferKey = openOfferKey === key ? null : key;
-  document.querySelectorAll(".offer-acc").forEach(el=>{
-    const isOpen = el.id === "offer-acc-" + openOfferKey;
-    el.classList.toggle("open", isOpen);
-    const body = el.querySelector(".offer-acc-body");
-    if(body) body.classList.toggle("hide", !isOpen);
-    const head = el.querySelector(".offer-acc-head");
-    if(head) head.setAttribute("aria-expanded", isOpen);
-  });
+function renderOfferMenu(){
+  $("offerMenu").innerHTML = offerMenuItems.map(it =>
+    `<button role="menuitem" class="${it.key===selectedOfferKey?"on":""}"
+       onclick="pickOffer('${it.key}')"><span>${it.label}</span>` +
+    (it.meta ? `<span class="offer-menu-meta">${it.meta}</span>` : "") +
+    `</button>`).join("");
+}
+function closeOfferMenu(){
+  const menu = $("offerMenu");
+  if(!menu) return;
+  menu.classList.add("hide");
+  $("offerTabBtn").setAttribute("aria-expanded", "false");
+}
+async function toggleOfferMenu(event){
+  if(event) event.stopPropagation();
+  const menu = $("offerMenu");
+  if(!menu.classList.contains("hide")){ closeOfferMenu(); return; }
+  // Pehle jo naam pata hain woh dikhao, phir backend se taaza naam lao.
+  if(!offerMenuItems.length)
+    offerMenuItems = [{key:"launching", label:"🎉 " + esc(t("offerCard"))},
+                      {key:"referral", label:esc(t("refMenu"))}];
+  renderOfferMenu();
+  menu.classList.remove("hide");
+  $("offerTabBtn").setAttribute("aria-expanded", "true");
+  try{
+    const data = await rpc("admin_list_offers");
+    offerMenuItems = buildOfferMenuItems(data);
+    renderOfferMenu();
+  }catch(e){ /* SQL na chala ho toh Launching + Referral hi rahenge */ }
+}
+function buildOfferMenuItems(data){
+  const items = [{key:"launching", label:"🎉 " + esc(t("offerCard")),
+                  meta: data.offer_active ? "ON" : "OFF"}];
+  (data.offers || []).forEach(o => items.push({
+    key:"off-" + o.id, label:esc(o.name),
+    meta: inr(o.offer_price_inr) + (offPct(o) ? " · " + offPct(o) : "") +
+          (o.is_active ? "" : " · OFF")}));
+  items.push({key:"new", label:esc(t("newOfferH"))});
+  items.push({key:"referral", label:esc(t("refMenu"))});
+  return items;
+}
+function pickOffer(key){
+  selectedOfferKey = key;
+  closeOfferMenu();
+  show("offer");
 }
 // Referral card (backend-referral.sql): ON/OFF + din + max claim.
 function referralCard(ref){
-  if(!ref) return offerAcc("referral", t("refH"),
+  if(!ref) return offerSection(t("refH"),
     `<p class="muted">⚠️ ${t("refSqlMissing")}</p>`);
-  return offerAcc("referral",
+  return offerSection(
     `${t("refH")} ${ref.active?`<span class="badge yellow">ON</span>`:`<span class="badge red">OFF</span>`}`, `
     <p>${ref.active?t("refNowOn"):t("refNowOff")}</p>
     <p class="muted">${t("refDesc")}</p>
@@ -1083,49 +1125,64 @@ async function loadOffer(){
   if(!data){
     // backend-admin-offers.sql abhi Run nahi hua — purana ON/OFF hi dikhao.
     const s = await rpc("admin_dashboard_stats");
-    $("tab-offer").innerHTML =
-      offerAcc("launching",
+    offerMenuItems = [
+      {key:"launching", label:"🎉 " + esc(t("offerCard")),
+       meta: s.offer_active ? "ON" : "OFF"},
+      {key:"referral", label:esc(t("refMenu"))}];
+    if(selectedOfferKey !== "referral") selectedOfferKey = "launching";
+    renderOfferMenu();
+    $("tab-offer").innerHTML = selectedOfferKey === "referral"
+      ? referralCard(ref)
+      : offerSection(
         `🎉 Launching Offer ${s.offer_active?`<span class="badge yellow">ON</span>`:`<span class="badge red">OFF</span>`}`,
         `<p>${s.offer_active?t("offerNowOn"):t("offerNowOff")}</p>
         <p class="muted">${t("offerDesc")}</p>
         <p class="muted">⚠️ ${t("offerSqlMissing")}</p>
         <button class="switch ${s.offer_active?"red":"green"}" onclick="setOffer(${!s.offer_active})">
-          ${s.offer_active?t("offerBtnOff"):t("offerBtnOn")}</button>`) +
-      referralCard(ref);
+          ${s.offer_active?t("offerBtnOff"):t("offerBtnOn")}</button>`);
     return;
   }
   const offers = data.offers || [];
+  // Naya offer banaya tha toh wahi chuna hua dikhe.
+  if(selectOfferName){
+    const made = offers.find(o => o.name === selectOfferName);
+    if(made) selectedOfferKey = "off-" + made.id;
+    selectOfferName = null;
+  }
   const summary = offers.filter(o=>o.is_active).map(o =>
     `${esc(o.name)} <s>${inr(o.actual_price_inr)}</s> <b>${inr(o.offer_price_inr)}</b>` +
     (offPct(o) ? ` (${offPct(o)})` : "") + ` · ${daysText(o)}`).join("<br>");
-  $("tab-offer").innerHTML =
-  offerAcc("launching",
+  const sections = {};
+  sections.launching = offerSection(
     `🎉 Launching Offer ${data.offer_active?`<span class="badge yellow">ON</span>`:`<span class="badge red">OFF</span>`}`,
     `<p>${data.offer_active?t("offerNowOn"):t("offerNowOff")}</p>
     <p class="muted">${t("offerDesc")}</p>
     ${summary?`<p>${summary}</p>`:""}
     <button class="switch ${data.offer_active?"red":"green"}" onclick="setOffer(${!data.offer_active})">
       ${data.offer_active?t("offerBtnOff"):t("offerBtnOn")}</button>
-    <p class="muted small">${t("appPriceNote")}<br>${t("playNote")}</p>`) +
-
-  `<p class="muted small" style="margin:14px 2px 4px">${t("editOffersNote")}</p>` +
-  offers.map((o,i)=>offerAcc("off-"+i,
-    `<b>${esc(o.name)}</b> ${offPct(o)?`<span class="badge yellow">${offPct(o)}</span>`:""}
-     ${o.is_active?"":`<span class="badge red">OFF</span>`}
-     <span class="muted small">· ${daysText(o)} · ${inr(o.offer_price_inr)}</span>`,
-    `${offerFields("off-"+o.id, o)}
-    <div class="row" style="align-items:center">
-      <label class="small"><input id="off-${esc(o.id)}-active" type="checkbox"
-        style="width:auto;margin:0 6px 0 0" ${o.is_active?"checked":""}>${t("showInApp")}</label>
-      <button class="yellow" onclick="saveOffer('${esc(o.id)}')">${t("saveBtn")}</button>
-    </div>`)).join("") +
-
-  offerAcc("new", t("newOfferH"),
+    <p class="muted small">${t("appPriceNote")}<br>${t("playNote")}</p>`);
+  offers.forEach(o => {
+    sections["off-" + o.id] = offerSection(
+      `<b>${esc(o.name)}</b> ${offPct(o)?`<span class="badge yellow">${offPct(o)}</span>`:""}
+       ${o.is_active?"":`<span class="badge red">OFF</span>`}
+       <span class="muted small">· ${daysText(o)} · ${inr(o.offer_price_inr)}</span>`,
+      `<p class="muted small">${t("editOffersNote")}</p>
+      ${offerFields("off-"+o.id, o)}
+      <div class="row" style="align-items:center">
+        <label class="small"><input id="off-${esc(o.id)}-active" type="checkbox"
+          style="width:auto;margin:0 6px 0 0" ${o.is_active?"checked":""}>${t("showInApp")}</label>
+        <button class="yellow" onclick="saveOffer('${esc(o.id)}')">${t("saveBtn")}</button>
+      </div>`);
+  });
+  sections.new = offerSection(t("newOfferH"),
     `<p class="muted small">${t("newOfferNote")}</p>
     ${offerFields("new", null)}
-    <button class="green" onclick="createOffer()">${t("createBtn")}</button>`) +
-
-  referralCard(ref);
+    <button class="green" onclick="createOffer()">${t("createBtn")}</button>`);
+  sections.referral = referralCard(ref);
+  if(!sections[selectedOfferKey]) selectedOfferKey = "launching";
+  offerMenuItems = buildOfferMenuItems(data);
+  renderOfferMenu();
+  $("tab-offer").innerHTML = sections[selectedOfferKey];
 }
 async function saveOffer(id){
   const v = readOffer("off-"+id, false);
@@ -1142,6 +1199,7 @@ async function createOffer(){
   if(!confirm(t("createConfirm"))) return;
   await rpc("admin_create_offer",{p_name:v.name,
     p_offer_price_inr:v.offer, p_actual_price_inr:v.actual, p_days:v.days});
+  selectOfferName = v.name;
   await loadOffer(); msg(t("offerCreated"));
 }
 async function setOffer(active){
