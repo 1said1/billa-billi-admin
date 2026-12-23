@@ -50,6 +50,17 @@ body.sub .langbar button.on{background:#ff3e8a;color:#fff;border-color:#ff3e8a}
 .permgrid{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0}
 .permgrid label{font-size:14px}
 .permgrid input{width:auto;margin:0 6px 0 0}
+.top-actions{display:flex;gap:8px;align-items:center}
+.settings-menu-wrap{position:relative}
+#settingsMenuBtn.on{background:#ff3e8a;border-color:#ff3e8a;color:#fff}
+.settings-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:20;min-width:220px;padding:8px;background:#22113f;border:1px solid #3d2266;border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.35)}
+.settings-menu button{display:block;width:100%;text-align:left;background:transparent;color:#fff;border-radius:10px}
+.settings-menu button:hover,.settings-menu button:focus{background:#2a1845}
+.settings-menu button.on{background:#ff3e8a;color:#fff}
+body.sub .settings-menu{background:#fff;border-color:#e3def0;box-shadow:0 12px 32px rgba(28,20,48,.14)}
+body.sub .settings-menu button{background:transparent;color:#1c1430}
+body.sub .settings-menu button:hover,body.sub .settings-menu button:focus{background:#f3f0fa}
+body.sub .settings-menu button.on{background:#ff3e8a;color:#fff}
 </style>
 </head>
 <body>
@@ -85,7 +96,17 @@ body.sub .langbar button.on{background:#ff3e8a;color:#fff;border-color:#ff3e8a}
 <section id="app" class="hide">
 <div class="row" style="justify-content:space-between;align-items:center">
 <div id="who" class="muted"></div>
+<div class="top-actions">
+<div class="settings-menu-wrap" id="settingsMenuWrap">
+<button id="settingsMenuBtn" class="ghost" aria-haspopup="menu" aria-expanded="false" aria-controls="settingsMenu" onclick="toggleSettingsMenu(event)">⚙️ Settings</button>
+<div id="settingsMenu" class="settings-menu hide" role="menu">
+<button id="settingsLogBtn" role="menuitem" data-settings-t="log" onclick="showSettingsSection('log')">Admin Log</button>
+<button id="settingsSubAdminsBtn" role="menuitem" data-settings-t="subadmins" onclick="showSettingsSection('subadmins')">👥 Sub-Admins</button>
+<button id="settingsPasswordBtn" role="menuitem" data-settings-t="settings" onclick="showSettingsSection('settings')">🔐 Password badlo</button>
+</div>
+</div>
 <button class="ghost" onclick="doLogout()">Logout</button>
+</div>
 </div>
 <nav id="tabs">
 <button data-t="dash" class="on" onclick="show('dash')">Dashboard</button>
@@ -95,9 +116,6 @@ body.sub .langbar button.on{background:#ff3e8a;color:#fff;border-color:#ff3e8a}
 <button data-t="reports" onclick="show('reports')">🚩 Reports Inbox</button>
 <button data-t="offer" onclick="show('offer')">🎉 Offer</button>
 <button data-t="push" onclick="show('push')">🔔 Push</button>
-<button data-t="log" onclick="show('log')">Admin Log</button>
-<button data-t="subadmins" id="subAdminsTabBtn" onclick="show('subadmins')">👥 Sub-Admins</button>
-<button data-t="settings" id="settingsTabBtn" onclick="show('settings')">⚙️ Settings</button>
 </nav>
 
 <div id="tab-dash"></div>
@@ -153,7 +171,31 @@ function applyTabVisibility(){
   document.querySelectorAll("#tabs button").forEach(b=>{
     b.classList.toggle("hide", !tabAllowed(b.dataset.t));
   });
+  const isMain = myRole === "main";
+  $("settingsLogBtn").classList.toggle("hide", !isMain);
+  $("settingsSubAdminsBtn").classList.toggle("hide", !isMain);
 }
+function closeSettingsMenu(){
+  $("settingsMenu").classList.add("hide");
+  $("settingsMenuBtn").setAttribute("aria-expanded", "false");
+}
+function toggleSettingsMenu(event){
+  if(event) event.stopPropagation();
+  const menu = $("settingsMenu");
+  const willOpen = menu.classList.contains("hide");
+  menu.classList.toggle("hide", !willOpen);
+  $("settingsMenuBtn").setAttribute("aria-expanded", String(willOpen));
+}
+function showSettingsSection(tab){
+  closeSettingsMenu();
+  show(tab);
+}
+document.addEventListener("click", event=>{
+  if(!$("settingsMenuWrap").contains(event.target)) closeSettingsMenu();
+});
+document.addEventListener("keydown", event=>{
+  if(event.key === "Escape") closeSettingsMenu();
+});
 function whoText(){
   return t("whoLogin") + whoEmail + " · " +
     (myRole === "main" ? t("mainAdminWord") : t("subAdminWord"));
@@ -174,7 +216,7 @@ hi:{
  passMismatch:"Dono naya password ek jaise nahi hain, dobara check karo.",
  passShort:"Password kam se kam 8 akshar ka rakho.",
  passSame:"Naya password purane se alag rakho.",
- settingsTab:"⚙️ Settings", settingsH:"⚙️ Settings — Password badlo",
+ settingsTab:"⚙️ Settings", adminLog:"Admin Log", settingsH:"🔐 Password badlo",
  settingsNote:"Purana password dekar naya password rakho. Naya password app aur admin panel dono mein chalega.",
  oldPassL:"Purana password", changePassBtn:"Password badlo",
  oldPassWrong:"Purana password galat hai, dobara check karo.",
@@ -320,7 +362,7 @@ en:{
  passMismatch:"The two new passwords do not match, please check again.",
  passShort:"Keep the password at least 8 characters long.",
  passSame:"Keep the new password different from the old one.",
- settingsTab:"⚙️ Settings", settingsH:"⚙️ Settings — Change password",
+ settingsTab:"⚙️ Settings", adminLog:"Admin Log", settingsH:"🔐 Change password",
  settingsNote:"Enter your old password and set a new one. The new password will work in both the app and the admin panel.",
  oldPassL:"Old password", changePassBtn:"Change password",
  oldPassWrong:"The old password is wrong, please check again.",
@@ -470,11 +512,13 @@ function applyLang(){
   $("resetNewL").textContent = t("newPassL");
   $("resetConfirmL").textContent = t("confirmPassL");
   $("resetBtn").textContent = t("resetBtn");
-  $("settingsTabBtn").textContent = t("settingsTab");
+  $("settingsMenuBtn").textContent = t("settingsTab");
+  $("settingsLogBtn").textContent = t("adminLog");
+  $("settingsSubAdminsBtn").textContent = t("subAdminsTab");
+  $("settingsPasswordBtn").textContent = "🔐 " + t("changePassBtn");
   $("q").placeholder = t("searchPh");
   $("qFilter").options[0].textContent = t("filterAll");
   $("searchBtn").textContent = t("searchBtn");
-  $("subAdminsTabBtn").textContent = t("subAdminsTab");
   if(whoEmail) $("who").textContent = whoText();
 }
 function setLang(l){
@@ -537,6 +581,8 @@ function show(t){
   if(!tabAllowed(t)) t = "dash";
   currentTab = t;
   document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on", b.dataset.t===t));
+  $("settingsMenuBtn").classList.toggle("on", ["log","subadmins","settings"].includes(t));
+  document.querySelectorAll("#settingsMenu button").forEach(b=>b.classList.toggle("on", b.dataset.settingsT===t));
   ["dash","users","photos","verify","reports","offer","push","log","subadmins","settings"].forEach(x=>$("tab-"+x).classList.toggle("hide", x!==t));
   clearMsg();
   ({dash:loadDash, users:loadUsers, photos:loadPhotos, verify:loadVerify,
