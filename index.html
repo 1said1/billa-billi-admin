@@ -311,7 +311,7 @@ const T = {
  giftListMineNote:"Only the gifts you gave yourself are listed here. Other admins' gifts are visible to the Main Admin only.",
  thGivenBy:"Given by", thGivenTo:"Given to", thPremium:"Premium", thReason:"Reason",
  giftEmpty:"No admin gift has been given yet.", giftMineEmpty:"You have not given any premium gift yet.",
- giftNotRecorded:"Not recorded (old gift)", giftViewBtn:"View who gave to whom ↓",
+ giftNotRecorded:"Not recorded (old gift)", giftViewBtn:"View who gave to whom",
  giftSqlMissing:"Run backend-admin-gift-detail.sql for this list.",
  giftEndsLine:"Ends: {d}", giftDaysLine:"{n} days",
  verifiedTag:"✓ Verified", notVerifiedTag:"Not verified", rewardGiven:"Given ({n} days)", rewardPending:"Pending — verification awaited", rewardExpired:"Expired",
@@ -675,6 +675,13 @@ function show(t){
     subadmins:loadSubAdmins, settings:loadSettings}[t] || (()=>{}))()
     .catch(e=>msg(t("errorPrefix") + e.message + t("fnMissing")));
 }
+function toggleGiftList(){
+  const box = $("giftListBox");
+  if(!box) return;
+  const open = box.classList.toggle("hide") === false;
+  const arrow = $("giftArrow");
+  if(arrow) arrow.textContent = open ? "▲" : "▼";
+}
 async function loadDash(){
   const s = await rpc("admin_dashboard_stats");
   const card=(label,val,sub)=>`<div class="card"><div class="muted">${label}</div><div class="num">${esc(val)}</div><div class="muted small">${esc(sub||"")}</div></div>`;
@@ -713,16 +720,18 @@ async function loadDash(){
           r:s.referral_rewarded_claims ?? 0, d:s.referral_premium_days ?? 0}))}</div></td>
         <td>₹0</td><td>${esc(s.referral_claims_total ?? 0)}</td>
         <td>${esc(s.referral_users_came ?? 0)}</td><td>₹0</td></tr>
-      <tr class="click" onclick="document.getElementById('giftListH').scrollIntoView({behavior:'smooth'})">
+      <tr class="click" onclick="toggleGiftList()">
         <td><b>${t("giftRowName")}</b>
-        <div class="muted small">${t("giftViewBtn")}</div></td><td>₹0</td>
+        <div class="muted small">${t("giftViewBtn")} <span id="giftArrow">▼</span></div></td><td>₹0</td>
         <td>${esc(s.admin_gifts_total ?? 0)}</td><td>—</td><td>₹0</td></tr>
       </table>
       <p class="muted small">${esc(t("purchasesTodayLine",
         {n:s.purchases_today ?? 0, b:s.buyers_total ?? 0}))}</p>
+      <div id="giftListBox" class="hide">
       <h3 id="giftListH">${myRole === "main" ? t("giftListH") : t("giftListMineH")}</h3>
       <p class="muted small">${myRole === "main" ? t("giftListNote") : t("giftListMineNote")}</p>
       <div id="giftList"><p class="muted small">…</p></div>
+      </div>
       <h3>${t("refListH")}</h3><div id="refList"><p class="muted small">…</p></div></div>`;
   }
   $("tab-dash").innerHTML = `<div class="grid">${cards.join("")}</div>` + offersHtml;
