@@ -341,6 +341,36 @@ hi:{
  refSaved:"Referral setting save ho gayi ✅",
  refInvalid:"Din 1 se 365 aur max claim 1 se 1000 ke beech rakho.",
  refSqlMissing:"Referral ke liye pehle backend-referral.sql Supabase SQL Editor mein Run karo.",
+ ooMenu:"📩 Official Offer / Message Box", ooH:"📩 Official Offer / Message Box",
+ ooDesc:"Yahan se bheja offer users ke inbox mein <b>Bagad Billa - Official</b> ke naam se jayega. User wahi chat kholkar offer claim karega; date/time aur terms &amp; conditions bhi wahi dikhenge. Claim karne walon ki chat yahan message box mein dikhegi.",
+ ooNoReply:"🚫 Admin reply nahi bhej sakta — ye message box sirf dekhne ke liye hai, reply ka koi option nahi hai.",
+ ooNewH:"➕ Naya official offer bhejo",
+ ooTitleL:"Offer ka naam (title)", ooTitlePh:"Jaise: New Year Dhamaka — 7 din Premium FREE",
+ ooMessageL:"Message (user ko inbox chat mein dikhega)", ooMessagePh:"Jaise: Billa Billi Match ki taraf se tumhe 7 din Premium bilkul FREE! Neeche Claim dabao aur maze karo 🎉",
+ ooTermsL:"Terms & Conditions", ooTermsPh:"Jaise: Ek user sirf ek baar claim kar sakta hai. Offer khatam hone ke baad claim nahi hoga.",
+ ooStartsL:"Shuru date-time", ooEndsL:"Akhir date-time (iske baad claim band)",
+ ooDaysL:"Premium din (0 = sirf message, premium nahi)", ooAudienceL:"Kisko bhejna hai",
+ ooSendBtn:"📩 Offer bhejo (Bagad Billa - Official se)",
+ ooConfirm:"Pakka bhejein? Ye offer chune hue users ke inbox mein Bagad Billa - Official ke naam se jayega.",
+ ooSent:"Official offer bhej diya 📩 Users ke inbox mein Bagad Billa - Official ke naam se dikhega.",
+ ooInvalid:"Naam kam se kam 2 akshar, message zaroor likho, shuru aur akhir date-time dono bharo (akhir wali shuru se baad ki ho), aur premium din 0 se 3650 ke beech rakho.",
+ ooListH:"📬 Bheje hue official offers ({n})", ooListEmpty:"Abhi koi official offer nahi bheja.",
+ ooClaims:"Claim: {n}", ooClaimsBtn:"👀 Claim karne wale dekho (chat)", ooClaimsHide:"Chat band karo",
+ ooClaimsH:"💬 Official chat — claim karne wale ({n})", ooClaimsEmpty:"Abhi kisi ne claim nahi kiya.",
+ ooClaimedAt:"Claim kiya:", ooClaimedBadge:"🎁 Claim kar liya ✓", ooSentAt:"Bheja:", ooFromTo:"Shuru: {a} · Akhir: {b}",
+ ooDaysLine:"{n} din Premium milega", ooMsgOnly:"Sirf message (premium nahi)",
+ ooOnDone:"Official offer ON ho gaya ✅ Users claim kar sakenge (date ke andar).",
+ ooOffDone:"Official offer OFF ho gaya. Ab naya claim nahi hoga.",
+ ooSqlMissing:"Official Offer ka backend SQL abhi Run nahi hua hai. Woh SQL Supabase SQL Editor mein Run karo, uske baad ye hissa chalega.",
+ ooTermsWord:"Terms & Conditions:",
+ ooPhotoL:"📷 Photo (optional) — JPG / PNG / WebP, max 5 MB",
+ ooAnimL:"🎞️ Animation (optional) — sirf .json (Lottie) ya .svga, max 2 MB",
+ ooPhotoBad:"Photo sirf JPG, PNG ya WebP honi chahiye aur 5 MB se badi nahi. Dusri photo chuno.",
+ ooAnimBad:"Animation sirf .json (Lottie) ya .svga file honi chahiye aur 2 MB se badi nahi. Dusri file chuno.",
+ ooAnimJsonBad:"Ye .json file sahi Lottie animation nahi lagti (JSON padh nahi paya). Dusri file chuno.",
+ ooRemoveFile:"✖ Hatao", ooAnimReady:"Animation taiyaar hai: {n} ({f})",
+ ooUploading:"Upload ho raha hai… ruko", ooUploadFail:"Upload nahi hua, offer nahi bheja gaya: ",
+ ooHasAnim:"🎞️ Animation: {f}",
  appPriceNote:"Keemat badalte hi app ke paywall mein nayi keemat dikhegi (paywall dobara khulne par). Iske liye app ka naya version (APK) ek baar lagna zaroori hai.",
  playNote:"Dhyaan: ye app mein dikhne wali keemat hai. Asli paisa Google Play se katega — Play Console mein bhi wahi product/keemat banana hoga, wahan ki keemat apne aap nahi badlegi.",
  lifetimeWord:"Lifetime", daysWord:"din",
@@ -517,6 +547,36 @@ en:{
  refSaved:"Referral setting saved ✅",
  refInvalid:"Keep days between 1 and 365 and max claims between 1 and 1000.",
  refSqlMissing:"For referral, first run backend-referral.sql in the Supabase SQL Editor.",
+ ooMenu:"📩 Official Offer / Message Box", ooH:"📩 Official Offer / Message Box",
+ ooDesc:"An offer sent from here goes to users' inbox under the name <b>Bagad Billa - Official</b>. The user opens that chat and claims the offer there; the date/time and terms &amp; conditions show there too. The chat of users who claimed will show in the message box here.",
+ ooNoReply:"🚫 The admin cannot send a reply — this message box is view-only, there is no reply option.",
+ ooNewH:"➕ Send a new official offer",
+ ooTitleL:"Offer name (title)", ooTitlePh:"For example: New Year Dhamaka — 7 days Premium FREE",
+ ooMessageL:"Message (shown to the user in the inbox chat)", ooMessagePh:"For example: Billa Billi Match is giving you 7 days Premium absolutely FREE! Tap Claim below and enjoy 🎉",
+ ooTermsL:"Terms & Conditions", ooTermsPh:"For example: One user can claim only once. No claim after the offer ends.",
+ ooStartsL:"Start date-time", ooEndsL:"End date-time (claims stop after this)",
+ ooDaysL:"Premium days (0 = message only, no premium)", ooAudienceL:"Who should get it",
+ ooSendBtn:"📩 Send offer (from Bagad Billa - Official)",
+ ooConfirm:"Send for sure? This offer will go to the selected users' inbox under the name Bagad Billa - Official.",
+ ooSent:"Official offer sent 📩 It will show in users' inbox as Bagad Billa - Official.",
+ ooInvalid:"Keep the name at least 2 characters, write a message, fill both start and end date-time (end after start), and keep premium days between 0 and 3650.",
+ ooListH:"📬 Sent official offers ({n})", ooListEmpty:"No official offer sent yet.",
+ ooClaims:"Claims: {n}", ooClaimsBtn:"👀 See who claimed (chat)", ooClaimsHide:"Close chat",
+ ooClaimsH:"💬 Official chat — users who claimed ({n})", ooClaimsEmpty:"Nobody has claimed yet.",
+ ooClaimedAt:"Claimed:", ooClaimedBadge:"🎁 Claimed ✓", ooSentAt:"Sent:", ooFromTo:"Starts: {a} · Ends: {b}",
+ ooDaysLine:"{n} days Premium will be given", ooMsgOnly:"Message only (no premium)",
+ ooOnDone:"Official offer is ON ✅ Users can claim (within the dates).",
+ ooOffDone:"Official offer is OFF. No new claims now.",
+ ooSqlMissing:"The Official Offer backend SQL has not been run yet. Run that SQL in the Supabase SQL Editor, then this section will work.",
+ ooTermsWord:"Terms & Conditions:",
+ ooPhotoL:"📷 Photo (optional) — JPG / PNG / WebP, max 5 MB",
+ ooAnimL:"🎞️ Animation (optional) — only .json (Lottie) or .svga, max 2 MB",
+ ooPhotoBad:"The photo must be JPG, PNG or WebP and not bigger than 5 MB. Choose another photo.",
+ ooAnimBad:"The animation must be a .json (Lottie) or .svga file and not bigger than 2 MB. Choose another file.",
+ ooAnimJsonBad:"This .json file does not look like a valid Lottie animation (could not read the JSON). Choose another file.",
+ ooRemoveFile:"✖ Remove", ooAnimReady:"Animation ready: {n} ({f})",
+ ooUploading:"Uploading… please wait", ooUploadFail:"Upload failed, the offer was not sent: ",
+ ooHasAnim:"🎞️ Animation: {f}",
  appPriceNote:"As soon as you change a price, the new price shows on the app paywall (when it is opened again). For this, the new app version (APK) must be installed once.",
  playNote:"Note: this is the price shown in the app. Real money is charged by Google Play — the same product/price must also be created in Play Console; the price there does not change on its own.",
  lifetimeWord:"Lifetime", daysWord:"days",
@@ -1072,7 +1132,8 @@ async function toggleOfferMenu(event){
   if(!menu.classList.contains("hide")){ closeOfferMenu(); return; }
   // Pehle jo naam pata hain woh dikhao, phir backend se taaza naam lao.
   if(!offerMenuItems.length)
-    offerMenuItems = [{key:"launching", label:"🎉 " + esc(t("offerCard"))},
+    offerMenuItems = [{key:"official", label:esc(t("ooMenu"))},
+                      {key:"launching", label:"🎉 " + esc(t("offerCard"))},
                       {key:"referral", label:esc(t("refMenu"))}];
   renderOfferMenu();
   menu.classList.remove("hide");
@@ -1088,6 +1149,7 @@ async function toggleOfferMenu(event){
 function buildOfferMenuItems(data, ref){
   // Naya offer banane ka option sabse upar, baaki offer uske neeche.
   const items = [{key:"new", label:esc(t("newOfferH"))},
+    {key:"official", label:esc(t("ooMenu"))},
     {key:"launching", label:"🎉 " + esc(t("offerCard")),
      meta: data.offer_active ? "ON" : "OFF"}];
   (data.offers || []).forEach(o => items.push({
@@ -1150,6 +1212,243 @@ async function saveReferral(){
     p_days:days, p_max_claims:max});
   await loadOffer(); msg(t("refSaved"));
 }
+// Official Offer / Message Box: offer users ke inbox mein
+// "Bagad Billa - Official" ke naam se jata hai, claim wahi hota hai.
+// Admin yahan sirf bhejta hai aur claim chat dekhta hai — reply ka
+// koi option jaan-bujh kar nahi hai.
+const OO_AUDIENCES = [["all","audAll"],["free","audFree"],["premium","audPremium"],
+  ["verified","audVerified"],["billa","audBilla"],["billi","audBilli"]];
+const ooAudienceLabel = a => {
+  const hit = OO_AUDIENCES.find(x => x[0] === a);
+  return hit ? t(hit[1]) : (a || "—");
+};
+const ooCode = c => {
+  const v = c.bbm_code ?? c.code ?? c.user_code ?? c.public_code;
+  if(v === null || v === undefined || v === "") return "—";
+  return /^BBM-/i.test(String(v)) ? String(v) : code(v);
+};
+const ooName = c => c.name || c.display_name || c.full_name || c.user_name || "—";
+function ooLocalInput(d){
+  const p = n => String(n).padStart(2, "0");
+  return d.getFullYear() + "-" + p(d.getMonth()+1) + "-" + p(d.getDate()) +
+    "T" + p(d.getHours()) + ":" + p(d.getMinutes());
+}
+let officialOffersById = {};
+let ooPhotoUrls = {};
+// Photo/animation upload: bucket 'official-media', admin login session se
+// hi jata hai (publishable key). Secret key kabhi nahi.
+let ooPhotoFile = null, ooAnimFile = null, ooAnimFormat = null, ooAnimData = null;
+const ooExt = f => (f.name.split(".").pop() || "").toLowerCase();
+function ooPhotoOk(f){
+  return f && ["jpg","jpeg","png","webp"].includes(ooExt(f)) &&
+    ["image/jpeg","image/png","image/webp"].includes(f.type) &&
+    f.size <= 5*1024*1024;
+}
+function ooAnimOk(f){
+  return f && ["json","svga"].includes(ooExt(f)) && f.size <= 2*1024*1024;
+}
+function ooPickPhoto(input){
+  const f = input.files && input.files[0];
+  ooPhotoFile = null; $("oo-photo-preview").innerHTML = "";
+  if(!f) return;
+  if(!ooPhotoOk(f)){ msg(t("ooPhotoBad")); input.value = ""; return; }
+  ooPhotoFile = f; clearMsg();
+  $("oo-photo-preview").innerHTML =
+    `<img src="${URL.createObjectURL(f)}" alt="" style="width:140px;height:140px;object-fit:cover;border-radius:14px">
+     <div class="muted small">${esc(f.name)} · ${(f.size/1024).toFixed(0)} KB</div>
+     <button type="button" class="ghost" onclick="ooClearPhoto()">${t("ooRemoveFile")}</button>`;
+}
+function ooClearPhoto(){
+  ooPhotoFile = null; $("oo-photo").value = ""; $("oo-photo-preview").innerHTML = "";
+}
+async function ooPickAnim(input){
+  const f = input.files && input.files[0];
+  ooAnimFile = null; ooAnimFormat = null; ooAnimData = null;
+  $("oo-anim-preview").innerHTML = "";
+  if(!f) return;
+  if(!ooAnimOk(f)){ msg(t("ooAnimBad")); input.value = ""; return; }
+  const format = ooExt(f);
+  if(format === "json"){
+    try{ ooAnimData = JSON.parse(await f.text()); }
+    catch(e){ msg(t("ooAnimJsonBad")); input.value = ""; return; }
+  }
+  ooAnimFile = f; ooAnimFormat = format; clearMsg();
+  $("oo-anim-preview").innerHTML =
+    `<div id="oo-anim-stage" style="width:160px;height:160px"></div>
+     <div class="muted small">${esc(t("ooAnimReady",{n:f.name, f:format.toUpperCase()}))}
+       · ${(f.size/1024).toFixed(0)} KB</div>
+     <button type="button" class="ghost" onclick="ooClearAnim()">${t("ooRemoveFile")}</button>`;
+  if(format === "json") ooPlayLottiePreview();
+}
+function ooClearAnim(){
+  ooAnimFile = null; ooAnimFormat = null; ooAnimData = null;
+  $("oo-anim").value = ""; $("oo-anim-preview").innerHTML = "";
+}
+// Lottie preview: player sirf tab load hota hai jab JSON chuna jaye.
+function ooPlayLottiePreview(){
+  const play = () => {
+    const stage = $("oo-anim-stage");
+    if(stage && window.lottie && ooAnimData)
+      window.lottie.loadAnimation({container:stage, renderer:"svg",
+        loop:true, autoplay:true, animationData:ooAnimData});
+  };
+  if(window.lottie){ play(); return; }
+  const sc = document.createElement("script");
+  sc.src = "https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js";
+  sc.onload = play;
+  document.head.appendChild(sc);
+}
+async function ooUpload(file, kind){
+  const path = "official/" + kind + "-" + Date.now() + "-" +
+    Math.random().toString(36).slice(2, 10) + "." + ooExt(file);
+  const {error} = await sb.storage.from("official-media")
+    .upload(path, file, {contentType:file.type || "application/octet-stream",
+      upsert:false});
+  if(error) throw error;
+  return path;
+}
+async function officialSection(){
+  let list = null;
+  try{ list = await rpc("admin_official_offers"); }catch(e){ list = null; }
+  const head = `<p class="muted">${t("ooDesc")}</p>
+    <p><span class="badge red">${t("ooNoReply")}</span></p>`;
+  if(!Array.isArray(list))
+    return offerSection(t("ooH"), head + `<p class="muted">⚠️ ${t("ooSqlMissing")}</p>`);
+  officialOffersById = Object.fromEntries(list.map(o => [o.id, o]));
+  ooPhotoFile = null; ooAnimFile = null; ooAnimFormat = null; ooAnimData = null;
+  ooPhotoUrls = await signed("official-media",
+    list.map(o => o.photo_path).filter(Boolean)).catch(()=>({}));
+  const now = new Date(), week = new Date(now.getTime() + 7*24*60*60*1000);
+  const form = `<h3>${t("ooNewH")}</h3>
+    <label class="small muted">${t("ooTitleL")}</label>
+    <input id="oo-title" maxlength="120" placeholder="${esc(t("ooTitlePh"))}">
+    <label class="small muted">${t("ooMessageL")}</label>
+    <textarea id="oo-message" rows="3" maxlength="1000" placeholder="${esc(t("ooMessagePh"))}"></textarea>
+    <label class="small muted">${t("ooTermsL")}</label>
+    <textarea id="oo-terms" rows="3" maxlength="2000" placeholder="${esc(t("ooTermsPh"))}"></textarea>
+    <div class="row">
+      <div style="flex:1;min-width:190px"><label class="small muted">${t("ooStartsL")}</label>
+        <input id="oo-starts" type="datetime-local" value="${ooLocalInput(now)}"></div>
+      <div style="flex:1;min-width:190px"><label class="small muted">${t("ooEndsL")}</label>
+        <input id="oo-ends" type="datetime-local" value="${ooLocalInput(week)}"></div>
+      <div style="flex:1;min-width:150px"><label class="small muted">${t("ooDaysL")}</label>
+        <input id="oo-days" type="number" min="0" max="3650" step="1" value="0"></div>
+      <div style="flex:1;min-width:150px"><label class="small muted">${t("ooAudienceL")}</label>
+        <select id="oo-audience">${OO_AUDIENCES.map(a =>
+          `<option value="${a[0]}">${t(a[1])}</option>`).join("")}</select></div>
+    </div>
+    <div class="row">
+      <div style="flex:1;min-width:220px"><label class="small muted">${t("ooPhotoL")}</label>
+        <input id="oo-photo" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+          onchange="ooPickPhoto(this)"><div id="oo-photo-preview"></div></div>
+      <div style="flex:1;min-width:220px"><label class="small muted">${t("ooAnimL")}</label>
+        <input id="oo-anim" type="file" accept=".json,.svga,application/json"
+          onchange="ooPickAnim(this)"><div id="oo-anim-preview"></div></div>
+    </div>
+    <button id="oo-send-btn" class="green" onclick="createOfficialOffer()">${t("ooSendBtn")}</button>`;
+  const items = list.map(o => `<div class="card" style="margin:10px 0">
+      <b>${esc(o.title)}</b>
+      ${o.is_active ? `<span class="badge yellow">ON</span>` : `<span class="badge red">OFF</span>`}
+      <span class="badge pink">${esc(t("ooClaims",{n:o.claims ?? 0}))}</span>
+      ${o.animation_path ? `<span class="badge">${esc(t("ooHasAnim",
+        {f:(o.animation_format || "").toUpperCase()}))}</span>` : ""}
+      ${o.photo_path && ooPhotoUrls[o.photo_path]
+        ? `<div style="margin:8px 0"><img src="${esc(ooPhotoUrls[o.photo_path])}" alt=""
+             style="width:120px;height:120px;object-fit:cover;border-radius:14px"></div>` : ""}
+      <div style="white-space:pre-wrap;margin:6px 0">${esc(o.message)}</div>
+      ${o.terms ? `<div class="muted small" style="white-space:pre-wrap"><b>${t("ooTermsWord")}</b> ${esc(o.terms)}</div>` : ""}
+      <div class="muted small">${esc(t("ooFromTo",{a:dt(o.starts_at), b:dt(o.ends_at)}))}</div>
+      <div class="muted small">${Number(o.premium_days) > 0
+        ? esc(t("ooDaysLine",{n:o.premium_days})) : t("ooMsgOnly")}
+        · ${esc(ooAudienceLabel(o.audience))}
+        · ${t("ooSentAt")} ${dt(o.created_at)}</div>
+      <div class="row" style="align-items:center;margin-top:8px">
+        ${onOffSwitch(!!o.is_active,
+          `toggleOfficialOffer('${esc(o.id)}', ${!o.is_active})`, "oo-active-" + o.id)}
+        <button class="ghost" onclick="toggleOfficialClaims('${esc(o.id)}', this)">${t("ooClaimsBtn")}</button>
+      </div>
+      <div id="oo-claims-${esc(o.id)}" class="hide" style="margin-top:10px"></div>
+    </div>`).join("");
+  return offerSection(t("ooH"), head + form +
+    `<h3>${t("ooListH",{n:list.length})}</h3>` +
+    (list.length ? items : `<p class="muted">${t("ooListEmpty")}</p>`));
+}
+async function createOfficialOffer(){
+  const title = $("oo-title").value.trim();
+  const message = $("oo-message").value.trim();
+  const terms = $("oo-terms").value.trim();
+  const starts = $("oo-starts").value, ends = $("oo-ends").value;
+  const days = parseInt($("oo-days").value, 10);
+  const audience = $("oo-audience").value;
+  if(title.length < 2 || !message || !starts || !ends ||
+     !(new Date(ends) > new Date(starts)) ||
+     !(days >= 0 && days <= 3650)){
+    msg(t("ooInvalid")); return;
+  }
+  if(ooPhotoFile && !ooPhotoOk(ooPhotoFile)){ msg(t("ooPhotoBad")); return; }
+  if(ooAnimFile && !ooAnimOk(ooAnimFile)){ msg(t("ooAnimBad")); return; }
+  if(!confirm(t("ooConfirm"))) return;
+  const btn = $("oo-send-btn");
+  btn.disabled = true; btn.textContent = t("ooUploading");
+  let photoPath = null, animPath = null;
+  try{
+    if(ooPhotoFile) photoPath = await ooUpload(ooPhotoFile, "photo");
+    if(ooAnimFile) animPath = await ooUpload(ooAnimFile, "animation");
+  }catch(e){
+    btn.disabled = false; btn.textContent = t("ooSendBtn");
+    msg(t("ooUploadFail") + e.message); return;
+  }
+  try{
+    await rpc("admin_create_official_offer",{
+      p_title:title, p_message:message, p_terms:terms || null,
+      p_starts_at:new Date(starts).toISOString(),
+      p_ends_at:new Date(ends).toISOString(),
+      p_premium_days:days, p_audience:audience,
+      p_photo_path:photoPath, p_animation_path:animPath,
+      p_animation_format:animPath ? ooAnimFormat : null});
+  }catch(e){
+    btn.disabled = false; btn.textContent = t("ooSendBtn");
+    msg(t("errorPrefix") + e.message); return;
+  }
+  selectedOfferKey = "official";
+  await loadOffer(); msg(t("ooSent"));
+}
+async function toggleOfficialOffer(id, active){
+  await rpc("admin_set_official_offer_active",{p_offer_id:id, p_active:active});
+  await loadOffer();
+  msg(active ? t("ooOnDone") : t("ooOffDone"));
+}
+async function toggleOfficialClaims(id, btn){
+  const box = $("oo-claims-" + id);
+  if(!box.classList.contains("hide")){
+    box.classList.add("hide"); btn.textContent = t("ooClaimsBtn"); return;
+  }
+  let claims = [];
+  try{ claims = await rpc("admin_official_offer_claims",{p_offer_id:id}); }
+  catch(e){ msg(t("errorPrefix") + e.message); return; }
+  if(!Array.isArray(claims)) claims = [];
+  const o = officialOffersById[id] || {};
+  box.innerHTML = `<h3>${t("ooClaimsH",{n:claims.length})}</h3>
+    <p><span class="badge red">${t("ooNoReply")}</span></p>
+    <div class="card" style="margin:8px 0">
+      <b>Bagad Billa - Official</b>
+      ${o.photo_path && ooPhotoUrls[o.photo_path]
+        ? `<div style="margin:8px 0"><img src="${esc(ooPhotoUrls[o.photo_path])}" alt=""
+             style="width:120px;height:120px;object-fit:cover;border-radius:14px"></div>` : ""}
+      ${o.animation_path ? `<div><span class="badge">${esc(t("ooHasAnim",
+        {f:(o.animation_format || "").toUpperCase()}))}</span></div>` : ""}
+      <div style="white-space:pre-wrap">${esc(o.message || o.title || "")}</div>
+      ${o.terms ? `<div class="muted small" style="white-space:pre-wrap"><b>${t("ooTermsWord")}</b> ${esc(o.terms)}</div>` : ""}
+      <div class="muted small">${esc(t("ooFromTo",{a:dt(o.starts_at), b:dt(o.ends_at)}))}</div>
+    </div>` +
+    (claims.length ? claims.map(c => `<div class="card" style="margin:8px 0">
+      <b>${esc(ooName(c))}</b> <span class="badge">${esc(ooCode(c))}</span>
+      <span class="badge pink">${t("ooClaimedBadge")}</span>
+      <div class="muted small">${t("ooClaimedAt")} ${dt(c.claimed_at)}</div>
+    </div>`).join("") : `<p class="muted">${t("ooClaimsEmpty")}</p>`);
+  box.classList.remove("hide");
+  btn.textContent = t("ooClaimsHide");
+}
 async function loadOffer(){
   let data = null;
   try{ data = await rpc("admin_list_offers"); }catch(e){ data = null; }
@@ -1159,13 +1458,17 @@ async function loadOffer(){
     // backend-admin-offers.sql abhi Run nahi hua — purana ON/OFF hi dikhao.
     const s = await rpc("admin_dashboard_stats");
     offerMenuItems = [
+      {key:"official", label:esc(t("ooMenu"))},
       {key:"launching", label:"🎉 " + esc(t("offerCard")),
        meta: s.offer_active ? "ON" : "OFF"},
       {key:"referral", label:esc(t("refMenu")),
        meta: ref ? (ref.active ? "ON" : "OFF") : ""}];
-    if(selectedOfferKey !== "referral") selectedOfferKey = "launching";
+    if(selectedOfferKey !== "referral" && selectedOfferKey !== "official")
+      selectedOfferKey = "launching";
     renderOfferMenu();
-    $("tab-offer").innerHTML = selectedOfferKey === "referral"
+    $("tab-offer").innerHTML = selectedOfferKey === "official"
+      ? await officialSection()
+      : selectedOfferKey === "referral"
       ? referralCard(ref)
       : offerSection(
         `🎉 Launching Offer ${s.offer_active?`<span class="badge yellow">ON</span>`:`<span class="badge red">OFF</span>`}`,
@@ -1211,6 +1514,7 @@ async function loadOffer(){
     ${offerFields("new", null)}
     <button class="green" onclick="createOffer()">${t("createBtn")}</button>`);
   sections.referral = referralCard(ref);
+  sections.official = await officialSection();
   if(!sections[selectedOfferKey]) selectedOfferKey = "launching";
   offerMenuItems = buildOfferMenuItems(data, ref);
   renderOfferMenu();
