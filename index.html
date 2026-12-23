@@ -31,6 +31,25 @@ h1{margin:8px 0}h2{margin:6px 0 12px}h3{margin:16px 0 8px}
 .langbar{display:flex;gap:6px;justify-content:flex-end;margin-top:10px}
 .langbar button{padding:7px 14px}
 .langbar button.on{background:#ff3e8a;border-color:#ff3e8a}
+/* Sub-admin ka UI white mein; Main Admin ka dark jaisa hai waisa. */
+body.sub{background:#f6f6f9;color:#1c1430}
+body.sub .card{background:#fff;border-color:#e3def0;box-shadow:0 1px 4px rgba(28,20,48,.06)}
+body.sub .muted{color:#5c5470}
+body.sub input,body.sub select,body.sub textarea{background:#fff;color:#1c1430;border-color:#cfc8e0}
+body.sub button.ghost{background:#fff;color:#1c1430;border-color:#cfc8e0}
+body.sub nav button{background:#ece8f5;color:#1c1430}
+body.sub nav button.on{background:#ff3e8a;color:#fff}
+body.sub .badge{background:#ece8f5;color:#1c1430}
+body.sub .badge.pink,body.sub .badge.red{color:#fff}
+body.sub td,body.sub th{border-bottom-color:#e3def0}
+body.sub tr.click:hover{background:#f3f0fa}
+body.sub #msg{background:#fff;border:1px solid #e3def0}
+body.sub a{color:#d81b6a}
+body.sub img.ph,body.sub img.selfie{background:#ece8f5}
+body.sub .langbar button.on{background:#ff3e8a;color:#fff;border-color:#ff3e8a}
+.permgrid{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0}
+.permgrid label{font-size:14px}
+.permgrid input{width:auto;margin:0 6px 0 0}
 </style>
 </head>
 <body>
@@ -46,6 +65,21 @@ h1{margin:8px 0}h2{margin:6px 0 12px}h3{margin:16px 0 8px}
 <label>Password<input id="password" type="password" autocomplete="current-password" placeholder="password"></label>
 <button id="loginBtn" onclick="doLogin()">Login karo</button>
 <p class="muted small" id="loginNote">Wahi email-password jo app ke Admin Panel mein chalta hai.</p>
+<p><a href="#" id="forgotLink" onclick="showForgot();return false">Password bhool gaye?</a></p>
+<div id="forgotBox" class="hide">
+<h3 id="forgotH">Password recover karo</h3>
+<p class="muted small" id="forgotNote">Apna admin email dalo, recovery link email par jayega. Link kholne par naya password rakh sakoge.</p>
+<label>Email<input id="forgotEmail" type="email" autocomplete="username" placeholder="admin email"></label>
+<button id="forgotBtn" onclick="doForgot()">Recovery email bhejo</button>
+</div>
+</section>
+
+<section id="reset" class="card hide">
+<h2 id="resetH">Naya password rakho</h2>
+<p class="muted small" id="resetNote">Recovery link se aaye ho. Naya password rakho, phir wahi password app aur admin panel dono mein chalega.</p>
+<label><span id="resetNewL">Naya password</span><input id="resetNew" type="password" autocomplete="new-password"></label>
+<label><span id="resetConfirmL">Naya password dobara</span><input id="resetConfirm" type="password" autocomplete="new-password"></label>
+<button id="resetBtn" onclick="doReset()">Naya password save karo</button>
 </section>
 
 <section id="app" class="hide">
@@ -62,6 +96,8 @@ h1{margin:8px 0}h2{margin:6px 0 12px}h3{margin:16px 0 8px}
 <button data-t="offer" onclick="show('offer')">🎉 Offer</button>
 <button data-t="push" onclick="show('push')">🔔 Push</button>
 <button data-t="log" onclick="show('log')">Admin Log</button>
+<button data-t="subadmins" id="subAdminsTabBtn" onclick="show('subadmins')">👥 Sub-Admins</button>
+<button data-t="settings" id="settingsTabBtn" onclick="show('settings')">⚙️ Settings</button>
 </nav>
 
 <div id="tab-dash"></div>
@@ -83,6 +119,8 @@ h1{margin:8px 0}h2{margin:6px 0 12px}h3{margin:16px 0 8px}
 <div id="tab-offer" class="hide"></div>
 <div id="tab-push" class="hide"></div>
 <div id="tab-log" class="hide"></div>
+<div id="tab-subadmins" class="hide"></div>
+<div id="tab-settings" class="hide"></div>
 </section>
 </div>
 
@@ -98,10 +136,48 @@ const code = c => c ? "BBM-" + c : "—";
 // Language: English / Hinglish — chuni hui language yaad rehti hai.
 let lang = localStorage.getItem("bbm-admin-lang") === "en" ? "en" : "hi";
 let currentTab = "dash", whoEmail = "";
+// Sub-admin system: Main Admin ko sab permission, sub-admin ko sirf jo
+// Main Admin ne ON di hai. Backend bhi har function mein yahi check karta
+// hai, yahan sirf woh hissa dikhana band hai jiski permission nahi hai.
+const PERMS = ["verification","premium","push","offer","photos","users","reports"];
+let myRole = "main";
+let myPerms = Object.fromEntries(PERMS.map(k=>[k,true]));
+const can = p => myRole === "main" || myPerms[p] === true;
+const TAB_PERM = {users:"users", photos:"photos", verify:"verification",
+  reports:"reports", offer:"offer", push:"push"};
+function tabAllowed(tab){
+  if(tab === "log" || tab === "subadmins") return myRole === "main";
+  return !TAB_PERM[tab] || can(TAB_PERM[tab]);
+}
+function applyTabVisibility(){
+  document.querySelectorAll("#tabs button").forEach(b=>{
+    b.classList.toggle("hide", !tabAllowed(b.dataset.t));
+  });
+}
+function whoText(){
+  return t("whoLogin") + whoEmail + " · " +
+    (myRole === "main" ? t("mainAdminWord") : t("subAdminWord"));
+}
 const T = {
 hi:{
  subTitle:"Sirf admin ke liye. Login ke baad bhi backend har baar check karta hai.",
  loginBtn:"Login karo", loginNote:"Wahi email-password jo app ke Admin Panel mein chalta hai.",
+ forgotLink:"Password bhool gaye?", forgotH:"Password recover karo",
+ forgotNote:"Apna admin email dalo, recovery link email par jayega. Link kholne par naya password rakh sakoge.",
+ forgotBtn:"Recovery email bhejo",
+ forgotSent:"Agar ye email admin account ka hai, toh recovery link email par bhej diya gaya hai. Inbox aur spam dono check karo. Link kuch der mein expire ho jata hai.",
+ forgotInvalid:"Sahi email dalo.",
+ resetH:"Naya password rakho",
+ resetNote:"Recovery link se aaye ho. Naya password rakho, phir wahi password app aur admin panel dono mein chalega.",
+ newPassL:"Naya password", confirmPassL:"Naya password dobara", resetBtn:"Naya password save karo",
+ passChanged:"Password badal gaya ✅ Ab naya password chalega.",
+ passMismatch:"Dono naya password ek jaise nahi hain, dobara check karo.",
+ passShort:"Password kam se kam 8 akshar ka rakho.",
+ passSame:"Naya password purane se alag rakho.",
+ settingsTab:"⚙️ Settings", settingsH:"⚙️ Settings — Password badlo",
+ settingsNote:"Purana password dekar naya password rakho. Naya password app aur admin panel dono mein chalega.",
+ oldPassL:"Purana password", changePassBtn:"Password badlo",
+ oldPassWrong:"Purana password galat hai, dobara check karo.",
  searchPh:"Naam, BBM-1042, email ya city search karo", filterAll:"Sab", searchBtn:"Search karo",
  loginFail:"Login nahi hua: ", notAdmin:"Ye account admin nahi hai. Data nahi khulega.",
  whoLogin:"Login: ", errorPrefix:"Gadbad: ",
@@ -205,6 +281,26 @@ hi:{
  pushHistoryEmpty:"Abhi koi notification nahi bheja.",
  pushSqlMissing:"Push ke liye pehle backend-push-notifications.sql Supabase SQL Editor mein Run karo. Uske baad ye tab chalega.",
  pushFcmNote:"Dhyaan: Android par asli delivery ke liye Expo/EAS mein FCM credentials lagne honge. Uske bina history mein failed dikhega.",
+ subAdminsTab:"👥 Sub-Admins", mainAdminWord:"Main Admin", subAdminWord:"Sub-Admin",
+ perm_verification:"Verification", perm_premium:"Premium", perm_push:"Push Notification",
+ perm_offer:"Offer", perm_photos:"Photos", perm_users:"Users details (show)", perm_reports:"Reports",
+ subAdminsH:"👥 Sub-Admins", subAdminsNote:"Sirf Main Admin sub-admin bana sakta hai, block/suspend kar sakta hai aur har sub-admin ki permission kabhi bhi on/off kar sakta hai. Permission OFF wala hissa sub-admin ko dikhega hi nahi aur backend bhi rok dega. Sub-admin ka panel white colour mein khulega.",
+ newSubH:"➕ Naya sub-admin banao", subEmailL:"Sub-admin ka email", subPassL:"Password (kam se kam 8 akshar)",
+ subPermsL:"Permissions chuno (baad mein kabhi bhi badal sakte ho)",
+ subCreateBtn:"Sub-admin banao",
+ subCreateNote:"Email pehle se app user ka ho toh wahi account sub-admin ban jayega aur password yahi wala ho jayega — use pehle bata dena. Password sub-admin ko khud batao, yahan kahin save nahi hota.",
+ subCreated:"Sub-admin ban gaya ✅ Woh isi email-password se admin panel mein login karega.",
+ subInvalid:"Sahi email dalo aur password kam se kam 8 akshar ka rakho.",
+ subListH:"Bane hue sub-admins ({n})", subListEmpty:"Abhi koi sub-admin nahi hai.",
+ subActive:"Active", subBlocked:"Blocked / Suspended",
+ subBlockBtn:"Block / Suspend karo", subUnblockBtn:"Wapas chalu karo",
+ subBlockConfirm:"Is sub-admin ko block karein? Uska panel access aur login turant band ho jayega.",
+ subUnblockConfirm:"Is sub-admin ko wapas chalu karein?",
+ subBlockedDone:"Sub-admin block ho gaya. Access turant band hai.",
+ subUnblockedDone:"Sub-admin wapas chalu ho gaya.",
+ subPermsSaveBtn:"Permissions save karo", subPermsSaved:"Permissions badal gayi ✅ Agli baar panel khulte hi laagu hongi.",
+ subSqlMissing:"Sub-admin system ke liye pehle backend-sub-admins.sql Supabase SQL Editor mein Run karo. Uske baad ye tab chalega.",
+ subCreatedAt:"Bana", lastLoginWord:"Last login",
  pushStatus:{sending:"Bhej rahe hain…",sent:"Bhej diya",partial:"Kuch gaya, kuch fail",failed:"Fail ho gaya"},
  status:{pending:"Pending",approved:"Approved",rejected:"Rejected",revoked:"Revoked",active:"Active",cancelled:"Cancelled",open:"Open",reviewing:"Reviewing",actioned:"Actioned",dismissed:"Dismissed",expired:"Expired"},
  plan:{weekly:"Weekly",monthly:"Monthly",yearly:"Yearly",lifetime:"Lifetime",custom:"Custom"}
@@ -212,6 +308,22 @@ hi:{
 en:{
  subTitle:"For the admin only. The backend checks again after every login.",
  loginBtn:"Log in", loginNote:"Use the same email and password as the Admin Panel in the app.",
+ forgotLink:"Forgot your password?", forgotH:"Recover your password",
+ forgotNote:"Enter your admin email and a recovery link will be sent to it. Opening the link lets you set a new password.",
+ forgotBtn:"Send recovery email",
+ forgotSent:"If this email belongs to the admin account, a recovery link has been sent. Check your inbox and spam. The link expires after a while.",
+ forgotInvalid:"Enter a valid email.",
+ resetH:"Set a new password",
+ resetNote:"You came from the recovery link. Set a new password; the same password will then work in the app and the admin panel.",
+ newPassL:"New password", confirmPassL:"New password again", resetBtn:"Save new password",
+ passChanged:"Password changed ✅ The new password will work now.",
+ passMismatch:"The two new passwords do not match, please check again.",
+ passShort:"Keep the password at least 8 characters long.",
+ passSame:"Keep the new password different from the old one.",
+ settingsTab:"⚙️ Settings", settingsH:"⚙️ Settings — Change password",
+ settingsNote:"Enter your old password and set a new one. The new password will work in both the app and the admin panel.",
+ oldPassL:"Old password", changePassBtn:"Change password",
+ oldPassWrong:"The old password is wrong, please check again.",
  searchPh:"Search name, BBM-1042, email or city", filterAll:"All", searchBtn:"Search",
  loginFail:"Login failed: ", notAdmin:"This account is not an admin. No data will open.",
  whoLogin:"Logged in: ", errorPrefix:"Error: ",
@@ -315,6 +427,26 @@ en:{
  pushHistoryEmpty:"No notification sent yet.",
  pushSqlMissing:"For push, first run backend-push-notifications.sql in the Supabase SQL Editor. Then this tab will work.",
  pushFcmNote:"Note: real delivery on Android needs FCM credentials in Expo/EAS. Without them, history will show failed.",
+ subAdminsTab:"👥 Sub-Admins", mainAdminWord:"Main Admin", subAdminWord:"Sub-Admin",
+ perm_verification:"Verification", perm_premium:"Premium", perm_push:"Push Notification",
+ perm_offer:"Offer", perm_photos:"Photos", perm_users:"Users details (show)", perm_reports:"Reports",
+ subAdminsH:"👥 Sub-Admins", subAdminsNote:"Only the Main Admin can create sub-admins, block/suspend them and turn each sub-admin's permissions on or off at any time. A section whose permission is OFF will not show to the sub-admin, and the backend will block it too. The sub-admin panel opens in white.",
+ newSubH:"➕ Create a new sub-admin", subEmailL:"Sub-admin email", subPassL:"Password (at least 8 characters)",
+ subPermsL:"Choose permissions (you can change them any time later)",
+ subCreateBtn:"Create sub-admin",
+ subCreateNote:"If the email already belongs to an app user, that account becomes the sub-admin and its password becomes this one — tell them first. Give the password to the sub-admin yourself; it is not saved anywhere here.",
+ subCreated:"Sub-admin created ✅ They will log in to the admin panel with this email and password.",
+ subInvalid:"Enter a valid email and keep the password at least 8 characters long.",
+ subListH:"Existing sub-admins ({n})", subListEmpty:"No sub-admin yet.",
+ subActive:"Active", subBlocked:"Blocked / Suspended",
+ subBlockBtn:"Block / Suspend", subUnblockBtn:"Reactivate",
+ subBlockConfirm:"Block this sub-admin? Their panel access and login will stop at once.",
+ subUnblockConfirm:"Reactivate this sub-admin?",
+ subBlockedDone:"Sub-admin blocked. Access has stopped at once.",
+ subUnblockedDone:"Sub-admin reactivated.",
+ subPermsSaveBtn:"Save permissions", subPermsSaved:"Permissions changed ✅ They apply the next time the panel opens.",
+ subSqlMissing:"For the sub-admin system, first run backend-sub-admins.sql in the Supabase SQL Editor. Then this tab will work.",
+ subCreatedAt:"Created", lastLoginWord:"Last login",
  pushStatus:{sending:"Sending…",sent:"Sent",partial:"Partly sent, partly failed",failed:"Failed"},
  status:{pending:"Pending",approved:"Approved",rejected:"Rejected",revoked:"Revoked",active:"Active",cancelled:"Cancelled",open:"Open",reviewing:"Reviewing",actioned:"Actioned",dismissed:"Dismissed",expired:"Expired"},
  plan:{weekly:"Weekly",monthly:"Monthly",yearly:"Yearly",lifetime:"Lifetime",custom:"Custom"}
@@ -329,10 +461,21 @@ function applyLang(){
   $("subTitle").textContent = t("subTitle");
   $("loginBtn").textContent = t("loginBtn");
   $("loginNote").textContent = t("loginNote");
+  $("forgotLink").textContent = t("forgotLink");
+  $("forgotH").textContent = t("forgotH");
+  $("forgotNote").textContent = t("forgotNote");
+  $("forgotBtn").textContent = t("forgotBtn");
+  $("resetH").textContent = t("resetH");
+  $("resetNote").textContent = t("resetNote");
+  $("resetNewL").textContent = t("newPassL");
+  $("resetConfirmL").textContent = t("confirmPassL");
+  $("resetBtn").textContent = t("resetBtn");
+  $("settingsTabBtn").textContent = t("settingsTab");
   $("q").placeholder = t("searchPh");
   $("qFilter").options[0].textContent = t("filterAll");
   $("searchBtn").textContent = t("searchBtn");
-  if(whoEmail) $("who").textContent = t("whoLogin") + whoEmail;
+  $("subAdminsTabBtn").textContent = t("subAdminsTab");
+  if(whoEmail) $("who").textContent = whoText();
 }
 function setLang(l){
   lang = l; localStorage.setItem("bbm-admin-lang", l);
@@ -372,38 +515,50 @@ async function doLogout(){ await sb.auth.signOut(); location.reload(); }
 async function enter(){
   const {data:{session}} = await sb.auth.getSession();
   if(!session) return;
-  const isAdmin = await rpc("admin_me").catch(()=>false);
-  if(isAdmin !== true){
-    msg(t("notAdmin"));
-    await sb.auth.signOut(); return;
+  let profile = await rpc("admin_my_profile").catch(()=>null);
+  if(!profile){
+    // backend-sub-admins.sql abhi Run nahi hua: purana tareeka, Main Admin.
+    const isAdmin = await rpc("admin_me").catch(()=>false);
+    if(isAdmin !== true){
+      msg(t("notAdmin"));
+      await sb.auth.signOut(); return;
+    }
+    profile = {role:"main", permissions:Object.fromEntries(PERMS.map(k=>[k,true]))};
   }
-  $("login").classList.add("hide"); $("app").classList.remove("hide");
-  whoEmail = session.user.email || ""; $("who").textContent = t("whoLogin") + whoEmail;
+  myRole = profile.role === "sub" ? "sub" : "main";
+  myPerms = Object.fromEntries(PERMS.map(k=>[k, profile.permissions?.[k] === true]));
+  document.body.classList.toggle("sub", myRole === "sub");
+  $("login").classList.add("hide"); $("reset").classList.add("hide"); $("app").classList.remove("hide");
+  whoEmail = session.user.email || ""; $("who").textContent = whoText();
+  applyTabVisibility();
   show("dash");
 }
 function show(t){
+  if(!tabAllowed(t)) t = "dash";
   currentTab = t;
   document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on", b.dataset.t===t));
-  ["dash","users","photos","verify","reports","offer","push","log"].forEach(x=>$("tab-"+x).classList.toggle("hide", x!==t));
+  ["dash","users","photos","verify","reports","offer","push","log","subadmins","settings"].forEach(x=>$("tab-"+x).classList.toggle("hide", x!==t));
   clearMsg();
   ({dash:loadDash, users:loadUsers, photos:loadPhotos, verify:loadVerify,
-    reports:loadReports, offer:loadOffer, push:loadPush, log:loadLog}[t] || (()=>{}))()
+    reports:loadReports, offer:loadOffer, push:loadPush, log:loadLog,
+    subadmins:loadSubAdmins, settings:loadSettings}[t] || (()=>{}))()
     .catch(e=>msg(t("errorPrefix") + e.message + t("fnMissing")));
 }
 async function loadDash(){
   const s = await rpc("admin_dashboard_stats");
   const card=(label,val,sub)=>`<div class="card"><div class="muted">${label}</div><div class="num">${esc(val)}</div><div class="muted small">${esc(sub||"")}</div></div>`;
-  $("tab-dash").innerHTML = `<div class="grid">
-    ${card(t("totalUsers"),s.total_users,t("newLine",{a:s.new_today,b:s.new_7d}))}
-    ${card("Billa / Billi",s.billa+" / "+s.billi,t("verifiedLine",{n:s.verified}))}
-    ${card(t("pendingPhotos"),s.pending_photos,t("photosDecide"))}
-    ${card(t("pendingVerification"),s.pending_verifications,t("verifySee"))}
-    ${card(t("openReports"),s.open_reports,t("reportsToday",{n:s.reports_today}))}
-    ${card(t("premiumUsers"),s.premium_active,t("bannedLine",{n:s.banned}))}
-    ${card(t("todayMatchMsg"),s.matches_today+" / "+s.messages_today,"")}
-    ${card(t("revenue"), "₹"+Number(s.revenue_total_inr||0).toLocaleString("en-IN"), t("revenueSub"))}
-    ${card(t("offerCard"), s.offer_active ? "ON 🎉" : "OFF", t("offerChange"))}
-  </div>`;
+  const cards = [
+    card(t("totalUsers"),s.total_users,t("newLine",{a:s.new_today,b:s.new_7d})),
+    card("Billa / Billi",s.billa+" / "+s.billi,t("verifiedLine",{n:s.verified})),
+    can("photos") ? card(t("pendingPhotos"),s.pending_photos,t("photosDecide")) : "",
+    can("verification") ? card(t("pendingVerification"),s.pending_verifications,t("verifySee")) : "",
+    can("reports") ? card(t("openReports"),s.open_reports,t("reportsToday",{n:s.reports_today})) : "",
+    can("premium") ? card(t("premiumUsers"),s.premium_active,t("bannedLine",{n:s.banned})) : "",
+    card(t("todayMatchMsg"),s.matches_today+" / "+s.messages_today,""),
+    can("premium") ? card(t("revenue"), "₹"+Number(s.revenue_total_inr||0).toLocaleString("en-IN"), t("revenueSub")) : "",
+    can("offer") ? card(t("offerCard"), s.offer_active ? "ON 🎉" : "OFF", t("offerChange")) : ""
+  ];
+  $("tab-dash").innerHTML = `<div class="grid">${cards.join("")}</div>`;
 }
 async function loadUsers(){
   const rows = await rpc("admin_users_list",{p_search:$("q").value,p_gender:$("qGender").value,p_filter:$("qFilter").value});
@@ -432,8 +587,8 @@ async function openUser(id){
     ${u.is_banned?'<span class="badge red">Banned</span>':""}</h2>
     <p>${esc(u.bio||"")}</p>
     <p class="muted">${esc(u.area?u.area+", ":"")}${esc(u.city)} · ${t("exactLoc")}</p>
-    <div class="row">${(u.photos||[]).map(p=>`<div>${urls[p.storage_path]?`<img class="ph" src="${esc(urls[p.storage_path])}">`:"<div class='ph'></div>"}
-      <div class="small">${p.is_main?"★ Main · ":""}${esc(st(p.status))}${p.reason?"<br>"+esc(p.reason):""}</div></div>`).join("") || "<p class='muted'>"+t("noPhoto")+"</p>"}</div>
+    ${can("photos")?`<div class="row">${(u.photos||[]).map(p=>`<div>${urls[p.storage_path]?`<img class="ph" src="${esc(urls[p.storage_path])}">`:"<div class='ph'></div>"}
+      <div class="small">${p.is_main?"★ Main · ":""}${esc(st(p.status))}${p.reason?"<br>"+esc(p.reason):""}</div></div>`).join("") || "<p class='muted'>"+t("noPhoto")+"</p>"}</div>`:""}
 
     <h3>${t("accountLogin")}</h3>
     <table>
@@ -448,32 +603,32 @@ async function openUser(id){
 
     <h3>Verification</h3>
     <p>${u.is_verified?t("verifiedYes")+dt(u.verified_at):t("notVerified")}</p>
-    ${u.is_verified?`<p class="muted small">${t("revokeVerifyNote")}</p>
+    ${u.is_verified && can("verification")?`<p class="muted small">${t("revokeVerifyNote")}</p>
     <div class="row">
       <div style="flex:2;min-width:200px"><input id="revokeVerifyReason" maxlength="300" placeholder="${t("revokeVerifyReasonPh")}"></div>
       <button class="red" onclick="revokeVerification('${u.user_id}')">${t("revokeVerifyBtn")}</button>
     </div>`:""}
-    ${list(u.verification_history,v=>`<div class="small">${dt(v.created_at)} — <b>${esc(st(v.status))}</b>${v.reason?" · "+esc(v.reason):""}${v.reviewed_at?" · "+t("decision")+dt(v.reviewed_at):""}</div>`)}
+    ${can("verification")?list(u.verification_history,v=>`<div class="small">${dt(v.created_at)} — <b>${esc(st(v.status))}</b>${v.reason?" · "+esc(v.reason):""}${v.reviewed_at?" · "+t("decision")+dt(v.reviewed_at):""}</div>`):""}
 
-    <h3>${t("safetyReports",{n:(u.reports_received||[]).length})}</h3>
-    ${list(u.reports_received,r=>`<div class="card" style="margin:8px 0"><b>${esc(r.reason)}</b> · ${esc(st(r.status))} · ${dt(r.created_at)}<br>
+    ${can("reports")?`<h3>${t("safetyReports",{n:(u.reports_received||[]).length})}</h3>`:""}
+    ${can("reports")?list(u.reports_received,r=>`<div class="card" style="margin:8px 0"><b>${esc(r.reason)}</b> · ${esc(st(r.status))} · ${dt(r.created_at)}<br>
       ${t("reportedBy")} <a href="#" onclick="openUser('${r.reporter_id}');return false">${esc(r.reporter_name)} (${code(r.reporter_code)})</a>
-      ${r.details?"<br>"+esc(r.details):""}${r.admin_note?"<br><span class='muted'>"+t("adminNote")+esc(r.admin_note)+"</span>":""}</div>`)}
-    <h3>${t("reportsGiven",{n:(u.reports_given||[]).length})}</h3>
-    ${list(u.reports_given,r=>`<div class="small">${dt(r.created_at)} — <a href="#" onclick="openUser('${r.reported_id}');return false">${esc(r.reported_name)} (${code(r.reported_code)})</a> · ${esc(r.reason)} · ${esc(st(r.status))}${r.details?" · "+esc(r.details):""}</div>`)}
+      ${r.details?"<br>"+esc(r.details):""}${r.admin_note?"<br><span class='muted'>"+t("adminNote")+esc(r.admin_note)+"</span>":""}</div>`):""}
+    ${can("reports")?`<h3>${t("reportsGiven",{n:(u.reports_given||[]).length})}</h3>
+    ${list(u.reports_given,r=>`<div class="small">${dt(r.created_at)} — <a href="#" onclick="openUser('${r.reported_id}');return false">${esc(r.reported_name)} (${code(r.reported_code)})</a> · ${esc(r.reason)} · ${esc(st(r.status))}${r.details?" · "+esc(r.details):""}</div>`)}`:""}
     <p class="muted">${t("blockedLine",{a:esc(u.blocked_count),b:esc(u.blocked_by_count)})}
     ${u.is_banned?"<br>"+t("banReason")+esc(u.ban_reason||""):""}</p>
 
     <h3>${t("activity")}</h3>
     <p class="muted">${t("activityLine",{a:u.activity.deal_given,b:u.activity.pass_given,c:u.activity.deal_received,d:u.activity.matches,e:u.activity.messages_sent})}</p>
 
-    <h3>${t("purchaseH3")}</h3>
+    ${can("premium")?`<h3>${t("purchaseH3")}</h3>
     ${list(u.purchases,p=>`<div class="small">${dt(p.created_at)} — <b>${esc(planLabel(p.plan))}</b> · ₹${esc(p.price_inr)} · ${esc(st(p.status))} · ${t("source")}${esc(p.source)}
       · ${t("ends")}${p.expires_at?dt(p.expires_at):t("lifetime")}
-      ${["active","cancelled"].includes(p.status)?`<button class="red" onclick="revokePremium('${p.subscription_id}')">${t("revokeBtn")}</button>`:""}</div>`)}
+      ${["active","cancelled"].includes(p.status)?`<button class="red" onclick="revokePremium('${p.subscription_id}')">${t("revokeBtn")}</button>`:""}</div>`)}`:""}
 
-    <h3>${t("giftH3")}</h3>
-    <div class="row">
+    ${can("premium")?`<h3>${t("giftH3")}</h3>`:""}
+    ${can("premium")?`<div class="row">
       <div style="flex:1;min-width:160px"><select id="giftPlan">
         <option value="weekly">${t("planWeekly")}</option><option value="monthly" selected>${t("planMonthly")}</option>
         <option value="yearly">${t("planYearly")}</option><option value="lifetime">${t("planLifetime")}</option>
@@ -481,13 +636,13 @@ async function openUser(id){
       <div style="flex:1;min-width:120px"><input id="giftDays" type="number" min="1" placeholder="${t("giftDaysPh")}"></div>
       <div style="flex:2;min-width:180px"><input id="giftReason" placeholder="${t("giftReasonPh")}"></div>
       <button class="yellow" onclick="giftPremium('${u.user_id}')">${t("giftBtn")}</button>
-    </div>
+    </div>`:""}
 
-    <h3>${t("banH3")}</h3>
+    ${can("reports")?`<h3>${t("banH3")}</h3>
     ${u.is_banned
       ? `<button class="green" onclick="setBan('${u.user_id}',false)">${t("unbanBtn")}</button>`
       : `<div class="row"><div style="flex:2;min-width:200px"><input id="banReason" placeholder="${t("banReasonPh")}"></div>
-         <button class="red" onclick="setBan('${u.user_id}',true)">${t("banBtn")}</button></div>`}
+         <button class="red" onclick="setBan('${u.user_id}',true)">${t("banBtn")}</button></div>`}`:""}
   </div>`;
   $("userDetail").scrollIntoView({behavior:"smooth"});
 }
@@ -794,6 +949,74 @@ async function sendPush(){
   await loadPush();
   msg(r && r.recipients > 0 ? t("pushSent",{n:r.recipients}) : t("pushNoRecipients"));
 }
+// Sub-Admins tab: sirf Main Admin. Banana, block/suspend, permission on/off.
+function permChecks(prefix, perms){
+  return `<div class="permgrid">` + PERMS.map(k=>
+    `<label><input type="checkbox" id="${prefix}-${k}" ${perms && perms[k] ? "checked" : ""}>${t("perm_"+k)}</label>`
+  ).join("") + `</div>`;
+}
+function readPerms(prefix){
+  return Object.fromEntries(PERMS.map(k=>[k, $(prefix+"-"+k).checked]));
+}
+async function loadSubAdmins(){
+  let rows = null;
+  try{ rows = await rpc("admin_list_sub_admins"); }catch(e){ rows = null; }
+  if(rows === null){
+    $("tab-subadmins").innerHTML = `<div class="card"><h2>${t("subAdminsH")}</h2>
+      <p class="muted">${t("subAdminsNote")}</p>
+      <p class="muted">⚠️ ${t("subSqlMissing")}</p></div>`;
+    return;
+  }
+  $("tab-subadmins").innerHTML = `
+  <div class="card"><h2>${t("subAdminsH")}</h2>
+    <p class="muted small">${t("subAdminsNote")}</p>
+    <h3>${t("newSubH")}</h3>
+    <div class="row">
+      <div style="flex:2;min-width:200px"><label class="small muted">${t("subEmailL")}</label>
+        <input id="subEmail" type="email" autocomplete="off" placeholder="sub-admin email"></div>
+      <div style="flex:1;min-width:180px"><label class="small muted">${t("subPassL")}</label>
+        <input id="subPass" type="password" autocomplete="new-password"></div>
+    </div>
+    <p class="muted small">${t("subPermsL")}</p>
+    ${permChecks("newsub", null)}
+    <button class="green" onclick="createSubAdmin()">${t("subCreateBtn")}</button>
+    <p class="muted small">${t("subCreateNote")}</p>
+  </div>
+  <div class="card"><h2>${t("subListH",{n:rows.length})}</h2>
+    ${rows.length ? rows.map(r=>`<div class="card" style="margin:8px 0">
+      <b>${esc(r.email)}</b>
+      <span class="badge ${r.status==="active"?"yellow":"red"}">${r.status==="active"?t("subActive"):t("subBlocked")}</span>
+      <div class="muted small">${t("subCreatedAt")}: ${dt(r.created_at)} · ${t("lastLoginWord")}: ${dt(r.last_sign_in_at)}</div>
+      ${permChecks("sub-"+r.user_id, r.permissions)}
+      <div class="row">
+        <button class="yellow" onclick="saveSubPerms('${r.user_id}')">${t("subPermsSaveBtn")}</button>
+        ${r.status==="active"
+          ? `<button class="red" onclick="setSubStatus('${r.user_id}','blocked')">${t("subBlockBtn")}</button>`
+          : `<button class="green" onclick="setSubStatus('${r.user_id}','active')">${t("subUnblockBtn")}</button>`}
+      </div></div>`).join("")
+    : "<p class='muted'>"+t("subListEmpty")+"</p>"}
+  </div>`;
+}
+async function createSubAdmin(){
+  const email = $("subEmail").value.trim(), pass = $("subPass").value;
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || pass.length < 8){
+    msg(t("subInvalid")); return;
+  }
+  await rpc("admin_create_sub_admin",
+    {p_email:email, p_password:pass, p_permissions:readPerms("newsub")});
+  await loadSubAdmins(); msg(t("subCreated"));
+}
+async function saveSubPerms(id){
+  await rpc("admin_set_sub_admin_permissions",
+    {p_user_id:id, p_permissions:readPerms("sub-"+id)});
+  await loadSubAdmins(); msg(t("subPermsSaved"));
+}
+async function setSubStatus(id, status){
+  if(!confirm(status==="blocked" ? t("subBlockConfirm") : t("subUnblockConfirm"))) return;
+  await rpc("admin_set_sub_admin_status",{p_user_id:id, p_status:status});
+  await loadSubAdmins();
+  msg(status==="blocked" ? t("subBlockedDone") : t("subUnblockedDone"));
+}
 async function loadLog(){
   const rows = await rpc("admin_action_log",{p_limit:100});
   $("tab-log").innerHTML = `<div class="card"><h2>Admin Log</h2>` +
@@ -802,8 +1025,89 @@ async function loadLog(){
       <td class="small">${esc(r.target_id||"")}</td><td class="small">${esc(r.detail||"")}</td></tr>`).join("")+"</table>"
     :"<p class='muted'>"+t("logEmpty")+"</p>")+"</div>";
 }
+// Password: Settings se badlo, ya login screen se email recovery.
+// Recovery link isi page par wapas aata hai (hash mein type=recovery).
+function showForgot(){
+  $("forgotBox").classList.toggle("hide");
+  if(!$("forgotEmail").value) $("forgotEmail").value = $("email").value.trim();
+}
+async function doForgot(){
+  clearMsg();
+  const email = $("forgotEmail").value.trim();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ msg(t("forgotInvalid")); return; }
+  $("forgotBtn").disabled = true;
+  try{
+    await sb.auth.resetPasswordForEmail(email, {
+      redirectTo: location.origin + location.pathname
+    });
+  }catch(e){ /* email hai ya nahi, ye nahi batana — hamesha ek hi message */ }
+  $("forgotBtn").disabled = false;
+  msg(t("forgotSent"));
+}
+function checkNewPassword(newPass, confirmPass, oldPass){
+  if(newPass.length < 8) return t("passShort");
+  if(newPass !== confirmPass) return t("passMismatch");
+  if(oldPass && newPass === oldPass) return t("passSame");
+  return "";
+}
+async function doReset(){
+  clearMsg();
+  const err = checkNewPassword($("resetNew").value, $("resetConfirm").value, "");
+  if(err){ msg(err); return; }
+  $("resetBtn").disabled = true;
+  try{
+    const {error} = await sb.auth.updateUser({password:$("resetNew").value});
+    if(error) throw error;
+    history.replaceState(null, "", location.pathname);
+    await enter();
+    msg(t("passChanged"));
+  }catch(e){ msg(t("errorPrefix") + e.message); }
+  $("resetBtn").disabled = false;
+}
+async function loadSettings(){
+  $("tab-settings").innerHTML = `<div class="card"><h2>${t("settingsH")}</h2>
+    <p class="muted small">${t("settingsNote")}</p>
+    <p class="muted">${t("whoLogin")}${esc(whoEmail)}</p>
+    <label>${t("oldPassL")}<input id="oldPass" type="password" autocomplete="current-password"></label>
+    <label>${t("newPassL")}<input id="newPass" type="password" autocomplete="new-password"></label>
+    <label>${t("confirmPassL")}<input id="confirmPass" type="password" autocomplete="new-password"></label>
+    <button id="changePassBtn" onclick="doChangePassword()">${t("changePassBtn")}</button>
+  </div>`;
+}
+async function doChangePassword(){
+  clearMsg();
+  const oldPass = $("oldPass").value;
+  const err = checkNewPassword($("newPass").value, $("confirmPass").value, oldPass);
+  if(err){ msg(err); return; }
+  $("changePassBtn").disabled = true;
+  try{
+    // Purana password sahi hai ya nahi, pehle wahi check karo.
+    const {error:loginErr} = await sb.auth.signInWithPassword(
+      {email:whoEmail, password:oldPass});
+    if(loginErr){ msg(t("oldPassWrong")); return; }
+    const {error} = await sb.auth.updateUser({password:$("newPass").value});
+    if(error) throw error;
+    $("oldPass").value = $("newPass").value = $("confirmPass").value = "";
+    msg(t("passChanged"));
+  }catch(e){ msg(t("errorPrefix") + e.message); }
+  finally{ $("changePassBtn").disabled = false; }
+}
+const isRecovery = /type=recovery/.test(location.hash) ||
+  new URLSearchParams(location.search).get("type") === "recovery";
+sb.auth.onAuthStateChange((event)=>{
+  if(event === "PASSWORD_RECOVERY"){
+    $("login").classList.add("hide");
+    $("app").classList.add("hide");
+    $("reset").classList.remove("hide");
+  }
+});
 applyLang();
-enter().catch(()=>{});
+if(isRecovery){
+  $("login").classList.add("hide");
+  $("reset").classList.remove("hide");
+}else{
+  enter().catch(()=>{});
+}
 </script>
 </body>
 </html>
