@@ -196,7 +196,7 @@ let currentTab = "dash", whoEmail = "";
 // Main Admin ne ON di hai. Backend bhi har function mein yahi check karta
 // hai, yahan sirf woh hissa dikhana band hai jiski permission nahi hai.
 const PERMS = ["verification","premium","push","offer","photos","users","reports",
-  "messages","vip","official"];
+  "messages","vip","official","ban"];
 let myRole = "main";
 let myPerms = Object.fromEntries(PERMS.map(k=>[k,true]));
 const can = p => myRole === "main" || myPerms[p] === true;
@@ -207,6 +207,8 @@ function tabAllowed(tab){
   // Offer tab: Launching/plans/referral ke liye "offer", Official ke liye
   // "official", VIP ke liye "vip" — teeno mein se koi ek ho toh tab dikhe.
   if(tab === "offer") return can("offer") || can("official") || can("vip");
+  // Users tab: "users" ya sirf "ban" — ban wala user chun kar ban/unban karega.
+  if(tab === "users") return can("users") || can("ban");
   return !TAB_PERM[tab] || can(TAB_PERM[tab]);
 }
 function applyTabVisibility(){
@@ -303,7 +305,10 @@ hi:{
  planWeekly:"Weekly (7 din)", planMonthly:"Monthly (30 din)", planYearly:"Yearly (365 din)",
  planLifetime:"Lifetime", planCustom:"Apne din likho", giftDaysPh:"Din (custom par)",
  giftReasonPh:"Wajah (optional)", giftBtn:"Premium do", banH3:"Ban / Unban",
- unbanBtn:"Unban karo", banReasonPh:"Ban ki wajah", banBtn:"Ban karo",
+ unbanBtn:"Unban karo", banReasonPh:"Ban ki wajah (zaroori hai)", unbanReasonPh:"Unban ki wajah (zaroori hai)", banBtn:"Ban karo",
+ banReasonNote:"Har baar wajah likhna zaroori hai — bina wajah ke ban/unban nahi hoga. Wajah Admin Log mein naam ke saath jayegi.",
+ banReasonRequired:"Pehle ban ki wajah likho, bina wajah ke ban nahi hoga.",
+ unbanReasonRequired:"Pehle unban ki wajah likho, bina wajah ke unban nahi hoga.",
  customDays:"Custom par din likho.", giftConfirm:"Is user ko premium gift dein?",
  giftDone:"Premium gift ho gaya 👑 Log mein likh gaya.",
  revokeConfirm:"Premium wapas lein?", revokeDone:"Premium wapas le liya.",
@@ -351,6 +356,8 @@ hi:{
  sensitiveH:"⚠️ Sensitive words — sabse pehle ({n})", noSensitive:"Is group mein kuch nahi hai.",
  restH:"Baaki reports ({n})", noRest:"Baaki reports nahi hain.",
  reportBanConfirm:"Reported user ko ban karein?", reportDismissConfirm:"Report dismiss karein?",
+ reportBanReasonPrompt:"Ban ki wajah likho (zaroori hai, Admin Log mein jayegi):",
+ reportBanReasonRequired:"Ban ki wajah likhna zaroori hai, bina wajah ke ban nahi hoga.",
  reportBanNote:"Report par ban (admin website)", reportDismissNote:"Report dismiss (admin website)",
  reportDoneBtn:"Ho gaya ✓", reportDoneNote:"Help report par kaam ho gaya (admin website)",
  kindHelp:"🆘 App Problem", kindDelete:"🗑️ Delete Account", kindDataDelete:"⚠️ Data Delete Request",
@@ -506,7 +513,7 @@ hi:{
  subAdminsTab:"👥 Sub-Admins", mainAdminWord:"Main Admin", subAdminWord:"Sub-Admin",
  perm_verification:"Verification", perm_premium:"Premium", perm_push:"Push Notification",
  perm_offer:"Offer", perm_photos:"Photos", perm_users:"Users details (show)", perm_reports:"Reports",
- perm_messages:"Messages", perm_vip:"VIP Offers", perm_official:"Official Offer",
+ perm_messages:"Messages", perm_vip:"VIP Offers", perm_official:"Official Offer", perm_ban:"Ban / Unban",
  subAdminsH:"👥 Sub-Admins", subAdminsNote:"Sirf Main Admin sub-admin bana sakta hai, block/suspend kar sakta hai aur har sub-admin ki permission kabhi bhi on/off kar sakta hai. Permission OFF wala hissa sub-admin ko dikhega hi nahi aur backend bhi rok dega. Sub-admin ka panel white colour mein khulega.",
  newSubH:"➕ Naya sub-admin banao", subEmailL:"Sub-admin ka email", subPassL:"Password (kam se kam 8 akshar)",
  subPermsL:"Permissions chuno (baad mein kabhi bhi badal sakte ho)",
@@ -602,7 +609,10 @@ en:{
  planWeekly:"Weekly (7 days)", planMonthly:"Monthly (30 days)", planYearly:"Yearly (365 days)",
  planLifetime:"Lifetime", planCustom:"Enter your own days", giftDaysPh:"Days (for custom)",
  giftReasonPh:"Reason (optional)", giftBtn:"Give premium", banH3:"Ban / Unban",
- unbanBtn:"Unban", banReasonPh:"Reason for ban", banBtn:"Ban",
+ unbanBtn:"Unban", banReasonPh:"Reason for ban (required)", unbanReasonPh:"Reason for unban (required)", banBtn:"Ban",
+ banReasonNote:"A reason is required every time — ban/unban will not happen without it. The reason goes to the Admin Log with your name.",
+ banReasonRequired:"Write the reason for the ban first — it will not happen without a reason.",
+ unbanReasonRequired:"Write the reason for the unban first — it will not happen without a reason.",
  customDays:"Enter the days for custom.", giftConfirm:"Gift premium to this user?",
  giftDone:"Premium gifted 👑 It has been written to the log.",
  revokeConfirm:"Revoke the premium?", revokeDone:"Premium revoked.",
@@ -650,6 +660,8 @@ en:{
  sensitiveH:"⚠️ Sensitive words — first ({n})", noSensitive:"Nothing in this group.",
  restH:"Other reports ({n})", noRest:"No other reports.",
  reportBanConfirm:"Ban the reported user?", reportDismissConfirm:"Dismiss this report?",
+ reportBanReasonPrompt:"Write the reason for the ban (required, it goes to the Admin Log):",
+ reportBanReasonRequired:"A reason for the ban is required — it will not happen without one.",
  reportBanNote:"Banned on report (admin website)", reportDismissNote:"Report dismissed (admin website)",
  reportDoneBtn:"Done ✓", reportDoneNote:"Help report handled (admin website)",
  kindHelp:"🆘 App Problem", kindDelete:"🗑️ Delete Account", kindDataDelete:"⚠️ Data Delete Request",
@@ -805,7 +817,7 @@ en:{
  subAdminsTab:"👥 Sub-Admins", mainAdminWord:"Main Admin", subAdminWord:"Sub-Admin",
  perm_verification:"Verification", perm_premium:"Premium", perm_push:"Push Notification",
  perm_offer:"Offer", perm_photos:"Photos", perm_users:"Users details (show)", perm_reports:"Reports",
- perm_messages:"Messages", perm_vip:"VIP Offers", perm_official:"Official Offer",
+ perm_messages:"Messages", perm_vip:"VIP Offers", perm_official:"Official Offer", perm_ban:"Ban / Unban",
  subAdminsH:"👥 Sub-Admins", subAdminsNote:"Only the Main Admin can create sub-admins, block/suspend them and turn each sub-admin's permissions on or off at any time. A section whose permission is OFF will not show to the sub-admin, and the backend will block it too. The sub-admin panel opens in white.",
  newSubH:"➕ Create a new sub-admin", subEmailL:"Sub-admin email", subPassL:"Password (at least 8 characters)",
  subPermsL:"Choose permissions (you can change them any time later)",
@@ -1054,7 +1066,7 @@ async function openUser(id){
     <tr><td>${t("accountMade")}</td><td>${dt(u.account_created_at)}</td></tr>
     <tr><td>${t("loginMethod")}</td><td>${esc((u.providers||[]).join(", ")||"—")}${u.is_anonymous?t("anonymous"):""}</td></tr>
     <tr><td>Email</td><td><span id="emailBox">${esc(u.email_masked||"—")}</span>
-      ${u.email_masked?`<button class="ghost" onclick="revealEmail('${u.user_id}')">${t("revealBtn")}</button>`:""}
+      ${u.email_masked && can("users")?`<button class="ghost" onclick="revealEmail('${u.user_id}')">${t("revealBtn")}</button>`:""}
       <span class="muted small">${u.email_confirmed?t("emailConfirmYes"):t("emailConfirmNo")}</span></td></tr>
     <tr><td>${t("lastLogin")}</td><td>${dt(u.last_sign_in_at)}</td></tr>
     <tr><td>${t("preference")}</td><td>${u.settings?esc((u.settings.preferred_gender==="billi"?"Billi":"Billa")+" · Age "+u.settings.min_age+"–"+u.settings.max_age+" · "+u.settings.max_distance_km+" km · Language: "+u.settings.language_mode):"—"}</td></tr>
@@ -1097,9 +1109,11 @@ async function openUser(id){
       <button class="yellow" onclick="giftPremium('${u.user_id}')">${t("giftBtn")}</button>
     </div>`:""}
 
-    ${can("reports")?`<h3>${t("banH3")}</h3>
+    ${can("ban")?`<h3>${t("banH3")}</h3>
+    <p class="muted small">${t("banReasonNote")}</p>
     ${u.is_banned
-      ? `<button class="green" onclick="setBan('${u.user_id}',false)">${t("unbanBtn")}</button>`
+      ? `<div class="row"><div style="flex:2;min-width:200px"><input id="banReason" placeholder="${t("unbanReasonPh")}"></div>
+         <button class="green" onclick="setBan('${u.user_id}',false)">${t("unbanBtn")}</button></div>`
       : `<div class="row"><div style="flex:2;min-width:200px"><input id="banReason" placeholder="${t("banReasonPh")}"></div>
          <button class="red" onclick="setBan('${u.user_id}',true)">${t("banBtn")}</button></div>`}`:""}
   </div>`;
@@ -1134,9 +1148,13 @@ async function revokePremium(subId){
   msg(t("revokeDone")); if(currentUser) openUser(currentUser.user_id);
 }
 async function setBan(id, ban){
-  const reason = ban ? ($("banReason")?.value||"") : null;
+  if(!can("ban")) return;
+  const reason = ($("banReason")?.value||"").trim();
+  if(!reason){ msg(ban?t("banReasonRequired"):t("unbanReasonRequired")); $("banReason")?.focus(); return; }
   if(!confirm(ban?t("banConfirm"):t("unbanConfirm"))) return;
-  await rpc("admin_set_ban",{p_user_id:id,p_ban:ban,p_reason:reason});
+  try{
+    await rpc("admin_set_ban",{p_user_id:id,p_ban:ban,p_reason:reason});
+  }catch(e){ msg(t("errorPrefix") + e.message); return; }
   msg(ban?t("banDone"):t("unbanDone")); openUser(id);
 }
 async function loadPhotos(){
@@ -1213,7 +1231,7 @@ async function loadReports(){
     ${r.details?"<br>"+esc(r.details):""}${r.admin_note?"<br><span class='muted'>"+t("adminNote")+esc(r.admin_note)+"</span>":""}
     ${["open","reviewing"].includes(r.status)?`<div class="row" style="margin-top:8px">
       <button class="ghost" onclick="reviewReport('${r.report_id}',false)">Dismiss</button>
-      ${r.reported_id?`<button class="red" onclick="reviewReport('${r.report_id}',true)">Ban + Actioned</button>`
+      ${r.reported_id && can("ban")?`<button class="red" onclick="reviewReport('${r.report_id}',true)">Ban + Actioned</button>`
         :`<button class="green" onclick="reviewReport('${r.report_id}',false,true)">${t("reportDoneBtn")}</button>`}</div>`:""}
   </div>`;
   $("tab-reports").innerHTML = `<div class="card"><h2>${t("reportsInboxH",{n:rows.length})}</h2>
@@ -1223,10 +1241,18 @@ async function loadReports(){
     ${rest.length?rest.map(item).join(""):"<p class='muted'>"+t("noRest")+"</p>"}</div>`;
 }
 async function reviewReport(id, ban, actioned){
+  if(ban && !can("ban")) return;
+  let banReason = "";
+  if(ban){
+    banReason = (prompt(t("reportBanReasonPrompt"))||"").trim();
+    if(!banReason){ msg(t("reportBanReasonRequired")); return; }
+  }
   if(!actioned && !confirm(ban?t("reportBanConfirm"):t("reportDismissConfirm"))) return;
+  try{
   await rpc("admin_review_report",{p_report_id:id,p_ban:ban,
-    p_note:ban?t("reportBanNote"):actioned?t("reportDoneNote"):t("reportDismissNote"),
+    p_note:ban?t("reportBanNote")+" — wajah: "+banReason:actioned?t("reportDoneNote"):t("reportDismissNote"),
     p_actioned:!!actioned});
+  }catch(e){ msg(t("errorPrefix") + e.message); return; }
   loadReports();
 }
 // Messages: user Bagad Billa - Official chat mein message bhejta hai,
