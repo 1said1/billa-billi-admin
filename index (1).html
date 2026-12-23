@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Billa Billi Match — Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#150a24;color:#fff}
+a{color:#ffd23e}button{cursor:pointer;border:0;border-radius:12px;padding:10px 16px;font-weight:700;background:#ff3e8a;color:#fff}
+button.ghost{background:#2a1845;color:#fff;border:1px solid #4a2d7a}button.yellow{background:#ffd23e;color:#24103d}
+button.red{background:#e5484d}button.green{background:#1f9d63}button:disabled{opacity:.5}
+input,select,textarea{width:100%;padding:11px;border-radius:12px;border:1px solid #4a2d7a;background:#1e1036;color:#fff;margin:6px 0}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+.card{background:#22113f;border:1px solid #3d2266;border-radius:18px;padding:16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.num{font-size:32px;font-weight:800}.muted{color:#c9b8e8;font-size:14px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}nav button{background:#2a1845}nav button.on{background:#ff3e8a}
+table{width:100%;border-collapse:collapse}td,th{padding:9px;border-bottom:1px solid #3d2266;text-align:left;vertical-align:top}
+tr.click{cursor:pointer}tr.click:hover{background:#2a1845}
+.badge{display:inline-block;padding:2px 9px;border-radius:99px;background:#3d2266;font-size:12px;margin:2px}
+.badge.pink{background:#ff3e8a}.badge.yellow{background:#ffd23e;color:#24103d}.badge.red{background:#e5484d}
+img.ph{width:110px;height:138px;object-fit:cover;border-radius:14px;background:#2a1845}
+img.selfie{width:130px;height:130px;object-fit:cover;border-radius:14px;background:#2a1845}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start}
+#msg{white-space:pre-wrap;background:#2a1845;border-radius:12px;padding:12px;display:none;margin:12px 0}
+.switch{font-size:20px;padding:16px 22px}
+h1{margin:8px 0}h2{margin:6px 0 12px}h3{margin:16px 0 8px}
+.small{font-size:13px}.hide{display:none}
+.langbar{display:flex;gap:6px;justify-content:flex-end;margin-top:10px}
+.langbar button{padding:7px 14px}
+.langbar button.on{background:#ff3e8a;border-color:#ff3e8a}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="langbar"><button id="langEn" class="ghost" onclick="setLang('en')">English</button><button id="langHi" class="ghost" onclick="setLang('hi')">Hinglish</button></div>
+<h1>👑 Billa Billi Match — Admin</h1>
+<p class="muted" id="subTitle">Sirf admin ke liye. Login ke baad bhi backend har baar check karta hai.</p>
+<div id="msg"></div>
+
+<section id="login" class="card">
+<h2>Admin Login</h2>
+<label>Email<input id="email" type="email" autocomplete="username" placeholder="admin email"></label>
+<label>Password<input id="password" type="password" autocomplete="current-password" placeholder="password"></label>
+<button id="loginBtn" onclick="doLogin()">Login karo</button>
+<p class="muted small" id="loginNote">Wahi email-password jo app ke Admin Panel mein chalta hai.</p>
+</section>
+
+<section id="app" class="hide">
+<div class="row" style="justify-content:space-between;align-items:center">
+<div id="who" class="muted"></div>
+<button class="ghost" onclick="doLogout()">Logout</button>
+</div>
+<nav id="tabs">
+<button data-t="dash" class="on" onclick="show('dash')">Dashboard</button>
+<button data-t="users" onclick="show('users')">Users</button>
+<button data-t="photos" onclick="show('photos')">📷 Photos</button>
+<button data-t="verify" onclick="show('verify')">🛡️ Verification</button>
+<button data-t="reports" onclick="show('reports')">🚩 Reports Inbox</button>
+<button data-t="offer" onclick="show('offer')">🎉 Offer</button>
+<button data-t="log" onclick="show('log')">Admin Log</button>
+</nav>
+
+<div id="tab-dash"></div>
+
+<div id="tab-users" class="hide">
+<div class="card"><h2>Users</h2>
+<div class="row">
+<div style="flex:2;min-width:200px"><input id="q" placeholder="Naam, BBM-1042, email ya city search karo"></div>
+<div style="flex:1;min-width:140px"><select id="qGender"><option value="">Billa + Billi</option><option value="billa">Billa</option><option value="billi">Billi</option></select></div>
+<div style="flex:1;min-width:140px"><select id="qFilter"><option value="">Sab</option><option value="verified">Verified</option><option value="unverified">Unverified</option><option value="premium">Premium</option><option value="banned">Banned</option></select></div>
+<button id="searchBtn" onclick="loadUsers()">Search</button>
+</div><div id="usersList"></div></div>
+<div id="userDetail"></div>
+</div>
+
+<div id="tab-photos" class="hide"></div>
+<div id="tab-verify" class="hide"></div>
+<div id="tab-reports" class="hide"></div>
+<div id="tab-offer" class="hide"></div>
+<div id="tab-log" class="hide"></div>
+</section>
+</div>
+
+<script>
+// Sirf publishable key hai (app wali). Secret/service-role key KABHI yahan nahi.
+const SUPABASE_URL = "https://dsfyofdyqczhfilecsxt.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_xMdFJ3yvLkvAu8N8aJWXiw_r3XWJY4w";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dt = s => s ? new Date(s).toLocaleString("en-IN",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}) : "—";
+const code = c => c ? "BBM-" + c : "—";
+// Language: English / Hinglish — chuni hui language yaad rehti hai.
+let lang = localStorage.getItem("bbm-admin-lang") === "en" ? "en" : "hi";
+let currentTab = "dash", whoEmail = "";
+const T = {
+hi:{
+ subTitle:"Sirf admin ke liye. Login ke baad bhi backend har baar check karta hai.",
+ loginBtn:"Login karo", loginNote:"Wahi email-password jo app ke Admin Panel mein chalta hai.",
+ searchPh:"Naam, BBM-1042, email ya city search karo", filterAll:"Sab", searchBtn:"Search karo",
+ loginFail:"Login nahi hua: ", notAdmin:"Ye account admin nahi hai. Data nahi khulega.",
+ whoLogin:"Login: ", errorPrefix:"Gadbad: ",
+ fnMissing:"\n\nAgar function nahi mila, toh pehle backend-admin-website.sql Supabase SQL Editor mein Run karo.",
+ totalUsers:"Kul users", newLine:"Aaj naye: {a} · 7 din: {b}", verifiedLine:"Verified: {n}",
+ pendingPhotos:"Pending photos", photosDecide:"Photos tab mein faisla karo",
+ pendingVerification:"Pending verification", verifySee:"Verification tab mein dekho",
+ openReports:"Open reports", reportsToday:"Aaj reports: {n}",
+ premiumUsers:"Premium users", bannedLine:"Banned: {n}", todayMatchMsg:"Aaj match / message",
+ revenue:"Kamai (Play)", revenueSub:"Billing judne par bharega",
+ offerCard:"Launching Offer", offerChange:"Offer tab se badlo",
+ thPhoto:"Photo", thUser:"User", thCity:"City", thStatus:"Haalat", thReports:"Reports", thAccount:"Account",
+ lastLogin:"Last login", noUser:"Koi user nahi mila.", nothing:"Kuch nahi hai.",
+ exactLoc:"Exact location admin ko bhi nahi dikhti.", noPhoto:"Photo nahi hai.",
+ accountLogin:"Account aur login", accountMade:"Account bana", loginMethod:"Login tareeka",
+ anonymous:" (anonymous/guest)", revealBtn:"Poora dekho (log hoga)",
+ emailConfirmYes:"Confirm hai", emailConfirmNo:"Confirm nahi", preference:"Pasand",
+ verifiedYes:"✓ Verified — ", notVerified:"Verified nahi hai.", decision:"Faisla: ",
+ safetyReports:"Safety — is ID par reports ({n})", reportedBy:"Report karne wala: ",
+ adminNote:"Admin note: ", reportsGiven:"Is user ne reports ki ({n})",
+ blockedLine:"Block kiya: {a} ko · Ise block kiya: {b} ne", banReason:"Ban reason: ",
+ activity:"Activity", activityLine:"Deal diye: {a} · Pass: {b} · Deal mile: {c} · Match: {d} · Message bheje: {e}",
+ purchaseH3:"Purchase / Premium", source:"Source: ", ends:"Khatam: ", lifetime:"Lifetime",
+ revokeBtn:"Premium wapas lo", giftH3:"👑 Premium gift do (bina purchase)",
+ planWeekly:"Weekly (7 din)", planMonthly:"Monthly (30 din)", planYearly:"Yearly (365 din)",
+ planLifetime:"Lifetime", planCustom:"Apne din likho", giftDaysPh:"Din (custom par)",
+ giftReasonPh:"Wajah (optional)", giftBtn:"Premium do", banH3:"Ban / Unban",
+ unbanBtn:"Unban karo", banReasonPh:"Ban ki wajah", banBtn:"Ban karo",
+ customDays:"Custom par din likho.", giftConfirm:"Is user ko premium gift dein?",
+ giftDone:"Premium gift ho gaya 👑 Log mein likh gaya.",
+ revokeConfirm:"Premium wapas lein?", revokeDone:"Premium wapas le liya.",
+ banConfirm:"Is user ko ban karein?", unbanConfirm:"Unban karein?",
+ banDone:"Ban ho gaya.", unbanDone:"Unban ho gaya.",
+ pendingPhotosH:"📷 Pending Photos ({n})", noPendingPhotos:"Pending photo nahi hai. 🎉",
+ photoRejectPrompt:"Reject ki wajah (user ko dikhegi):",
+ photoRejectDefault:"Photo saaf nahi hai, dusri photo lagao",
+ pendingVerifyH:"🛡️ Pending Verification ({n})",
+ selfieNote:"Selfie sirf review ke liye hai. Download mat karo, kahin share mat karo.",
+ noPendingVerify:"Pending verification nahi hai. 🎉",
+ verifyRejectDefault:"Selfie saaf nahi hai, dobara try karo",
+ reportsInboxH:"🚩 Reports Inbox ({n})", lookFirst:"⚠️ Pehle dekho",
+ sensitiveH:"⚠️ Sensitive words — sabse pehle ({n})", noSensitive:"Is group mein kuch nahi hai.",
+ restH:"Baaki reports ({n})", noRest:"Baaki reports nahi hain.",
+ reportBanConfirm:"Reported user ko ban karein?", reportDismissConfirm:"Report dismiss karein?",
+ reportBanNote:"Report par ban (admin website)", reportDismissNote:"Report dismiss (admin website)",
+ offerNowOn:"Abhi offer <b>ON hai</b>.", offerNowOff:"Abhi offer <b>OFF hai</b>.",
+ offerDesc:"ON: Weekly <s>₹49</s> ₹10 · Monthly <s>₹199</s> ₹30 · Yearly <s>₹2,299</s> ₹280 · Lifetime <s>₹6,999</s> ₹1,000<br>OFF: sirf asal keemat ₹49 / ₹199 / ₹2,299 / ₹6,999. Koi date deadline nahi — jab tum band karo tab band.<br>Pehle kharid chuke users ka premium nahi katega. Pehla period offer, renewal asal keemat.",
+ offerBtnOff:"Offer OFF karo", offerBtnOn:"Offer ON karo",
+ offerOnConfirm:"Launching Offer ON karein?",
+ offerOffConfirm:"Offer band karne par naye khariddar ko asal keemat lagegi, pakka?",
+ offerOnDone:"Offer ON ho gaya 🎉", offerOffDone:"Offer OFF ho gaya.",
+ colWhen:"Kab", colAction:"Action", colTarget:"Kis par", colDetail:"Detail",
+ logEmpty:"Abhi log khaali hai.",
+ status:{pending:"Pending",approved:"Approved",rejected:"Rejected",active:"Active",cancelled:"Cancelled",open:"Open",reviewing:"Reviewing",actioned:"Actioned",dismissed:"Dismissed",expired:"Expired"},
+ plan:{weekly:"Weekly",monthly:"Monthly",yearly:"Yearly",lifetime:"Lifetime",custom:"Custom"}
+},
+en:{
+ subTitle:"For the admin only. The backend checks again after every login.",
+ loginBtn:"Log in", loginNote:"Use the same email and password as the Admin Panel in the app.",
+ searchPh:"Search name, BBM-1042, email or city", filterAll:"All", searchBtn:"Search",
+ loginFail:"Login failed: ", notAdmin:"This account is not an admin. No data will open.",
+ whoLogin:"Logged in: ", errorPrefix:"Error: ",
+ fnMissing:"\n\nIf a function was not found, first run backend-admin-website.sql in the Supabase SQL Editor.",
+ totalUsers:"Total users", newLine:"New today: {a} · 7 days: {b}", verifiedLine:"Verified: {n}",
+ pendingPhotos:"Pending photos", photosDecide:"Decide in the Photos tab",
+ pendingVerification:"Pending verification", verifySee:"See the Verification tab",
+ openReports:"Open reports", reportsToday:"Reports today: {n}",
+ premiumUsers:"Premium users", bannedLine:"Banned: {n}", todayMatchMsg:"Matches / messages today",
+ revenue:"Revenue (Play)", revenueSub:"Fills in once billing is connected",
+ offerCard:"Launching Offer", offerChange:"Change it in the Offer tab",
+ thPhoto:"Photo", thUser:"User", thCity:"City", thStatus:"Status", thReports:"Reports", thAccount:"Account",
+ lastLogin:"Last login", noUser:"No user found.", nothing:"Nothing here.",
+ exactLoc:"Exact location is not shown even to the admin.", noPhoto:"No photo.",
+ accountLogin:"Account and login", accountMade:"Account created", loginMethod:"Login method",
+ anonymous:" (anonymous/guest)", revealBtn:"Show full (will be logged)",
+ emailConfirmYes:"Confirmed", emailConfirmNo:"Not confirmed", preference:"Preference",
+ verifiedYes:"✓ Verified — ", notVerified:"Not verified.", decision:"Decision: ",
+ safetyReports:"Safety — reports on this ID ({n})", reportedBy:"Reported by: ",
+ adminNote:"Admin note: ", reportsGiven:"Reports made by this user ({n})",
+ blockedLine:"Blocked: {a} · Blocked by: {b}", banReason:"Ban reason: ",
+ activity:"Activity", activityLine:"Deals given: {a} · Passes: {b} · Deals received: {c} · Matches: {d} · Messages sent: {e}",
+ purchaseH3:"Purchases / Premium", source:"Source: ", ends:"Ends: ", lifetime:"Lifetime",
+ revokeBtn:"Revoke premium", giftH3:"👑 Gift premium (without purchase)",
+ planWeekly:"Weekly (7 days)", planMonthly:"Monthly (30 days)", planYearly:"Yearly (365 days)",
+ planLifetime:"Lifetime", planCustom:"Enter your own days", giftDaysPh:"Days (for custom)",
+ giftReasonPh:"Reason (optional)", giftBtn:"Give premium", banH3:"Ban / Unban",
+ unbanBtn:"Unban", banReasonPh:"Reason for ban", banBtn:"Ban",
+ customDays:"Enter the days for custom.", giftConfirm:"Gift premium to this user?",
+ giftDone:"Premium gifted 👑 It has been written to the log.",
+ revokeConfirm:"Revoke the premium?", revokeDone:"Premium revoked.",
+ banConfirm:"Ban this user?", unbanConfirm:"Unban this user?",
+ banDone:"Banned.", unbanDone:"Unbanned.",
+ pendingPhotosH:"📷 Pending Photos ({n})", noPendingPhotos:"No pending photos. 🎉",
+ photoRejectPrompt:"Reason for rejection (the user will see it):",
+ photoRejectDefault:"The photo is not clear, please add another photo",
+ pendingVerifyH:"🛡️ Pending Verification ({n})",
+ selfieNote:"Selfies are for review only. Do not download or share them anywhere.",
+ noPendingVerify:"No pending verification. 🎉",
+ verifyRejectDefault:"The selfie is not clear, please try again",
+ reportsInboxH:"🚩 Reports Inbox ({n})", lookFirst:"⚠️ Look first",
+ sensitiveH:"⚠️ Sensitive words — first ({n})", noSensitive:"Nothing in this group.",
+ restH:"Other reports ({n})", noRest:"No other reports.",
+ reportBanConfirm:"Ban the reported user?", reportDismissConfirm:"Dismiss this report?",
+ reportBanNote:"Banned on report (admin website)", reportDismissNote:"Report dismissed (admin website)",
+ offerNowOn:"The offer is <b>ON</b> right now.", offerNowOff:"The offer is <b>OFF</b> right now.",
+ offerDesc:"ON: Weekly <s>₹49</s> ₹10 · Monthly <s>₹199</s> ₹30 · Yearly <s>₹2,299</s> ₹280 · Lifetime <s>₹6,999</s> ₹1,000<br>OFF: only the actual prices ₹49 / ₹199 / ₹2,299 / ₹6,999. No date deadline — it stays until you turn it off.<br>Premium of users who already bought will not be cut. First period at offer price, renewal at actual price.",
+ offerBtnOff:"Turn offer OFF", offerBtnOn:"Turn offer ON",
+ offerOnConfirm:"Turn the Launching Offer ON?",
+ offerOffConfirm:"After turning the offer off, new buyers will pay the actual price. Sure?",
+ offerOnDone:"Offer turned ON 🎉", offerOffDone:"Offer turned OFF.",
+ colWhen:"When", colAction:"Action", colTarget:"Target", colDetail:"Detail",
+ logEmpty:"The log is empty for now.",
+ status:{pending:"Pending",approved:"Approved",rejected:"Rejected",active:"Active",cancelled:"Cancelled",open:"Open",reviewing:"Reviewing",actioned:"Actioned",dismissed:"Dismissed",expired:"Expired"},
+ plan:{weekly:"Weekly",monthly:"Monthly",yearly:"Yearly",lifetime:"Lifetime",custom:"Custom"}
+}};
+function t(k,v){ let s=(T[lang][k] ?? T.hi[k] ?? k); if(v) for(const x in v) s=s.replaceAll("{"+x+"}", v[x]); return s; }
+const st = x => T[lang].status[x] || x;
+const planLabel = x => T[lang].plan[x] || x;
+function applyLang(){
+  document.documentElement.lang = lang;
+  $("langEn").classList.toggle("on", lang==="en");
+  $("langHi").classList.toggle("on", lang==="hi");
+  $("subTitle").textContent = t("subTitle");
+  $("loginBtn").textContent = t("loginBtn");
+  $("loginNote").textContent = t("loginNote");
+  $("q").placeholder = t("searchPh");
+  $("qFilter").options[0].textContent = t("filterAll");
+  $("searchBtn").textContent = t("searchBtn");
+  if(whoEmail) $("who").textContent = t("whoLogin") + whoEmail;
+}
+function setLang(l){
+  lang = l; localStorage.setItem("bbm-admin-lang", l);
+  applyLang(); clearMsg();
+  if(!$("app").classList.contains("hide")){
+    show(currentTab);
+    if(currentTab==="users" && currentUser) openUser(currentUser.user_id);
+  }
+}
+
+function msg(t){ const m=$("msg"); m.style.display="block"; m.textContent=t; }
+function clearMsg(){ $("msg").style.display="none"; }
+async function rpc(name, args){
+  const {data, error} = await sb.rpc(name, args || {});
+  if(error) throw new Error(error.message);
+  return data;
+}
+async function signed(bucket, paths){
+  const out={}; const real=(paths||[]).filter(p=>p && !/^https:\/\//.test(p));
+  (paths||[]).forEach(p=>{ if(p && /^https:\/\//.test(p)) out[p]=p; });
+  if(real.length){
+    const {data} = await sb.storage.from(bucket).createSignedUrls(real, 3600);
+    (data||[]).forEach((s,i)=>{ if(s.signedUrl) out[real[i]]=s.signedUrl; });
+  }
+  return out;
+}
+async function doLogin(){
+  clearMsg(); $("loginBtn").disabled=true;
+  try{
+    const {error} = await sb.auth.signInWithPassword({email:$("email").value.trim(), password:$("password").value});
+    if(error) throw error;
+    await enter();
+  }catch(e){ msg(t("loginFail") + e.message); }
+  $("loginBtn").disabled=false;
+}
+async function doLogout(){ await sb.auth.signOut(); location.reload(); }
+async function enter(){
+  const {data:{session}} = await sb.auth.getSession();
+  if(!session) return;
+  const isAdmin = await rpc("admin_me").catch(()=>false);
+  if(isAdmin !== true){
+    msg(t("notAdmin"));
+    await sb.auth.signOut(); return;
+  }
+  $("login").classList.add("hide"); $("app").classList.remove("hide");
+  whoEmail = session.user.email || ""; $("who").textContent = t("whoLogin") + whoEmail;
+  show("dash");
+}
+function show(t){
+  currentTab = t;
+  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on", b.dataset.t===t));
+  ["dash","users","photos","verify","reports","offer","log"].forEach(x=>$("tab-"+x).classList.toggle("hide", x!==t));
+  clearMsg();
+  ({dash:loadDash, users:loadUsers, photos:loadPhotos, verify:loadVerify,
+    reports:loadReports, offer:loadOffer, log:loadLog}[t] || (()=>{}))()
+    .catch(e=>msg(t("errorPrefix") + e.message + t("fnMissing")));
+}
+async function loadDash(){
+  const s = await rpc("admin_dashboard_stats");
+  const card=(label,val,sub)=>`<div class="card"><div class="muted">${label}</div><div class="num">${esc(val)}</div><div class="muted small">${esc(sub||"")}</div></div>`;
+  $("tab-dash").innerHTML = `<div class="grid">
+    ${card(t("totalUsers"),s.total_users,t("newLine",{a:s.new_today,b:s.new_7d}))}
+    ${card("Billa / Billi",s.billa+" / "+s.billi,t("verifiedLine",{n:s.verified}))}
+    ${card(t("pendingPhotos"),s.pending_photos,t("photosDecide"))}
+    ${card(t("pendingVerification"),s.pending_verifications,t("verifySee"))}
+    ${card(t("openReports"),s.open_reports,t("reportsToday",{n:s.reports_today}))}
+    ${card(t("premiumUsers"),s.premium_active,t("bannedLine",{n:s.banned}))}
+    ${card(t("todayMatchMsg"),s.matches_today+" / "+s.messages_today,"")}
+    ${card(t("revenue"), "₹"+Number(s.revenue_total_inr||0).toLocaleString("en-IN"), t("revenueSub"))}
+    ${card(t("offerCard"), s.offer_active ? "ON 🎉" : "OFF", t("offerChange"))}
+  </div>`;
+}
+async function loadUsers(){
+  const rows = await rpc("admin_users_list",{p_search:$("q").value,p_gender:$("qGender").value,p_filter:$("qFilter").value});
+  const urls = await signed("profile-photos", rows.map(r=>r.main_photo_path));
+  $("usersList").innerHTML = rows.length ? `<table><tr><th>${t("thPhoto")}</th><th>${t("thUser")}</th><th>${t("thCity")}</th><th>${t("thStatus")}</th><th>${t("thReports")}</th><th>${t("thAccount")}</th></tr>` +
+    rows.map(r=>`<tr class="click" onclick="openUser('${r.user_id}')">
+      <td>${urls[r.main_photo_path]?`<img class="ph" style="width:54px;height:68px" src="${esc(urls[r.main_photo_path])}">`:"—"}</td>
+      <td><b>${esc(r.display_name)}</b>, ${esc(r.age)}<br><span class="badge">${code(r.admin_code)}</span>
+      <span class="badge">${r.gender==="billi"?"Billi":"Billa"}</span>${r.is_verified?'<span class="badge yellow">✓ Verified</span>':""}${r.is_premium?'<span class="badge pink">👑 Premium</span>':""}${r.is_banned?'<span class="badge red">Banned</span>':""}</td>
+      <td>${esc(r.area?r.area+", ":"")}${esc(r.city)}</td>
+      <td class="small">${t("lastLogin")}:<br>${dt(r.last_sign_in_at)}</td>
+      <td>${esc(r.reports_count)}</td><td class="small">${dt(r.created_at)}</td></tr>`).join("") + "</table>"
+    : "<p class='muted'>"+t("noUser")+"</p>";
+}
+let currentUser=null;
+async function openUser(id){
+  show("users");
+  const u = await rpc("admin_user_detail",{p_user_id:id});
+  currentUser=u;
+  const urls = await signed("profile-photos", (u.photos||[]).map(p=>p.storage_path));
+  const list=(arr,fn)=>arr&&arr.length?arr.map(fn).join(""):"<p class='muted'>"+t("nothing")+"</p>";
+  $("userDetail").innerHTML = `<div class="card">
+    <h2>${esc(u.display_name)}, ${esc(u.age)} <span class="badge">${code(u.admin_code)}</span>
+    <span class="badge">${u.gender==="billi"?"Billi":"Billa"}</span>
+    ${u.is_verified?'<span class="badge yellow">✓ Verified</span>':""}
+    ${u.is_banned?'<span class="badge red">Banned</span>':""}</h2>
+    <p>${esc(u.bio||"")}</p>
+    <p class="muted">${esc(u.area?u.area+", ":"")}${esc(u.city)} · ${t("exactLoc")}</p>
+    <div class="row">${(u.photos||[]).map(p=>`<div>${urls[p.storage_path]?`<img class="ph" src="${esc(urls[p.storage_path])}">`:"<div class='ph'></div>"}
+      <div class="small">${p.is_main?"★ Main · ":""}${esc(st(p.status))}${p.reason?"<br>"+esc(p.reason):""}</div></div>`).join("") || "<p class='muted'>"+t("noPhoto")+"</p>"}</div>
+
+    <h3>${t("accountLogin")}</h3>
+    <table>
+    <tr><td>${t("accountMade")}</td><td>${dt(u.account_created_at)}</td></tr>
+    <tr><td>${t("loginMethod")}</td><td>${esc((u.providers||[]).join(", ")||"—")}${u.is_anonymous?t("anonymous"):""}</td></tr>
+    <tr><td>Email</td><td><span id="emailBox">${esc(u.email_masked||"—")}</span>
+      ${u.email_masked?`<button class="ghost" onclick="revealEmail('${u.user_id}')">${t("revealBtn")}</button>`:""}
+      <span class="muted small">${u.email_confirmed?t("emailConfirmYes"):t("emailConfirmNo")}</span></td></tr>
+    <tr><td>${t("lastLogin")}</td><td>${dt(u.last_sign_in_at)}</td></tr>
+    <tr><td>${t("preference")}</td><td>${u.settings?esc((u.settings.preferred_gender==="billi"?"Billi":"Billa")+" · Age "+u.settings.min_age+"–"+u.settings.max_age+" · "+u.settings.max_distance_km+" km · Language: "+u.settings.language_mode):"—"}</td></tr>
+    </table>
+
+    <h3>Verification</h3>
+    <p>${u.is_verified?t("verifiedYes")+dt(u.verified_at):t("notVerified")}</p>
+    ${list(u.verification_history,v=>`<div class="small">${dt(v.created_at)} — <b>${esc(st(v.status))}</b>${v.reason?" · "+esc(v.reason):""}${v.reviewed_at?" · "+t("decision")+dt(v.reviewed_at):""}</div>`)}
+
+    <h3>${t("safetyReports",{n:(u.reports_received||[]).length})}</h3>
+    ${list(u.reports_received,r=>`<div class="card" style="margin:8px 0"><b>${esc(r.reason)}</b> · ${esc(st(r.status))} · ${dt(r.created_at)}<br>
+      ${t("reportedBy")} <a href="#" onclick="openUser('${r.reporter_id}');return false">${esc(r.reporter_name)} (${code(r.reporter_code)})</a>
+      ${r.details?"<br>"+esc(r.details):""}${r.admin_note?"<br><span class='muted'>"+t("adminNote")+esc(r.admin_note)+"</span>":""}</div>`)}
+    <h3>${t("reportsGiven",{n:(u.reports_given||[]).length})}</h3>
+    ${list(u.reports_given,r=>`<div class="small">${dt(r.created_at)} — <a href="#" onclick="openUser('${r.reported_id}');return false">${esc(r.reported_name)} (${code(r.reported_code)})</a> · ${esc(r.reason)} · ${esc(st(r.status))}${r.details?" · "+esc(r.details):""}</div>`)}
+    <p class="muted">${t("blockedLine",{a:esc(u.blocked_count),b:esc(u.blocked_by_count)})}
+    ${u.is_banned?"<br>"+t("banReason")+esc(u.ban_reason||""):""}</p>
+
+    <h3>${t("activity")}</h3>
+    <p class="muted">${t("activityLine",{a:u.activity.deal_given,b:u.activity.pass_given,c:u.activity.deal_received,d:u.activity.matches,e:u.activity.messages_sent})}</p>
+
+    <h3>${t("purchaseH3")}</h3>
+    ${list(u.purchases,p=>`<div class="small">${dt(p.created_at)} — <b>${esc(planLabel(p.plan))}</b> · ₹${esc(p.price_inr)} · ${esc(st(p.status))} · ${t("source")}${esc(p.source)}
+      · ${t("ends")}${p.expires_at?dt(p.expires_at):t("lifetime")}
+      ${["active","cancelled"].includes(p.status)?`<button class="red" onclick="revokePremium('${p.subscription_id}')">${t("revokeBtn")}</button>`:""}</div>`)}
+
+    <h3>${t("giftH3")}</h3>
+    <div class="row">
+      <div style="flex:1;min-width:160px"><select id="giftPlan">
+        <option value="weekly">${t("planWeekly")}</option><option value="monthly" selected>${t("planMonthly")}</option>
+        <option value="yearly">${t("planYearly")}</option><option value="lifetime">${t("planLifetime")}</option>
+        <option value="custom">${t("planCustom")}</option></select></div>
+      <div style="flex:1;min-width:120px"><input id="giftDays" type="number" min="1" placeholder="${t("giftDaysPh")}"></div>
+      <div style="flex:2;min-width:180px"><input id="giftReason" placeholder="${t("giftReasonPh")}"></div>
+      <button class="yellow" onclick="giftPremium('${u.user_id}')">${t("giftBtn")}</button>
+    </div>
+
+    <h3>${t("banH3")}</h3>
+    ${u.is_banned
+      ? `<button class="green" onclick="setBan('${u.user_id}',false)">${t("unbanBtn")}</button>`
+      : `<div class="row"><div style="flex:2;min-width:200px"><input id="banReason" placeholder="${t("banReasonPh")}"></div>
+         <button class="red" onclick="setBan('${u.user_id}',true)">${t("banBtn")}</button></div>`}
+  </div>`;
+  $("userDetail").scrollIntoView({behavior:"smooth"});
+}
+async function revealEmail(id){
+  const email = await rpc("admin_reveal_email",{p_user_id:id});
+  $("emailBox").textContent = email || "—";
+}
+async function giftPremium(id){
+  const plan=$("giftPlan").value, days=parseInt($("giftDays").value)||null;
+  if(plan==="custom" && !days){ msg(t("customDays")); return; }
+  if(!confirm(t("giftConfirm"))) return;
+  await rpc("admin_gift_premium",{p_user_id:id,p_plan:plan,p_days:days,p_reason:$("giftReason").value||null});
+  msg(t("giftDone")); openUser(id);
+}
+async function revokePremium(subId){
+  if(!confirm(t("revokeConfirm"))) return;
+  await rpc("admin_revoke_premium",{p_subscription_id:subId,p_reason:null});
+  msg(t("revokeDone")); if(currentUser) openUser(currentUser.user_id);
+}
+async function setBan(id, ban){
+  const reason = ban ? ($("banReason")?.value||"") : null;
+  if(!confirm(ban?t("banConfirm"):t("unbanConfirm"))) return;
+  await rpc("admin_set_ban",{p_user_id:id,p_ban:ban,p_reason:reason});
+  msg(ban?t("banDone"):t("unbanDone")); openUser(id);
+}
+async function loadPhotos(){
+  const rows = await rpc("admin_pending_photos");
+  const urls = await signed("profile-photos", rows.map(r=>r.storage_path));
+  $("tab-photos").innerHTML = `<div class="card"><h2>${t("pendingPhotosH",{n:rows.length})}</h2>` +
+    (rows.length?`<div class="row">`+rows.map(r=>`<div class="card" style="margin:0">
+      ${urls[r.storage_path]?`<img class="ph" src="${esc(urls[r.storage_path])}">`:""}
+      <div><b>${esc(r.display_name)}</b> · ${r.gender==="billi"?"Billi":"Billa"} · ${esc(r.city)}${r.is_main?" · ★ Main":""}</div>
+      <div class="muted small">${dt(r.created_at)}</div>
+      <div class="row"><button class="green" onclick="reviewPhoto('${r.photo_id}',true)">Approve</button>
+      <button class="red" onclick="reviewPhoto('${r.photo_id}',false)">Reject</button></div></div>`).join("")+"</div>"
+    :"<p class='muted'>"+t("noPendingPhotos")+"</p>")+"</div>";
+}
+async function reviewPhoto(id, approve){
+  const reason = approve ? null : prompt(t("photoRejectPrompt"),t("photoRejectDefault"));
+  if(!approve && reason===null) return;
+  await rpc("admin_review_photo",{p_photo_id:id,p_approve:approve,p_reason:reason});
+  loadPhotos();
+}
+async function loadVerify(){
+  const rows = await rpc("admin_pending_verifications");
+  let html = `<div class="card"><h2>${t("pendingVerifyH",{n:rows.length})}</h2>
+  <p class="muted small">${t("selfieNote")}</p>`;
+  if(!rows.length) html += "<p class='muted'>"+t("noPendingVerify")+"</p>";
+  for(const r of rows){
+    const steps=Object.entries(r.selfie_paths||{});
+    const urls=await signed("verification-selfies", steps.map(s=>s[1]));
+    html += `<div class="card"><b>${esc(r.display_name)}</b> · ${r.gender==="billi"?"Billi":"Billa"} · ${esc(r.city)}
+      <span class="muted small">${dt(r.created_at)}</span>
+      <div class="row">${steps.map(([step,path])=>`<div>${urls[path]?`<img class="selfie" src="${esc(urls[path])}">`:""}
+        <div class="small">${esc(step)}</div></div>`).join("")}</div>
+      <div class="row"><button class="green" onclick="reviewVerify('${r.request_id}',true)">Approve ✓</button>
+      <button class="red" onclick="reviewVerify('${r.request_id}',false)">Reject</button></div></div>`;
+  }
+  $("tab-verify").innerHTML = html + "</div>";
+}
+async function reviewVerify(id, approve){
+  if(approve){ await rpc("admin_approve_verification",{p_request_id:id}); }
+  else{
+    const reason=prompt(t("photoRejectPrompt"),t("verifyRejectDefault"));
+    if(reason===null) return;
+    await rpc("admin_reject_verification",{p_request_id:id,p_reason:reason});
+  }
+  loadVerify();
+}
+async function loadReports(){
+  const rows = await rpc("admin_reports_inbox");
+  const sensitive=rows.filter(r=>r.is_sensitive), rest=rows.filter(r=>!r.is_sensitive);
+  const item=r=>`<div class="card" style="margin:8px 0">
+    ${r.is_sensitive?'<span class="badge red">'+t("lookFirst")+'</span>':""}
+    <b>${esc(r.reason)}</b> · ${esc(st(r.status))} · <span class="muted small">${dt(r.created_at)}</span><br>
+    Report: <a href="#" onclick="openUser('${r.reporter_id}');return false">${esc(r.reporter_name)} (${code(r.reporter_code)})</a>
+    → <a href="#" onclick="openUser('${r.reported_id}');return false">${esc(r.reported_name)} (${code(r.reported_code)})</a>
+    ${r.details?"<br>"+esc(r.details):""}${r.admin_note?"<br><span class='muted'>"+t("adminNote")+esc(r.admin_note)+"</span>":""}
+    ${["open","reviewing"].includes(r.status)?`<div class="row" style="margin-top:8px">
+      <button class="ghost" onclick="reviewReport('${r.report_id}',false)">Dismiss</button>
+      <button class="red" onclick="reviewReport('${r.report_id}',true)">Ban + Actioned</button></div>`:""}
+  </div>`;
+  $("tab-reports").innerHTML = `<div class="card"><h2>${t("reportsInboxH",{n:rows.length})}</h2>
+    <h3>${t("sensitiveH",{n:sensitive.length})}</h3>
+    ${sensitive.length?sensitive.map(item).join(""):"<p class='muted'>"+t("noSensitive")+"</p>"}
+    <h3>${t("restH",{n:rest.length})}</h3>
+    ${rest.length?rest.map(item).join(""):"<p class='muted'>"+t("noRest")+"</p>"}</div>`;
+}
+async function reviewReport(id, ban){
+  if(!confirm(ban?t("reportBanConfirm"):t("reportDismissConfirm"))) return;
+  await rpc("admin_review_report",{p_report_id:id,p_ban:ban,
+    p_note:ban?t("reportBanNote"):t("reportDismissNote")});
+  loadReports();
+}
+async function loadOffer(){
+  const s = await rpc("admin_dashboard_stats");
+  $("tab-offer").innerHTML = `<div class="card"><h2>🎉 Launching Offer</h2>
+    <p>${s.offer_active?t("offerNowOn"):t("offerNowOff")}</p>
+    <p class="muted">${t("offerDesc")}</p>
+    <button class="switch ${s.offer_active?"red":"green"}" onclick="setOffer(${!s.offer_active})">
+      ${s.offer_active?t("offerBtnOff"):t("offerBtnOn")}</button></div>`;
+}
+async function setOffer(active){
+  if(!confirm(active?t("offerOnConfirm"):t("offerOffConfirm"))) return;
+  await rpc("admin_set_offer",{p_active:active});
+  msg(active?t("offerOnDone"):t("offerOffDone")); loadOffer();
+}
+async function loadLog(){
+  const rows = await rpc("admin_action_log",{p_limit:100});
+  $("tab-log").innerHTML = `<div class="card"><h2>Admin Log</h2>` +
+    (rows.length?`<table><tr><th>${t("colWhen")}</th><th>${t("colAction")}</th><th>${t("colTarget")}</th><th>${t("colDetail")}</th></tr>`+
+      rows.map(r=>`<tr><td class="small">${dt(r.created_at)}</td><td>${esc(r.action)}</td>
+      <td class="small">${esc(r.target_id||"")}</td><td class="small">${esc(r.detail||"")}</td></tr>`).join("")+"</table>"
+    :"<p class='muted'>"+t("logEmpty")+"</p>")+"</div>";
+}
+applyLang();
+enter().catch(()=>{});
+</script>
+</body>
+</html>
