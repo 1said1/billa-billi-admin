@@ -61,6 +61,14 @@ body.sub .settings-menu{background:#fff;border-color:#e3def0;box-shadow:0 12px 3
 body.sub .settings-menu button{background:transparent;color:#1c1430}
 body.sub .settings-menu button:hover,body.sub .settings-menu button:focus{background:#f3f0fa}
 body.sub .settings-menu button.on{background:#ff3e8a;color:#fff}
+.offer-acc{padding:0;overflow:hidden}
+.offer-acc-head{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;background:transparent;color:#fff;text-align:left;padding:16px;font-size:17px;border-radius:0}
+.offer-acc-head:hover,.offer-acc-head:focus{background:#2a1845}
+.offer-acc-arrow{transition:transform .2s;flex:none}
+.offer-acc.open .offer-acc-arrow{transform:rotate(180deg)}
+.offer-acc-body{padding:0 16px 16px}
+body.sub .offer-acc-head{color:#1c1430}
+body.sub .offer-acc-head:hover,body.sub .offer-acc-head:focus{background:#f3f0fa}
 </style>
 </head>
 <body>
@@ -1014,11 +1022,32 @@ function readOffer(prefix, actualOptional){
      !(actual >= offer) || !(days >= 0 && days <= 3650)) return null;
   return {name, offer, actual, days};
 }
+// Offer tab dropdown/accordion: naam par click, sirf wahi khule.
+let openOfferKey = null;
+function offerAcc(key, titleHtml, bodyHtml){
+  const open = openOfferKey === key;
+  return `<div class="card offer-acc${open?" open":""}" id="offer-acc-${key}">
+    <button class="offer-acc-head" aria-expanded="${open}" onclick="toggleOfferAcc('${key}')">
+      <span>${titleHtml}</span><span class="offer-acc-arrow">▾</span></button>
+    <div class="offer-acc-body${open?"":" hide"}" id="offer-acc-body-${key}">${bodyHtml}</div></div>`;
+}
+function toggleOfferAcc(key){
+  openOfferKey = openOfferKey === key ? null : key;
+  document.querySelectorAll(".offer-acc").forEach(el=>{
+    const isOpen = el.id === "offer-acc-" + openOfferKey;
+    el.classList.toggle("open", isOpen);
+    const body = el.querySelector(".offer-acc-body");
+    if(body) body.classList.toggle("hide", !isOpen);
+    const head = el.querySelector(".offer-acc-head");
+    if(head) head.setAttribute("aria-expanded", isOpen);
+  });
+}
 // Referral card (backend-referral.sql): ON/OFF + din + max claim.
 function referralCard(ref){
-  if(!ref) return `<div class="card"><h2>${t("refH")}</h2>
-    <p class="muted">⚠️ ${t("refSqlMissing")}</p></div>`;
-  return `<div class="card"><h2>${t("refH")}</h2>
+  if(!ref) return offerAcc("referral", t("refH"),
+    `<p class="muted">⚠️ ${t("refSqlMissing")}</p>`);
+  return offerAcc("referral",
+    `${t("refH")} ${ref.active?`<span class="badge yellow">ON</span>`:`<span class="badge red">OFF</span>`}`, `
     <p>${ref.active?t("refNowOn"):t("refNowOff")}</p>
     <p class="muted">${t("refDesc")}</p>
     <p class="muted small">${t("refStats",{p:ref.pending_claims??0,
@@ -1033,7 +1062,7 @@ function referralCard(ref){
       <label class="small"><input id="ref-active" type="checkbox"
         style="width:auto;margin:0 6px 0 0" ${ref.active?"checked":""}>${t("refActive")}</label>
       <button class="yellow" onclick="saveReferral()">${t("saveBtn")}</button>
-    </div></div>`;
+    </div>`);
 }
 async function saveReferral(){
   const days = parseInt($("ref-days").value, 10);
@@ -1054,12 +1083,14 @@ async function loadOffer(){
   if(!data){
     // backend-admin-offers.sql abhi Run nahi hua — purana ON/OFF hi dikhao.
     const s = await rpc("admin_dashboard_stats");
-    $("tab-offer").innerHTML = `<div class="card"><h2>🎉 Launching Offer</h2>
-      <p>${s.offer_active?t("offerNowOn"):t("offerNowOff")}</p>
-      <p class="muted">${t("offerDesc")}</p>
-      <p class="muted">⚠️ ${t("offerSqlMissing")}</p>
-      <button class="switch ${s.offer_active?"red":"green"}" onclick="setOffer(${!s.offer_active})">
-        ${s.offer_active?t("offerBtnOff"):t("offerBtnOn")}</button></div>` +
+    $("tab-offer").innerHTML =
+      offerAcc("launching",
+        `🎉 Launching Offer ${s.offer_active?`<span class="badge yellow">ON</span>`:`<span class="badge red">OFF</span>`}`,
+        `<p>${s.offer_active?t("offerNowOn"):t("offerNowOff")}</p>
+        <p class="muted">${t("offerDesc")}</p>
+        <p class="muted">⚠️ ${t("offerSqlMissing")}</p>
+        <button class="switch ${s.offer_active?"red":"green"}" onclick="setOffer(${!s.offer_active})">
+          ${s.offer_active?t("offerBtnOff"):t("offerBtnOn")}</button>`) +
       referralCard(ref);
     return;
   }
@@ -1067,36 +1098,34 @@ async function loadOffer(){
   const summary = offers.filter(o=>o.is_active).map(o =>
     `${esc(o.name)} <s>${inr(o.actual_price_inr)}</s> <b>${inr(o.offer_price_inr)}</b>` +
     (offPct(o) ? ` (${offPct(o)})` : "") + ` · ${daysText(o)}`).join("<br>");
-  $("tab-offer").innerHTML = `
-  <div class="card"><h2>🎉 Launching Offer</h2>
-    <p>${data.offer_active?t("offerNowOn"):t("offerNowOff")}</p>
+  $("tab-offer").innerHTML =
+  offerAcc("launching",
+    `🎉 Launching Offer ${data.offer_active?`<span class="badge yellow">ON</span>`:`<span class="badge red">OFF</span>`}`,
+    `<p>${data.offer_active?t("offerNowOn"):t("offerNowOff")}</p>
     <p class="muted">${t("offerDesc")}</p>
     ${summary?`<p>${summary}</p>`:""}
     <button class="switch ${data.offer_active?"red":"green"}" onclick="setOffer(${!data.offer_active})">
       ${data.offer_active?t("offerBtnOff"):t("offerBtnOn")}</button>
-    <p class="muted small">${t("appPriceNote")}<br>${t("playNote")}</p></div>
+    <p class="muted small">${t("appPriceNote")}<br>${t("playNote")}</p>`) +
 
-  <div class="card"><h2>${t("editOffersH")}</h2>
-    <p class="muted small">${t("editOffersNote")}</p>
-    ${offers.map(o=>`<div class="card" style="margin:8px 0">
-      <b>${esc(o.name)}</b> ${offPct(o)?`<span class="badge yellow">${offPct(o)}</span>`:""}
-      ${o.is_active?"":`<span class="badge red">OFF</span>`}
-      <span class="muted small">· ${daysText(o)}</span>
-      ${offerFields("off-"+o.id, o)}
-      <div class="row" style="align-items:center">
-        <label class="small"><input id="off-${esc(o.id)}-active" type="checkbox"
-          style="width:auto;margin:0 6px 0 0" ${o.is_active?"checked":""}>${t("showInApp")}</label>
-        <button class="yellow" onclick="saveOffer('${esc(o.id)}')">${t("saveBtn")}</button>
-      </div></div>`).join("")}
-  </div>
+  `<p class="muted small" style="margin:14px 2px 4px">${t("editOffersNote")}</p>` +
+  offers.map((o,i)=>offerAcc("off-"+i,
+    `<b>${esc(o.name)}</b> ${offPct(o)?`<span class="badge yellow">${offPct(o)}</span>`:""}
+     ${o.is_active?"":`<span class="badge red">OFF</span>`}
+     <span class="muted small">· ${daysText(o)} · ${inr(o.offer_price_inr)}</span>`,
+    `${offerFields("off-"+o.id, o)}
+    <div class="row" style="align-items:center">
+      <label class="small"><input id="off-${esc(o.id)}-active" type="checkbox"
+        style="width:auto;margin:0 6px 0 0" ${o.is_active?"checked":""}>${t("showInApp")}</label>
+      <button class="yellow" onclick="saveOffer('${esc(o.id)}')">${t("saveBtn")}</button>
+    </div>`)).join("") +
 
-  <div class="card"><h2>${t("newOfferH")}</h2>
-    <p class="muted small">${t("newOfferNote")}</p>
+  offerAcc("new", t("newOfferH"),
+    `<p class="muted small">${t("newOfferNote")}</p>
     ${offerFields("new", null)}
-    <button class="green" onclick="createOffer()">${t("createBtn")}</button>
-  </div>
+    <button class="green" onclick="createOffer()">${t("createBtn")}</button>`) +
 
-  ${referralCard(ref)}`;
+  referralCard(ref);
 }
 async function saveOffer(id){
   const v = readOffer("off-"+id, false);
