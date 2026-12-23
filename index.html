@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -36,16 +36,13 @@ body.sub .onoff{color:#fff}
 h1{margin:8px 0}h2{margin:6px 0 12px}h3{margin:16px 0 8px}
 .small{font-size:13px}.hide{display:none}
 .burger-wrap{position:relative;display:flex;justify-content:flex-end;margin-top:10px;z-index:30}
+.burger-wrap.hide{display:none}
 .burger-btn{font-size:22px;line-height:1;padding:9px 15px}
 .burger-btn.on{background:#ff3e8a;border-color:#ff3e8a;color:#fff}
 .burger-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:30;width:min(92vw,280px);padding:10px;background:#22113f;border:1px solid #3d2266;border-radius:16px;box-shadow:0 14px 36px rgba(0,0,0,.4)}
-.burger-lang{display:flex;gap:6px}
-.burger-lang button{flex:1;padding:8px 10px}
-.burger-lang button.on{background:#ff3e8a;border-color:#ff3e8a;color:#fff}
-#burgerAccount{margin-top:10px;padding-top:10px;border-top:1px solid #3d2266}
 #burgerAccount #settingsMenuBtn,#burgerAccount .burger-logout{display:block;width:100%;text-align:left}
 #burgerAccount .burger-logout{margin-top:8px}
-/* Sub-admin ka UI gehra black dark mein; Main Admin ka dark jaisa hai waisa. */
+/* Sub-admin UI in deep black dark; the Main Admin dark theme stays as it is. */
 body.sub{background:#000;color:#fff;color-scheme:dark}
 body.sub .card{background:#0c0c10;border-color:#26262f;box-shadow:0 1px 4px rgba(0,0,0,.6)}
 body.sub .muted{color:#c2c2cf}
@@ -66,8 +63,6 @@ body.sub #msg{background:#0c0c10;border:1px solid #26262f;color:#fff}
 body.sub a{color:#ffd23e}
 body.sub img.ph,body.sub img.selfie{background:#141419}
 body.sub .burger-menu{background:#0c0c10;border-color:#2c2c36;box-shadow:0 14px 36px rgba(0,0,0,.75)}
-body.sub .burger-lang button.on{background:#ff3e8a;color:#fff;border-color:#ff3e8a}
-body.sub #burgerAccount{border-top-color:#2c2c36}
 .permgrid{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0}
 .permgrid label{font-size:14px}
 .permgrid input{width:auto;margin:0 6px 0 0}
@@ -91,7 +86,7 @@ body.sub .offer-menu{background:#0c0c10;border-color:#2c2c36;box-shadow:0 12px 3
 body.sub .offer-menu button{background:transparent;color:#fff}
 body.sub .offer-menu button:hover,body.sub .offer-menu button:focus{background:#1a1a21}
 body.sub .offer-menu button.on{background:#ff3e8a;color:#fff}
-/* Messages tab: bina padhe ginati ka badge + chat thread (sirf padhna hai) */
+/* Messages tab: unread-count badge + chat thread (read-only) */
 .msg-unread{display:inline-block;min-width:22px;padding:1px 7px;margin-left:4px;border-radius:99px;background:#e5484d;color:#fff;font-size:12px;font-weight:800;text-align:center;vertical-align:middle}
 nav button.on .msg-unread{background:#fff;color:#d81b6a}
 .msg-preview{white-space:pre-wrap;word-break:break-word;max-width:520px}
@@ -102,26 +97,23 @@ nav button.on .msg-unread{background:#fff;color:#d81b6a}
 body.sub .chat-msg{background:#111116;border-color:#2a2a34}
 body.sub .chat-msg.unread{border-left-color:#ffd23e}
 body.sub .chat-msg.sensitive{background:#2b0d14;border-color:#e5484d}
-/* Messages thread ke neeche isi user ko offer dene wala hissa */
+/* Section below the Messages thread for sending an offer to this user */
 .msg-offer{margin-top:18px;padding-top:6px;border-top:2px solid #ffd23e}
 body.sub .msg-offer{border-top-color:#ffd23e}
 </style>
 </head>
 <body>
 <div class="wrap">
-<div class="burger-wrap" id="burgerWrap">
+<div class="burger-wrap hide" id="burgerWrap">
 <button id="burgerBtn" class="ghost burger-btn" aria-label="Menu" title="Menu" aria-haspopup="menu" aria-expanded="false" aria-controls="burgerMenu" onclick="toggleBurgerMenu(event)">☰</button>
 <div id="burgerMenu" class="burger-menu hide" role="menu">
-<div class="burger-lang" role="group" aria-label="Language">
-<button id="langEn" class="ghost" onclick="setLang('en')">English</button><button id="langHi" class="ghost" onclick="setLang('hi')">Hinglish</button>
-</div>
 <div id="burgerAccount" class="hide">
 <div class="settings-menu-wrap" id="settingsMenuWrap">
 <button id="settingsMenuBtn" class="ghost" aria-haspopup="menu" aria-expanded="false" aria-controls="settingsMenu" onclick="toggleSettingsMenu(event)">⚙️ Settings</button>
 <div id="settingsMenu" class="settings-menu hide" role="menu">
 <button id="settingsLogBtn" role="menuitem" data-settings-t="log" onclick="showSettingsSection('log')">Admin Log</button>
 <button id="settingsSubAdminsBtn" role="menuitem" data-settings-t="subadmins" onclick="showSettingsSection('subadmins')">👥 Sub-Admins</button>
-<button id="settingsPasswordBtn" role="menuitem" data-settings-t="settings" onclick="showSettingsSection('settings')">🔐 Password badlo</button>
+<button id="settingsPasswordBtn" role="menuitem" data-settings-t="settings" onclick="showSettingsSection('settings')">🔐 Change password</button>
 </div>
 </div>
 <button id="logoutBtn" class="ghost burger-logout" onclick="doLogout()">Logout</button>
@@ -129,30 +121,30 @@ body.sub .msg-offer{border-top-color:#ffd23e}
 </div>
 </div>
 <h1>👑 Billa Billi Match — Admin</h1>
-<p class="muted" id="subTitle">Sirf admin ke liye. Login ke baad bhi backend har baar check karta hai.</p>
+<p class="muted" id="subTitle">For the admin only. The backend checks again after every login.</p>
 <div id="msg"></div>
 
 <section id="login" class="card">
 <h2>Admin Login</h2>
 <label>Email<input id="email" type="email" autocomplete="username" placeholder="admin email"></label>
 <label>Password<input id="password" type="password" autocomplete="current-password" placeholder="password"></label>
-<button id="loginBtn" onclick="doLogin()">Login karo</button>
-<p class="muted small" id="loginNote">Wahi email-password jo app ke Admin Panel mein chalta hai.</p>
-<p><a href="#" id="forgotLink" onclick="showForgot();return false">Password bhool gaye?</a></p>
+<button id="loginBtn" onclick="doLogin()">Log in</button>
+<p class="muted small" id="loginNote">Use the same email and password as the Admin Panel in the app.</p>
+<p><a href="#" id="forgotLink" onclick="showForgot();return false">Forgot your password?</a></p>
 <div id="forgotBox" class="hide">
-<h3 id="forgotH">Password recover karo</h3>
-<p class="muted small" id="forgotNote">Apna admin email dalo, recovery link email par jayega. Link kholne par naya password rakh sakoge.</p>
+<h3 id="forgotH">Recover your password</h3>
+<p class="muted small" id="forgotNote">Enter your admin email and a recovery link will be sent to it. Opening the link lets you set a new password.</p>
 <label>Email<input id="forgotEmail" type="email" autocomplete="username" placeholder="admin email"></label>
-<button id="forgotBtn" onclick="doForgot()">Recovery email bhejo</button>
+<button id="forgotBtn" onclick="doForgot()">Send recovery email</button>
 </div>
 </section>
 
 <section id="reset" class="card hide">
-<h2 id="resetH">Naya password rakho</h2>
-<p class="muted small" id="resetNote">Recovery link se aaye ho. Naya password rakho, phir wahi password app aur admin panel dono mein chalega.</p>
-<label><span id="resetNewL">Naya password</span><input id="resetNew" type="password" autocomplete="new-password"></label>
-<label><span id="resetConfirmL">Naya password dobara</span><input id="resetConfirm" type="password" autocomplete="new-password"></label>
-<button id="resetBtn" onclick="doReset()">Naya password save karo</button>
+<h2 id="resetH">Set a new password</h2>
+<p class="muted small" id="resetNote">You came from the recovery link. Set a new password; the same password will then work in the app and the admin panel.</p>
+<label><span id="resetNewL">New password</span><input id="resetNew" type="password" autocomplete="new-password"></label>
+<label><span id="resetConfirmL">New password again</span><input id="resetConfirm" type="password" autocomplete="new-password"></label>
+<button id="resetBtn" onclick="doReset()">Save new password</button>
 </section>
 
 <section id="app" class="hide">
@@ -179,9 +171,9 @@ body.sub .msg-offer{border-top-color:#ffd23e}
 <div id="tab-users" class="hide">
 <div class="card"><h2>Users</h2>
 <div class="row">
-<div style="flex:2;min-width:200px"><input id="q" placeholder="Naam, BBM-1042, email ya city search karo"></div>
+<div style="flex:2;min-width:200px"><input id="q" placeholder="Search name, BBM-1042, email or city"></div>
 <div style="flex:1;min-width:140px"><select id="qGender"><option value="">Billa + Billi</option><option value="billa">Billa</option><option value="billi">Billi</option></select></div>
-<div style="flex:1;min-width:140px"><select id="qFilter"><option value="">Sab</option><option value="verified">Verified</option><option value="unverified">Unverified</option><option value="premium">Premium</option><option value="banned">Banned</option></select></div>
+<div style="flex:1;min-width:140px"><select id="qFilter"><option value="">All</option><option value="verified">Verified</option><option value="unverified">Unverified</option><option value="premium">Premium</option><option value="banned">Banned</option></select></div>
 <button id="searchBtn" onclick="loadUsers()">Search</button>
 </div><div id="usersList"></div></div>
 <div id="userDetail"></div>
@@ -201,7 +193,7 @@ body.sub .msg-offer{border-top-color:#ffd23e}
 </div>
 
 <script>
-// Sirf publishable key hai (app wali). Secret/service-role key KABHI yahan nahi.
+// Publishable key only (the app one). NEVER put a secret/service-role key here.
 const SUPABASE_URL = "https://dsfyofdyqczhfilecsxt.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_xMdFJ3yvLkvAu8N8aJWXiw_r3XWJY4w";
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
@@ -209,12 +201,10 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const dt = s => s ? new Date(s).toLocaleString("en-IN",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}) : "—";
 const code = c => c ? "BBM-" + c : "—";
-// Language: English / Hinglish — chuni hui language yaad rehti hai.
-let lang = localStorage.getItem("bbm-admin-lang") === "en" ? "en" : "hi";
 let currentTab = "dash", whoEmail = "";
-// Sub-admin system: Main Admin ko sab permission, sub-admin ko sirf jo
-// Main Admin ne ON di hai. Backend bhi har function mein yahi check karta
-// hai, yahan sirf woh hissa dikhana band hai jiski permission nahi hai.
+// Sub-admin system: the Main Admin has every permission; a sub-admin
+// only has the ones the Main Admin switched ON. The backend checks the
+// same in every function; here we only hide sections without permission.
 const PERMS = ["verification","premium","push","offer","photos","users","reports",
   "messages","vip","official","ban"];
 let myRole = "main";
@@ -224,10 +214,10 @@ const TAB_PERM = {users:"users", photos:"photos", verify:"verification",
   reports:"reports", messages:"messages", deletes:"reports", push:"push"};
 function tabAllowed(tab){
   if(tab === "log" || tab === "subadmins") return myRole === "main";
-  // Offer tab: Launching/plans/referral ke liye "offer", Official ke liye
-  // "official", VIP ke liye "vip" — teeno mein se koi ek ho toh tab dikhe.
+  // Offer tab: "offer" for Launching/plans/referral, "official" for
+  // Official, "vip" for VIP — the tab shows if any one of the three is on.
   if(tab === "offer") return can("offer") || can("official") || can("vip");
-  // Users tab: "users" ya sirf "ban" — ban wala user chun kar ban/unban karega.
+  // Users tab: "users" or just "ban" — a ban-only admin picks a user to ban/unban.
   if(tab === "users") return can("users") || can("ban");
   return !TAB_PERM[tab] || can(TAB_PERM[tab]);
 }
@@ -278,313 +268,8 @@ function whoText(){
   return t("whoLogin") + whoEmail + " · " +
     (myRole === "main" ? t("mainAdminWord") : t("subAdminWord"));
 }
+// English UI strings — the admin panel is English only.
 const T = {
-hi:{
- subTitle:"Sirf admin ke liye. Login ke baad bhi backend har baar check karta hai.",
- loginBtn:"Login karo", loginNote:"Wahi email-password jo app ke Admin Panel mein chalta hai.",
- forgotLink:"Password bhool gaye?", forgotH:"Password recover karo",
- forgotNote:"Apna admin email dalo, recovery link email par jayega. Link kholne par naya password rakh sakoge.",
- forgotBtn:"Recovery email bhejo",
- forgotSent:"Agar ye email admin account ka hai, toh recovery link email par bhej diya gaya hai. Inbox aur spam dono check karo. Link kuch der mein expire ho jata hai.",
- forgotInvalid:"Sahi email dalo.",
- resetH:"Naya password rakho",
- resetNote:"Recovery link se aaye ho. Naya password rakho, phir wahi password app aur admin panel dono mein chalega.",
- newPassL:"Naya password", confirmPassL:"Naya password dobara", resetBtn:"Naya password save karo",
- passChanged:"Password badal gaya ✅ Ab naya password chalega.",
- passMismatch:"Dono naya password ek jaise nahi hain, dobara check karo.",
- passShort:"Password kam se kam 8 akshar ka rakho.",
- passSame:"Naya password purane se alag rakho.",
- settingsTab:"⚙️ Settings", adminLog:"Admin Log", settingsH:"🔐 Password badlo",
- settingsNote:"Purana password dekar naya password rakho. Naya password app aur admin panel dono mein chalega.",
- oldPassL:"Purana password", changePassBtn:"Password badlo",
- oldPassWrong:"Purana password galat hai, dobara check karo.",
- searchPh:"Naam, BBM-1042, email ya city search karo", filterAll:"Sab", searchBtn:"Search karo",
- loginFail:"Login nahi hua: ", notAdmin:"Ye account admin nahi hai. Data nahi khulega.",
- whoLogin:"Login: ", errorPrefix:"Gadbad: ",
- fnMissing:"\n\nAgar function nahi mila, toh pehle backend-admin-website.sql Supabase SQL Editor mein Run karo.",
- totalUsers:"Kul users", newLine:"Aaj naye: {a} · 7 din: {b}", verifiedLine:"Verified: {n}",
- pendingPhotos:"Pending photos", photosDecide:"Photos tab mein faisla karo",
- pendingVerification:"Pending verification", verifySee:"Verification tab mein dekho",
- openReports:"Open reports", reportsToday:"Aaj reports: {n}",
- premiumUsers:"Premium users", bannedLine:"Banned: {n}", todayMatchMsg:"Aaj match / message",
- revenue:"Kamai (Play)", revenueSub:"Billing judne par bharega",
- offerCard:"Launching Offer", offerChange:"Offer tab se badlo",
- referralClaims:"🎁 Referral offer claims", referralClaimsSub:"Aaj: {a} · Pending reward: {p} · Premium mil chuka: {r}",
- offersSummaryH:"🎉 Sab offers ki ginati", offersSummaryNote:"Khareed sirf Play wali gini hai. Admin gift aur referral premium muft hai, woh alag line mein hai. Play Billing judne tak khareed 0 dikhegi.",
- thOffer:"Offer / plan", thPrice:"Keemat", thPurchases:"Kitno ne liya", thBuyers:"Kharidar", thRevenue:"Kamai",
- refRowName:"🎁 Referral offer", refRowSub:"Claim: {c} · Referral se user aaye: {u} · Invite karne wale: {i} · Premium mil chuka: {r} ({d} din)",
- giftRowName:"👑 Admin gift (muft premium)", purchasesTodayLine:"Aaj ki khareed: {n} · Kul kharidar: {b}", offerHidden:"(band hai)", lifetimeWord:"Lifetime", daysWord:"{n} din",
- refListH:"🎁 Referral list — kisne kisko invite kiya", thInviter:"Invite karne wala", thCame:"Referral se aaya", thWhen:"Kab aaya", thReward:"Reward",
- refEmpty:"Abhi koi referral se nahi aaya.", refListSql:"List ke liye backend-dashboard-offers.sql Run karo.",
- verifiedTag:"✓ Verified", notVerifiedTag:"Verification nahi", rewardGiven:"Mil gaya ({n} din)", rewardPending:"Pending — verification baaki", rewardExpired:"Expire ho gaya",
- thPhoto:"Photo", thUser:"User", thCity:"City", thStatus:"Haalat", thReports:"Reports", thAccount:"Account",
- lastLogin:"Last login", noUser:"Koi user nahi mila.", nothing:"Kuch nahi hai.",
- exactLoc:"Exact location admin ko bhi nahi dikhti.", noPhoto:"Photo nahi hai.",
- accountLogin:"Account aur login", accountMade:"Account bana", loginMethod:"Login tareeka",
- anonymous:" (anonymous/guest)", revealBtn:"Poora dekho (log hoga)",
- emailConfirmYes:"Confirm hai", emailConfirmNo:"Confirm nahi", preference:"Pasand",
- verifiedYes:"✓ Verified — ", notVerified:"Verified nahi hai.", decision:"Faisla: ",
- revokeVerifyBtn:"Verification revoke karo", revokeVerifyReasonPh:"Wajah (optional, user ko dikh sakti hai)",
- revokeVerifyNote:"Revoke karte hi ✓ tag aur verification ke fayde hat jayenge. User ko dobara selfie verification karna hoga.",
- revokeVerifyConfirm:"Is user ka verification revoke karein? ✓ tag hat jayega aur dobara verification karna hoga.",
- revokeVerifyDone:"Verification revoke ho gaya. Admin Log mein likh gaya.",
- revokeVerifySqlMissing:"Pehle backend-verification-revoke.sql Supabase SQL Editor mein Run karo, phir ye button chalega.",
- safetyReports:"Safety — is ID par reports ({n})", reportedBy:"Report karne wala: ",
- adminNote:"Admin note: ", reportsGiven:"Is user ne reports ki ({n})",
- blockedLine:"Block kiya: {a} ko · Ise block kiya: {b} ne", banReason:"Ban reason: ",
- activity:"Activity", activityLine:"Deal diye: {a} · Pass: {b} · Deal mile: {c} · Match: {d} · Message bheje: {e}",
- purchaseH3:"Purchase / Premium", source:"Source: ", ends:"Khatam: ", lifetime:"Lifetime",
- revokeBtn:"Premium wapas lo", giftH3:"👑 Premium gift do (bina purchase)",
- planWeekly:"Weekly (7 din)", planMonthly:"Monthly (30 din)", planYearly:"Yearly (365 din)",
- planLifetime:"Lifetime", planCustom:"Apne din likho", giftDaysPh:"Din (custom par)",
- giftReasonPh:"Wajah (optional)", giftBtn:"Premium do", banH3:"Ban / Unban",
- unbanBtn:"Unban karo", banReasonPh:"Ban ki wajah (zaroori hai)", unbanReasonPh:"Unban ki wajah (zaroori hai)", banBtn:"Ban karo",
- banReasonNote:"Har baar wajah likhna zaroori hai — bina wajah ke ban/unban nahi hoga. Wajah Admin Log mein naam ke saath jayegi.",
- banReasonRequired:"Pehle ban ki wajah likho, bina wajah ke ban nahi hoga.",
- unbanReasonRequired:"Pehle unban ki wajah likho, bina wajah ke unban nahi hoga.",
- customDays:"Custom par din likho.", giftConfirm:"Is user ko premium gift dein?",
- giftDone:"Premium gift ho gaya 👑 Log mein likh gaya.",
- revokeConfirm:"Premium wapas lein?", revokeDone:"Premium wapas le liya.",
- banConfirm:"Is user ko ban karein?", unbanConfirm:"Unban karein?",
- banDone:"Ban ho gaya.", unbanDone:"Unban ho gaya.",
- pendingPhotosH:"📷 Pending Photos ({n})", noPendingPhotos:"Pending photo nahi hai. 🎉",
- photoRejectPrompt:"Reject ki wajah (user ko dikhegi):",
- photoRejectDefault:"Photo saaf nahi hai, dusri photo lagao",
- pendingVerifyH:"🛡️ Pending Verification ({n})",
- selfieNote:"Selfie sirf review ke liye hai. Download mat karo, kahin share mat karo.",
- noPendingVerify:"Pending verification nahi hai. 🎉",
- verifyRejectDefault:"Selfie saaf nahi hai, dobara try karo",
- reportsInboxH:"🚩 Reports Inbox ({n})", lookFirst:"⚠️ Pehle dekho",
- messagesTab:"Messages", messagesH:"💬 Messages — Bagad Billa - Official ({n})",
- messagesNote:"Users ne Bagad Billa - Official chat mein jo message bheje hain, woh yahan dikhte hain. Sensitive message wale user sabse upar aate hain.",
- messagesNoReply:"🚫 Admin yahan reply nahi de sakta — sirf message padh sakte ho, reply ka koi option nahi hai.",
- messagesEmpty:"Abhi kisi user ne Bagad Billa - Official ko message nahi bheja.",
- messagesThLast:"Aakhri message", messagesThWhen:"Samay", messagesThUnread:"Bina padhe",
- messagesUnread:"{n} bina padhe", messagesTotal:"Kul {n} message",
- messagesSensitive:"⚠️ Sensitive", messagesSensitiveTag:"⚠️ Sensitive message",
- messagesBack:"← Messages list par wapas", messagesMarkRead:"✓ Padha mark karo",
- messagesMarked:"Padha mark ho gaya ✓ ({n} message)", messagesAllRead:"Sab padha hua hai ✓",
- messagesUnreadTag:"Bina padha", messagesReadAt:"Padha: {d}",
- messagesRefresh:"🔄 Dobara dekho", messagesLoading:"Messages aa rahe hain…",
- messagesThreadEmpty:"Is user ka koi message nahi hai.",
- messagesSqlMissing:"Messages ka backend SQL abhi Run nahi hua hai. Woh SQL Supabase SQL Editor mein Run karo, uske baad ye tab chalega.",
- msgOfferH:"🎁 Is user ko offer do",
- msgOfferNote:"Ye offer sirf isi user ko jayega — {name} ({code}). Official offer uske Bagad Billa - Official inbox mein aur VIP offer uske VIP inbox mein dikhega. Reply nahi jayega, sirf offer jayega.",
- msgOfferKindL:"Offer kis type ka hai",
- msgOfferKindOfficial:"📩 Official offer", msgOfferKindVip:"👑 VIP offer",
- msgOfferOfficialWord:"Official", msgOfferVipWord:"VIP",
- msgOfferTitleL:"Offer ka naam (title)", msgOfferTitlePh:"Jaise: Sirf tumhare liye — 7 din Premium",
- msgOfferMessageL:"Message (user ko uske inbox mein dikhega)", msgOfferMessagePh:"Jaise: Tumne message kiya, isliye sirf tumhare liye ye khaas offer 🎁 Claim dabao aur maze karo!",
- msgOfferTermsL:"Terms & Conditions", msgOfferTermsPh:"Jaise: Ek user sirf ek baar claim kar sakta hai. Offer khatam hone ke baad claim nahi hoga.",
- msgOfferPriceL:"Keemat (₹)", msgOfferPricePh:"Keemat ₹, jaise 99 (₹0 = muft)",
- msgOfferDaysL:"Premium din", msgOfferDaysPh:"Din, jaise 7 (Official par 0 = sirf message)",
- msgOfferStartsL:"Shuru date-time", msgOfferEndsL:"Akhir date-time (iske baad claim band)",
- msgOfferPayNote:"💰 Keemat ka note: ₹0 rakha toh user muft mein claim kar lega. Keemat ₹0 se zyada rakhi toh abhi Play Billing juda nahi hai, isliye payment aane tak user ko claim par “payment jald aa raha hai” wala raasta dikhega — premium turant nahi milega.",
- msgOfferSendBtn:"🎁 Is user ko offer bhejo", msgOfferSending:"Offer bhej rahe hain… ruko",
- msgOfferConfirm:"Pakka bhejein? {kind} offer sirf {name} ({code}) ko jayega. Keemat ₹{p} · {d} din Premium.\n\n{title}",
- msgOfferConfirmMsgOnly:"Pakka bhejein? {kind} offer sirf {name} ({code}) ko jayega. Keemat ₹{p} · sirf message, premium nahi.\n\n{title}",
- msgOfferSent:"{kind} offer bhej diya 🎁 {name} ko uske {kind} inbox mein dikhega. Keemat ₹{p}.",
- msgOfferInvalid:"Naam kam se kam 2 akshar, message zaroor likho, keemat ₹0 ya usse zyada (poora number), Official par premium din 0 se 3650 aur VIP par 1 se 3650, shuru aur akhir date-time dono bharo (akhir wali shuru se baad ki ho).",
- msgOfferSqlMissing:"Is user ko offer dene ka backend SQL (admin_send_offer_to_user) abhi Run nahi hua hai. Woh SQL Supabase SQL Editor mein Run karo, uske baad ye offer chalega.",
- sensitiveH:"⚠️ Sensitive words — sabse pehle ({n})", noSensitive:"Is group mein kuch nahi hai.",
- restH:"Baaki reports ({n})", noRest:"Baaki reports nahi hain.",
- reportBanConfirm:"Reported user ko ban karein?", reportDismissConfirm:"Report dismiss karein?",
- reportBanReasonPrompt:"Ban ki wajah likho (zaroori hai, Admin Log mein jayegi):",
- reportBanReasonRequired:"Ban ki wajah likhna zaroori hai, bina wajah ke ban nahi hoga.",
- reportBanNote:"Report par ban (admin website)", reportDismissNote:"Report dismiss (admin website)",
- reportDoneBtn:"Ho gaya ✓", reportDoneNote:"Help report par kaam ho gaya (admin website)",
- kindHelp:"🆘 App Problem", kindDelete:"🗑️ Delete Account", kindDataDelete:"⚠️ Data Delete Request",
- deletesH:"🗑️ Delete Requests ({n})", deletesNote:"Delete hue account yahan dikhte hain. Data 45 din retained rehta hai (accountability / government agency ki madad ke liye). Data-delete request par 24 ghante mein manual review karo — woh sabse upar aati hai. Asli data delete sirf Main Admin kar sakta hai.",
- noDeletes:"Delete hua account nahi hai. 🎉", deletedOn:"Delete hua:", purgeOn:"45 din poore / data purge date:",
- purgeDueBadge:"⏰ 45 din poore — data delete kar sakte ho", dataReqOn:"Data-delete request:", reviewDue:"Review deadline (24 ghante):",
- reviewOverdueBadge:"🔴 24 ghante review deadline nikal gayi", reviewedOn:"Review ho gaya:", deleteReasonL:"Wajah:",
- purgeBtn:"Data delete karo (hamesha ke liye)", purgeConfirm:"Is user ka poora data + photo/selfie + login account hamesha ke liye delete karein? Ye wapas nahi aayega.",
- purgeDone:"Data delete ho gaya. Log mein likh gaya.", purgeDueBtn:"45 din poore hue sabka data delete karo",
- purgeDueConfirm:"45 din poore hue saare delete account ka data delete karein? (Photo/selfie file ismein nahi hategi — file ke liye ek-ek karke delete karo.)",
- purgeDueDone:"{n} account ka data delete ho gaya.", reviewHoldBtn:"Review karke data roko (wajah likho)",
- reviewHoldPrompt:"Data kyun rok rahe ho? (jaise scam jaanch chal rahi hai)", reviewHoldDone:"Review likh gaya.",
- restoreBtn:"Account wapas chalu karo", restoreConfirm:"Ye account wapas chalu karein? Matches/chat wapas nahi khulenge.",
- restoreDone:"Account wapas chalu ho gaya.", mainOnlyNote:"Data delete / restore sirf Main Admin kar sakta hai.",
- offerNowOn:"Abhi offer <b>ON hai</b>.", offerNowOff:"Abhi offer <b>OFF hai</b>.",
- offerDesc:"ON: offer keemat lagegi, asal keemat kata hua dikhega. OFF: sirf asal keemat. Koi date deadline nahi — jab tum band karo tab band.<br>Pehle kharid chuke users ka premium nahi katega. Pehla period offer, renewal asal keemat.",
- offerBtnOff:"Offer OFF karo", offerBtnOn:"Offer ON karo",
- offerOnConfirm:"Launching Offer ON karein?",
- offerOffConfirm:"Offer band karne par naye khariddar ko asal keemat lagegi, pakka?",
- offerOnDone:"Offer ON ho gaya 🎉", offerOffDone:"Offer OFF ho gaya.",
- editOffersH:"✏️ Keemat badlo — maujooda offers",
- editOffersNote:"Naam, offer keemat, asal keemat aur din badal kar Save dabao. ON/OFF switch dabate hi offer app mein dikhna chalu/band ho jayega. Har badlav Admin Log mein jayega.",
- offerName:"Offer ka naam", offerPrice:"Offer keemat (₹)", actualPrice:"Asal keemat (₹)",
- daysLabel:"Kitne din (0 = Lifetime)", showInApp:"App mein dikhao", saveBtn:"Save karo",
- newOfferH:"➕ Naya offer banao",
- newOfferNote:"Naam, keemat aur kitne din — bas itna bharo. Asal keemat khaali chhodo toh offer keemat hi asal hogi (koi % OFF nahi dikhega).",
- offerNamePh:"Jaise: Sunday Boost", offerPricePh:"Offer keemat ₹, jaise 99",
- actualPricePh:"Asal keemat ₹ (optional), jaise 299", daysPh:"Din, jaise 3 (0 = Lifetime)",
- createBtn:"Offer banao", offerCreated:"Naya offer ban gaya 🎉 App ke paywall mein dikhega.",
- offerUpdated:"Keemat badal gayi ✅ App ke paywall mein nayi keemat dikhegi.",
- offerInvalid:"Naam kam se kam 2 akshar, offer keemat kam se kam ₹1, asal keemat offer se kam nahi, aur din 0 se 3650 ke beech rakho.",
- offerSqlMissing:"Offer add/edit ke liye pehle backend-admin-offers.sql Supabase SQL Editor mein Run karo. Tab tak sirf ON/OFF chalega.",
- refH:"🎁 Referral — dost ko invite karo, premium pao", refMenu:"🎁 Referral offer",
- refDesc:"Har user ka invite code uska BBM code hai. Dost code se join kare aur uski selfie verification approve ho jaye, toh invite karne wale ko turant premium milta hai. Ek device se sirf ek claim. OFF karne par naye claim band honge; pehle se pending dost verify hoga toh reward phir bhi milega. Dobara ON karne par Me page ka card phir 1 mahine dikhega.",
- refNowOn:"Abhi referral <b>ON hai</b>.", refNowOff:"Abhi referral <b>OFF hai</b>.",
- refActive:"Referral ON rakho", offerSwitch:"Offer ON/OFF", planOnDone:"{n} ON ho gaya ✅ App mein dikhega.", planOffDone:"{n} OFF ho gaya. App mein nahi dikhega.", refOnDone:"Referral offer ON ho gaya ✅", refOffDone:"Referral offer OFF ho gaya.", refDays:"Ek claim par kitne din premium",
- refMax:"Ek user ke max claim", refStats:"Pending claim: {p} · Premium mil chuka: {r} · Kul premium din diye: {d}",
- refSaveConfirm:"Referral setting badlein? Naye claim par nayi setting lagegi.",
- refSaved:"Referral setting save ho gayi ✅",
- refInvalid:"Din 1 se 365 aur max claim 1 se 1000 ke beech rakho.",
- refSqlMissing:"Referral ke liye pehle backend-referral.sql Supabase SQL Editor mein Run karo.",
- ooMenu:"📩 Official Offer / Message Box", ooH:"📩 Official Offer / Message Box",
- ooDesc:"Yahan se bheja offer users ke inbox mein <b>Bagad Billa - Official</b> ke naam se jayega. User wahi chat kholkar offer claim karega; date/time aur terms &amp; conditions bhi wahi dikhenge. Claim karne walon ki chat yahan message box mein dikhegi.",
- ooNoReply:"🚫 Admin reply nahi bhej sakta — ye message box sirf dekhne ke liye hai, reply ka koi option nahi hai.",
- ooNewH:"➕ Naya official offer bhejo",
- ooTitleL:"Offer ka naam (title)", ooTitlePh:"Jaise: New Year Dhamaka — 7 din Premium FREE",
- ooMessageL:"Message (user ko inbox chat mein dikhega)", ooMessagePh:"Jaise: Billa Billi Match ki taraf se tumhe 7 din Premium bilkul FREE! Neeche Claim dabao aur maze karo 🎉",
- ooTermsL:"Terms & Conditions", ooTermsPh:"Jaise: Ek user sirf ek baar claim kar sakta hai. Offer khatam hone ke baad claim nahi hoga.",
- ooStartsL:"Shuru date-time", ooEndsL:"Akhir date-time (iske baad claim band)",
- ooDaysL:"Premium din (0 = sirf message, premium nahi)", ooAudienceL:"Kisko bhejna hai",
- ooSendBtn:"📩 Offer bhejo (Bagad Billa - Official se)",
- ooConfirm:"Pakka bhejein? Ye offer chune hue users ke inbox mein Bagad Billa - Official ke naam se jayega.",
- ooSent:"Official offer bhej diya 📩 Users ke inbox mein Bagad Billa - Official ke naam se dikhega.",
- ooInvalid:"Naam kam se kam 2 akshar, message zaroor likho, shuru aur akhir date-time dono bharo (akhir wali shuru se baad ki ho), aur premium din 0 se 3650 ke beech rakho.",
- ooListH:"📬 Bheje hue official offers ({n})", ooListEmpty:"Abhi koi official offer nahi bheja.",
- ooClaims:"Claim: {n}", ooClaimsBtn:"👀 Claim karne wale dekho (chat)", ooClaimsHide:"Chat band karo",
- ooClaimsH:"💬 Official chat — claim karne wale ({n})", ooClaimsEmpty:"Abhi kisi ne claim nahi kiya.",
- ooClaimedAt:"Claim kiya:", ooClaimedBadge:"🎁 Claim kar liya ✓", ooSentAt:"Bheja:", ooFromTo:"Shuru: {a} · Akhir: {b}",
- ooDaysLine:"{n} din Premium milega", ooMsgOnly:"Sirf message (premium nahi)",
- ooOnDone:"Official offer ON ho gaya ✅ Users claim kar sakenge (date ke andar).",
- ooOffDone:"Official offer OFF ho gaya. Ab naya claim nahi hoga.",
- ooSqlMissing:"Official Offer ka backend SQL abhi Run nahi hua hai. Woh SQL Supabase SQL Editor mein Run karo, uske baad ye hissa chalega.",
- ooTermsWord:"Terms & Conditions:",
- ooPhotoL:"📷 Photo (optional) — JPG / PNG / WebP, max 5 MB",
- ooAnimL:"🎞️ Animation (optional) — sirf .json (Lottie) ya .svga, max 2 MB",
- ooPhotoBad:"Photo sirf JPG, PNG ya WebP honi chahiye aur 5 MB se badi nahi. Dusri photo chuno.",
- ooAnimBad:"Animation sirf .json (Lottie) ya .svga file honi chahiye aur 2 MB se badi nahi. Dusri file chuno.",
- ooAnimJsonBad:"Ye .json file sahi Lottie animation nahi lagti (JSON padh nahi paya). Dusri file chuno.",
- ooRemoveFile:"✖ Hatao", ooAnimReady:"Animation taiyaar hai: {n} ({f})",
- ooUploading:"Upload ho raha hai… ruko", ooUploadFail:"Upload nahi hua, offer nahi bheja gaya: ",
- ooHasAnim:"🎞️ Animation: {f}",
- vipMenu:"👑 VIP Offers", vipH:"👑 VIP Offers",
- vipDesc:"VIP offer sirf chune hue users ko jayega — filter (gender, sheher, premium, segment, limit) se bulk mein, aur khaas users ko alag keemat par bhi. Bhejna tumhare haath mein hai: neeche filter bharo aur bhejo dabao, tabhi jayega. Kitno ko gaya aur kitno ne claim kiya, woh ginati neeche dikhegi.",
- vipNewH:"➕ Naya VIP offer banao aur bhejo",
- vipTitleL:"VIP offer ka naam (title)", vipTitlePh:"Jaise: VIP Dhamaka — 30 din Premium sirf ₹99",
- vipMessageL:"Message (user ko dikhega)", vipMessagePh:"Jaise: Tum khaas ho 👑 Sirf tumhare liye 30 din Premium ₹99 mein!",
- vipTermsL:"Terms & Conditions", vipTermsPh:"Jaise: Ek user sirf ek baar claim kar sakta hai. Offer khatam hone ke baad claim nahi hoga.",
- vipPriceL:"Keemat (₹)", vipPricePh:"Keemat ₹, jaise 99 (0 = muft)",
- vipDaysL:"Premium din", vipDaysPh:"Din, jaise 30",
- vipStartsL:"Shuru date-time", vipEndsL:"Akhir date-time (iske baad claim band)",
- vipAudienceH:"👥 Kisko bhejna hai (bulk filter)",
- vipGenderL:"Gender", vipGenderAll:"Sab (Billa + Billi)",
- vipCityL:"Sheher (khaali = sab sheher)", vipCityPh:"Jaise: Gurugram",
- vipPremiumL:"Premium hai ya nahi", vipPremiumAll:"Sab", vipPremiumYes:"Sirf premium wale", vipPremiumNo:"Sirf premium nahi wale (free)",
- vipSegmentL:"Segment", vipSegmentAll:"Sab (koi segment nahi)",
- vipSegPurchased:"Most Purchased (sabse zyada khareeda)", vipSegLoyal:"Loyal (purane / regular users)", vipSegReferral:"Most Referral (sabse zyada dost bulaye)",
- vipLimitL:"Kitne users tak (limit, khaali = sab)", vipLimitPh:"Jaise: 100",
- vipSpecialH:"⭐ Khaas user ko alag keemat",
- vipSpecialNote:"BBM code ya email se user khojo aur jodo. Uski keemat alag rakho — khaali chhoda toh aam keemat lagegi. Khaas user filter mein aaye ya na aaye, use offer milega hi aur uski alag keemat hi lagegi.",
- vipSpecialSearchPh:"BBM-1042 ya email search karo", vipSearchBtn:"Khojo",
- vipSearchFirst:"Pehle BBM code ya email likho, phir khojo.",
- vipSpecialEmpty:"Abhi koi khaas user nahi joda.",
- vipSpecialPriceL:"Uski keemat (₹)", vipSpecialPricePh:"₹ alag keemat",
- vipAddBtn:"➕ Jodo", vipRemoveBtn:"✖ Hatao", vipAlreadyAdded:"Ye user pehle se khaas list mein hai.",
- vipNoUserFound:"Koi user nahi mila. BBM code ya email dobara check karo.",
- vipSendBtn:"👑 VIP Offer bhejo",
- vipConfirm:"Pakka bhejein? Ye VIP offer chune hue filter aur khaas users ko jayega. Keemat ₹{p} · {d} din Premium.",
- vipSent:"VIP offer bhej diya 👑 {n} users ko gaya.",
- vipInvalid:"Naam kam se kam 2 akshar, message zaroor likho, keemat ₹0 ya usse zyada, premium din 1 se 3650, shuru aur akhir date-time dono bharo (akhir wali shuru se baad ki ho), limit khaali ya kam se kam 1 rakho, aur khaas user ki keemat ₹0 ya usse zyada rakho.",
- vipStatsH:"📬 Bheje hue VIP offers — ginati", vipStatsEmpty:"Abhi koi VIP offer nahi bheja.",
- vipThOffer:"VIP offer", vipThPrice:"Keemat", vipThDays:"Premium din", vipThSent:"Kitno ko gaya", vipThClaimed:"Claim hua", vipThWhen:"Shuru — Akhir",
- vipGiftH:"👑 VIP gift / revoke",
- vipGiftNote:"User khojo (BBM code ya email), chuno, phir VIP gift do ya VIP wapas lo (revoke).",
- vipGiftSearchPh:"BBM-1042 ya email search karo",
- vipPickBtn:"Chuno", vipSelectedUser:"Chuna hua user:", vipNoUserPicked:"Pehle upar se user khoj kar chuno.",
- vipGiftDaysL:"VIP din (gift)", vipGiftDaysPh:"Din, jaise 30",
- vipReasonL:"Wajah (reason)", vipReasonPh:"Jaise: Loyal user hai / galti se diya tha",
- vipGiftBtn:"👑 VIP gift do", vipRevokeBtn:"VIP revoke karo",
- vipGiftConfirm:"Is user ko {d} din VIP gift dein?",
- vipGiftDone:"VIP gift de diya 👑",
- vipRevokeConfirm:"Is user ka VIP wapas lein (revoke)?",
- vipRevokeDone:"VIP revoke ho gaya.",
- vipGiftInvalid:"Pehle user chuno aur VIP din 1 se 3650 ke beech rakho.",
- vipUsersH:"👑 VIP users ({n})", vipUsersEmpty:"Abhi koi VIP user nahi hai.",
- vipThUser:"User", vipThCity:"Sheher", vipThUntil:"VIP kab tak", vipThSince:"Kab se", vipThAction:"Action",
- vipSqlMissing:"VIP Offers ka backend SQL abhi Run nahi hua hai. Woh SQL Supabase SQL Editor mein Run karo, uske baad ye hissa chalega.",
- vipDaysLine:"{n} din",
- appPriceNote:"Keemat badalte hi app ke paywall mein nayi keemat dikhegi (paywall dobara khulne par). Iske liye app ka naya version (APK) ek baar lagna zaroori hai.",
- playNote:"Dhyaan: ye app mein dikhne wali keemat hai. Asli paisa Google Play se katega — Play Console mein bhi wahi product/keemat banana hoga, wahan ki keemat apne aap nahi badlegi.",
- lifetimeWord:"Lifetime", daysWord:"din",
- createConfirm:"Naya offer banayein? Ye app ke paywall mein dikhne lagega.",
- updateConfirm:"Is offer ki keemat badlein? App mein nayi keemat dikhne lagegi.",
- colWhen:"Kab", colWho:"Kisne kiya", colAction:"Action", colTarget:"Kis par", colDetail:"Detail",
- logEmpty:"Abhi log khaali hai.",
- pushH:"🔔 Push Notification bhejo",
- pushNote:"Sirf permission diye hue users ko jayega. Din mein max 2 marketing notification, raat 11 se subah 8 baje (IST) tak nahi, jhootha message bilkul nahi — ye rules database mein pakke hain.",
- pushReadyH:"🎉 Ek-tap Launching Offer",
- pushReadyNote:"Ready notification bhar jayega, tap karne par app mein paywall khulega. Bhejne se pehle preview aur confirm hoga.",
- pushReadyBtn:"Launching Offer wala bharo",
- pushReadyTitle:"🎉 Launching Offer aa gaya!",
- pushReadyBody:"Premium sirf ₹10 se shuru — Weekly ₹10, Monthly ₹30. Offer band hone se pehle le lo!",
- pushTitleL:"Title (max 80 akshar)", pushTitlePh:"Jaise: Naya match aaya hai 💘",
- pushBodyL:"Message (max 240 akshar)", pushBodyPh:"Jaise: Kisi ne tumhe Deal diya hai, app khol ke dekho!",
- pushAudienceL:"Kisko bhejna hai",
- audAll:"Sab users", audFree:"Free users", audPremium:"Premium users",
- audVerified:"Verified users", audBilla:"Sirf Billa", audBilli:"Sirf Billi", audCity:"Ek sheher",
- pushCityL:"Sheher (sirf sheher wale option par)", pushCityPh:"Jaise: Gurugram",
- pushScreenL:"Tap karne par kya khule",
- scrPaywall:"Paywall (Premium/Offer)", scrChats:"Chats", scrSwipe:"Swipe (home)", scrMe:"Me page",
- pushPreviewBtn:"Preview dekho", pushSendBtn:"Notification bhejo",
- pushPreviewLine:"{users} users ke {devices} devices ko jayega. Aaj {today}/2 marketing bheje ja chuke hain.",
- pushBlockedNight:"⛔ Raat 11 se subah 8 baje tak notification nahi bhej sakte.",
- pushBlockedLimit:"⛔ Aaj ke 2 marketing notification ho gaye, kal bhejo.",
- pushBlockedNone:"⛔ Is audience mein permission wala koi device nahi hai. Pehle users ko naya APK dekar notification ON karwana hoga.",
- pushInvalid:"Title aur message bharo (title max 80, message max 240 akshar). Sheher wale option par sheher bhi likho.",
- pushConfirm:"Pakka bhejein? {users} users ke {devices} devices ko ye notification jayega.",
- pushSent:"Notification bhej diya 🔔 {n} devices ko gaya. History mein sent/failed dikhega.",
- pushNoRecipients:"Koi device nahi mila, kuch nahi bheja.",
- pushHistoryH:"Bheje hue notifications",
- pushHistoryEmpty:"Abhi koi notification nahi bheja.",
- pushSqlMissing:"Push ke liye pehle backend-push-notifications.sql Supabase SQL Editor mein Run karo. Uske baad ye tab chalega.",
- pushFcmNote:"Dhyaan: Android par asli delivery ke liye Expo/EAS mein FCM credentials lagne honge. Uske bina history mein failed dikhega.",
- subAdminsTab:"👥 Sub-Admins", mainAdminWord:"Main Admin", subAdminWord:"Sub-Admin",
- perm_verification:"Verification", perm_premium:"Premium", perm_push:"Push Notification",
- perm_offer:"Offer", perm_photos:"Photos", perm_users:"Users details (show)", perm_reports:"Reports",
- perm_messages:"Messages", perm_vip:"VIP Offers", perm_official:"Official Offer", perm_ban:"Ban / Unban",
- subAdminsH:"👥 Sub-Admins", subAdminsNote:"Sirf Main Admin sub-admin bana sakta hai, block/suspend kar sakta hai aur har sub-admin ki permission kabhi bhi on/off kar sakta hai. Permission OFF wala hissa sub-admin ko dikhega hi nahi aur backend bhi rok dega. Sub-admin ka panel dark black colour mein khulega.",
- newSubH:"➕ Naya sub-admin banao", subEmailL:"Sub-admin ka email", subPassL:"Password (kam se kam 8 akshar)",
- subPermsL:"Permissions chuno (baad mein kabhi bhi badal sakte ho)",
- subCreateBtn:"Sub-admin banao",
- subCreateNote:"Email pehle se app user ka ho toh wahi account sub-admin ban jayega aur password yahi wala ho jayega — use pehle bata dena. Password sub-admin ko khud batao, yahan kahin save nahi hota.",
- subCreated:"Sub-admin ban gaya ✅ Woh isi email-password se admin panel mein login karega.",
- subInvalid:"Sahi email dalo aur password kam se kam 8 akshar ka rakho.",
- subListH:"Bane hue sub-admins ({n})", subListEmpty:"Abhi koi sub-admin nahi hai.",
- subActive:"Active", subBlocked:"Blocked / Suspended",
- subBlockBtn:"Block / Suspend karo", subUnblockBtn:"Wapas chalu karo",
- subBlockConfirm:"Is sub-admin ko block karein? Uska panel access aur login turant band ho jayega.",
- subUnblockConfirm:"Is sub-admin ko wapas chalu karein?",
- subBlockedDone:"Sub-admin block ho gaya. Access turant band hai.",
- subUnblockedDone:"Sub-admin wapas chalu ho gaya.",
- subPermsSaveBtn:"Permissions save karo", subPermsSaved:"Permissions badal gayi ✅ Agli baar panel khulte hi laagu hongi.",
- subPermsNotSaved:"⚠️ Kuch permission Save nahi hui: {list}. Backend mein woh switch abhi nahi aaya hai — pehle backend-ban-permission-fix.sql Supabase SQL Editor mein Run karo, phir tick karke dobara Save karo.",
- subSqlMissing:"Sub-admin system ke liye pehle backend-sub-admins.sql Supabase SQL Editor mein Run karo. Uske baad ye tab chalega.",
- subCatL:"Category / Tag (sirf pehchan ke liye)", subCatNone:"Koi tag nahi",
- subCatCustom:"Apna tag likho…", subCatCustomL:"Apna tag",
- subCatCustomPh:"Jaise: Support, Sales, HR",
- subCatNote:"Tag sirf pehchan ke liye hai — tag chunne se koi permission apne aap ON nahi hogi. Permission tick se hi milegi.",
- subCatSaveBtn:"Tag save karo", subCatSaved:"Tag save ho gaya ✅", subCatRemoved:"Tag hata diya ✅",
- subCatEmptyCustom:"Apna tag likho, ya dropdown se Koi tag nahi / koi ready tag chuno.",
- subCatSqlMissing:"Naam/tag wala hissa abhi backend mein nahi aaya hai. Naam/category wala SQL Supabase mein Run karne ke baad naam aur tag dikhne aur badalne lagenge. Tab tak sub-admin banana aur permission waise hi chalenge.",
- subCreatedTagFail:"Sub-admin ban gaya ✅, par tag nahi laga. Naam/category wala SQL Supabase mein Run karo, phir list se tag laga dena.",
- subCatFail:"Tag save nahi hua. Agar naam/category wala SQL abhi Run nahi hua hai, toh pehle woh Run karo.",
- subNameL:"Sub-admin ka naam (zaroori)", subNamePh:"Jaise: Rahul, Priya",
- subNameEmpty:"Sub-admin ka naam likho — naam zaroori hai.",
- subNameSaveBtn:"Naam save karo", subNameSaved:"Naam save ho gaya ✅",
- subNameFail:"Naam save nahi hua. Agar naam/category wala SQL abhi Run nahi hua hai, toh pehle woh Run karo.",
- subCreatedNameFail:"Sub-admin ban gaya ✅, par naam save nahi hua. Naam/category wala SQL Supabase mein Run karo, phir list se naam laga dena.",
- subCreatedNameTagFail:"Sub-admin ban gaya ✅, par naam aur tag save nahi hue. Naam/category wala SQL Supabase mein Run karo, phir list se naam aur tag laga dena.",
- subCreatedAt:"Bana", lastLoginWord:"Last login",
- pushStatus:{sending:"Bhej rahe hain…",sent:"Bhej diya",partial:"Kuch gaya, kuch fail",failed:"Fail ho gaya"},
- status:{pending:"Pending",approved:"Approved",rejected:"Rejected",revoked:"Revoked",active:"Active",cancelled:"Cancelled",open:"Open",reviewing:"Reviewing",actioned:"Actioned",dismissed:"Dismissed",expired:"Expired"},
- plan:{weekly:"Weekly",monthly:"Monthly",yearly:"Yearly",lifetime:"Lifetime",custom:"Custom"}
-},
-en:{
  subTitle:"For the admin only. The backend checks again after every login.",
  loginBtn:"Log in", loginNote:"Use the same email and password as the Admin Panel in the app.",
  forgotLink:"Forgot your password?", forgotH:"Recover your password",
@@ -618,7 +303,7 @@ en:{
  offersSummaryH:"🎉 All offers — counts", offersSummaryNote:"Purchases count Play sales only. Admin gifts and referral premium are free and shown on separate rows. Purchases stay 0 until Play Billing is connected.",
  thOffer:"Offer / plan", thPrice:"Price", thPurchases:"Taken by", thBuyers:"Buyers", thRevenue:"Revenue",
  refRowName:"🎁 Referral offer", refRowSub:"Claims: {c} · Users who came via referral: {u} · Inviters: {i} · Premium given: {r} ({d} days)",
- giftRowName:"👑 Admin gift (free premium)", purchasesTodayLine:"Purchases today: {n} · Total buyers: {b}", offerHidden:"(hidden)", lifetimeWord:"Lifetime", daysWord:"{n} days",
+ giftRowName:"👑 Admin gift (free premium)", purchasesTodayLine:"Purchases today: {n} · Total buyers: {b}", offerHidden:"(hidden)",
  refListH:"🎁 Referral list — who invited whom", thInviter:"Invited by", thCame:"Came via referral", thWhen:"When", thReward:"Reward",
  refEmpty:"Nobody has joined via referral yet.", refListSql:"Run backend-dashboard-offers.sql for this list.",
  verifiedTag:"✓ Verified", notVerifiedTag:"Not verified", rewardGiven:"Given ({n} days)", rewardPending:"Pending — verification awaited", rewardExpired:"Expired",
@@ -888,14 +573,12 @@ en:{
  pushStatus:{sending:"Sending…",sent:"Sent",partial:"Partly sent, partly failed",failed:"Failed"},
  status:{pending:"Pending",approved:"Approved",rejected:"Rejected",revoked:"Revoked",active:"Active",cancelled:"Cancelled",open:"Open",reviewing:"Reviewing",actioned:"Actioned",dismissed:"Dismissed",expired:"Expired"},
  plan:{weekly:"Weekly",monthly:"Monthly",yearly:"Yearly",lifetime:"Lifetime",custom:"Custom"}
-}};
-function t(k,v){ let s=(T[lang][k] ?? T.hi[k] ?? k); if(v) for(const x in v) s=s.replaceAll("{"+x+"}", v[x]); return s; }
-const st = x => T[lang].status[x] || x;
-const planLabel = x => T[lang].plan[x] || x;
-function applyLang(){
-  document.documentElement.lang = lang;
-  $("langEn").classList.toggle("on", lang==="en");
-  $("langHi").classList.toggle("on", lang==="hi");
+};
+function t(k,v){ let s=(T[k] ?? k); if(v) for(const x in v) s=s.replaceAll("{"+x+"}", v[x]); return s; }
+const st = x => T.status[x] || x;
+const planLabel = x => T.plan[x] || x;
+// Fill the static page text (login, reset, burger menu, search) from T.
+function applyStaticText(){
   $("subTitle").textContent = t("subTitle");
   $("loginBtn").textContent = t("loginBtn");
   $("loginNote").textContent = t("loginNote");
@@ -918,21 +601,6 @@ function applyLang(){
   $("messagesTabLabel").textContent = t("messagesTab");
   if(whoEmail) $("who").textContent = whoText();
 }
-function setLang(l){
-  lang = l; localStorage.setItem("bbm-admin-lang", l);
-  offerMenuItems = []; // dropdown ke naam nayi language mein banein
-  applyLang(); clearMsg();
-  if(!$("app").classList.contains("hide")){
-    if(currentTab==="messages" && currentMessageUser){
-      loadMessageThread(currentMessageUser.user_id)
-        .catch(e=>msg(t("errorPrefix") + e.message));
-    }else{
-      show(currentTab);
-      if(currentTab==="users" && currentUser) openUser(currentUser.user_id);
-    }
-  }
-}
-
 function msg(t){ const m=$("msg"); m.style.display="block"; m.textContent=t; }
 function clearMsg(){ $("msg").style.display="none"; }
 async function rpc(name, args){
@@ -964,7 +632,7 @@ async function enter(){
   if(!session) return;
   let profile = await rpc("admin_my_profile").catch(()=>null);
   if(!profile){
-    // backend-sub-admins.sql abhi Run nahi hua: purana tareeka, Main Admin.
+    // backend-sub-admins.sql not run yet: old behaviour, Main Admin.
     const isAdmin = await rpc("admin_me").catch(()=>false);
     if(isAdmin !== true){
       msg(t("notAdmin"));
@@ -976,6 +644,7 @@ async function enter(){
   myPerms = Object.fromEntries(PERMS.map(k=>[k, profile.permissions?.[k] === true]));
   document.body.classList.toggle("sub", myRole === "sub");
   $("login").classList.add("hide"); $("reset").classList.add("hide"); $("app").classList.remove("hide");
+  $("burgerWrap").classList.remove("hide");
   $("burgerAccount").classList.remove("hide");
   whoEmail = session.user.email || ""; $("who").textContent = whoText();
   applyTabVisibility();
@@ -1230,8 +899,8 @@ async function loadVerify(){
   }
   $("tab-verify").innerHTML = html + "</div>";
 }
-// Approve/reject ke baad selfies delete (backend-safety-distance.sql):
-// cleanup list se paths hatao, safal ho tabhi mark karo.
+// Delete selfies after approve/reject (backend-safety-distance.sql):
+// remove paths from the cleanup list, mark done only if it succeeds.
 async function cleanupSelfies(){
   try{
     const rows = await rpc("admin_pending_selfie_cleanup");
@@ -1242,7 +911,7 @@ async function cleanupSelfies(){
       const { error } = await sb.storage.from("verification-selfies").remove(paths);
       if(!error) await rpc("admin_mark_selfies_deleted",{p_request_id:r.request_id});
     }
-  }catch(e){ /* SQL Run na hua ho toh chup-chaap chhodo */ }
+  }catch(e){ /* if the SQL has not been run, skip silently */ }
 }
 async function reviewVerify(id, approve){
   if(approve){ await rpc("admin_approve_verification",{p_request_id:id}); }
@@ -1287,24 +956,25 @@ async function reviewReport(id, ban, actioned){
   if(!actioned && !confirm(ban?t("reportBanConfirm"):t("reportDismissConfirm"))) return;
   try{
   await rpc("admin_review_report",{p_report_id:id,p_ban:ban,
-    p_note:ban?t("reportBanNote")+" — wajah: "+banReason:actioned?t("reportDoneNote"):t("reportDismissNote"),
+    p_note:ban?t("reportBanNote")+" — reason: "+banReason:actioned?t("reportDoneNote"):t("reportDismissNote"),
     p_actioned:!!actioned});
   }catch(e){ msg(t("errorPrefix") + e.message); return; }
   loadReports();
 }
-// Messages: user Bagad Billa - Official chat mein message bhejta hai,
-// woh yahan dikhta hai. Admin SIRF padhta hai — reply ka koi option
-// nahi hai. Permission alag "messages" wali hai (backend bhi wahi check
-// karta hai) — Reports permission se Messages nahi khulta. Padha mark
-// MANUAL hai: thread khulne se apne aap padha
-// nahi hota, "Padha mark karo" dabana padta hai — galti se khul jaye
-// toh bhi badge bana rehta hai.
-// Thread ke neeche usi ek user ko offer dene ka hissa hai (Official ya
-// VIP, keemat admin tay karta hai) — Official chunav sirf "official"
-// permission par, VIP chunav sirf "vip" permission par; dono na hon toh
-// poora hissa gayab. Main Admin ko hamesha sab dikhta hai. Backend
-// admin_send_offer_to_user bhi kind ke hisaab se wahi permission check
-// karta hai aur Admin Log mein likhta hai. Reply phir bhi nahi.
+// Messages: users send messages in the Bagad Billa - Official chat,
+// and they show up here. The admin only READS — there is no reply
+// option. It has its own "messages" permission (the backend checks the
+// same) — the Reports permission does not open Messages. Marking as read
+// is MANUAL: opening a thread does not mark it read automatically;
+// "Mark as read" must be pressed — so even if a thread is opened by
+// mistake, the badge stays.
+// Below the thread is the section for sending an offer to that one user
+// (Official or VIP, price set by the admin) — the Official choice only
+// with the "official" permission, the VIP choice only with the "vip"
+// permission; with neither, the whole section is hidden. The Main Admin
+// always sees everything. The backend admin_send_offer_to_user also
+// checks the same permission by kind and writes to the Admin Log.
+// Still no reply.
 let messagesRows=[], currentMessageUser=null;
 const bbmCode = c => (c===null || c===undefined || c==="")
   ? "—" : (/^BBM-/i.test(String(c)) ? String(c) : "BBM-" + c);
@@ -1316,7 +986,7 @@ async function refreshMessagesBadge(){
     const count = Number(await rpc("admin_official_messages_unread")) || 0;
     badge.textContent = count > 99 ? "99+" : String(count);
     badge.classList.toggle("hide", count <= 0);
-  }catch(e){ badge.classList.add("hide"); /* SQL Run na hua ho toh badge chhupa */ }
+  }catch(e){ badge.classList.add("hide"); /* if the SQL has not been run, hide the badge */ }
 }
 function messagesSqlCard(e, back){
   return `<div class="card"><h2>${t("messagesH",{n:0})}</h2>
@@ -1405,8 +1075,9 @@ async function loadMessageThread(userId){
     ${messageOfferHtml(userId, u)}
   </div>`;
 }
-// Isi user ko offer: Official chunav sirf can("official") par, VIP chunav
-// sirf can("vip") par; dono permission na hon toh ye hissa dikhta hi nahi.
+// Offer to this user: the Official choice only with can("official"), the
+// VIP choice only with can("vip"); with neither permission this section
+// does not show at all.
 function messageOfferHtml(userId, u){
   if(!can("official") && !can("vip")) return "";
   const now = new Date(), week = new Date(now.getTime() + 7*24*60*60*1000);
@@ -1446,7 +1117,7 @@ async function sendMessageUserOffer(userId){
   const btn = $("msg-offer-send-btn");
   if(!btn || btn.disabled) return;
   const kind = $("msg-offer-kind")?.value;
-  // Kind ke hisaab se permission: Official = "official", VIP = "vip".
+  // Permission by kind: Official = "official", VIP = "vip".
   if(!((kind === "official" && can("official")) ||
        (kind === "vip" && can("vip")))) return;
   const title = $("msg-offer-title").value.trim();
@@ -1520,9 +1191,9 @@ async function markMessageThreadRead(userId){
   refreshMessagesBadge();
   msg(t("messagesMarked",{n:marked}));
 }
-// Delete Requests: data-delete (24 ghante review) sabse upar backend
-// order se aata hai. Data delete/restore sirf Main Admin — backend
-// bhi yahi check karta hai, yahan sirf button chhupaya hai.
+// Delete Requests: data-delete requests (24-hour review) come first in
+// backend order. Data delete/restore is Main Admin only — the backend
+// checks that too; here only the button is hidden.
 let deleteRows=[];
 async function loadDeletes(){
   deleteRows = await rpc("admin_data_delete_requests");
@@ -1551,11 +1222,11 @@ async function loadDeletes(){
 async function purgeUser(id){
   if(!confirm(t("purgeConfirm"))) return;
   const r=deleteRows.find(x=>x.user_id===id)||{};
-  // Pehle storage se photo/selfie file hatao, phir database purge.
+  // Remove the photo/selfie file from storage first, then purge the database.
   try{
     if((r.photo_paths||[]).length) await sb.storage.from("profile-photos").remove(r.photo_paths);
     if((r.selfie_paths||[]).length) await sb.storage.from("verification-selfies").remove(r.selfie_paths);
-  }catch(e){ /* file na hate toh bhi database purge aage badhega */ }
+  }catch(e){ /* even if the file is not removed, the database purge continues */ }
   await rpc("admin_purge_deleted_user",{p_user_id:id,p_force:false});
   msg(t("purgeDone")); loadDeletes();
 }
@@ -1601,13 +1272,13 @@ function readOffer(prefix, actualOptional){
      !(actual >= offer) || !(days >= 0 && days <= 3650)) return null;
   return {name, offer, actual, days};
 }
-// Offer dropdown (sketch wala): upar Offer ▾ button, click par offer
-// naamon ki list neeche khulti hai; naam chunne par list band ho jati hai
-// aur sirf wahi offer ka hissa dikhta hai.
+// Offer dropdown: the Offer ▾ button at the top; clicking it opens the
+// list of offer names below; picking a name closes the list and only
+// that offer's section shows.
 let selectedOfferKey = "launching";
-// Offer dropdown ka kaun sa hissa kis permission se khulta hai:
-// Official = "official", VIP = "vip", baaki sab (Launching/plans/
-// referral/Naya offer) = "offer".
+// Which permission opens which part of the Offer dropdown:
+// Official = "official", VIP = "vip", everything else (Launching/plans/
+// referral/new offer) = "offer".
 function offerKeyAllowed(key){
   if(key === "official") return can("official");
   if(key === "vip") return can("vip");
@@ -1620,7 +1291,7 @@ let offerMenuItems = [];
 let selectOfferName = null;
 let offersById = {};
 let referralState = null;
-// Bada saaf ON/OFF switch — dabate hi badal jata hai, Save nahi chahiye.
+// Big clear ON/OFF switch — changes as soon as it is pressed, no Save needed.
 function onOffSwitch(active, onclick, id){
   return `<button type="button" class="onoff" role="switch" ${id?`id="${id}"`:""}
     aria-checked="${active?"true":"false"}" aria-label="${esc(t("offerSwitch"))}"
@@ -1646,7 +1317,7 @@ async function toggleOfferMenu(event){
   if(event) event.stopPropagation();
   const menu = $("offerMenu");
   if(!menu.classList.contains("hide")){ closeOfferMenu(); return; }
-  // Pehle jo naam pata hain woh dikhao, phir backend se taaza naam lao.
+  // Show the names already known first, then fetch fresh names from the backend.
   if(!offerMenuItems.length)
     offerMenuItems = [...(can("official") ? [{key:"official", label:esc(t("ooMenu"))}] : []),
                       ...(can("vip") ? [{key:"vip", label:esc(t("vipMenu"))}] : []),
@@ -1655,19 +1326,19 @@ async function toggleOfferMenu(event){
   renderOfferMenu();
   menu.classList.remove("hide");
   $("offerTabBtn").setAttribute("aria-expanded", "true");
-  if(!can("offer")) return; // plans/referral ke naam sirf "offer" walon ke liye
+  if(!can("offer")) return; // plan/referral names only for those with "offer"
   try{
     const data = await rpc("admin_list_offers");
     let ref = referralState;
     try{ ref = await rpc("admin_get_referral"); referralState = ref; }catch(e){}
     offerMenuItems = buildOfferMenuItems(data, ref);
     renderOfferMenu();
-  }catch(e){ /* SQL na chala ho toh Launching + Referral hi rahenge */ }
+  }catch(e){ /* if the SQL has not run, only Launching + Referral remain */ }
 }
 function buildOfferMenuItems(data, ref){
-  // Naya offer banane ka option sabse upar, baaki offer uske neeche.
+  // The new-offer option at the very top, the other offers below it.
   const items = [...(can("offer") ? [{key:"new", label:esc(t("newOfferH"))}] : []),
-    // Official Offer sirf "official", VIP Offers sirf "vip" permission par.
+    // Official Offer only with "official", VIP Offers only with "vip".
     ...(can("official") ? [{key:"official", label:esc(t("ooMenu"))}] : []),
     ...(can("vip") ? [{key:"vip", label:esc(t("vipMenu"))}] : []),
     ...(can("offer") ? [{key:"launching", label:"🎉 " + esc(t("offerCard")),
@@ -1688,7 +1359,7 @@ function pickOffer(key){
   closeOfferMenu();
   show("offer");
 }
-// Referral card (backend-referral.sql): ON/OFF + din + max claim.
+// Referral card (backend-referral.sql): ON/OFF + days + max claims.
 function referralCard(ref){
   if(!can("offer")) return "";
   referralState = ref;
@@ -1738,10 +1409,10 @@ async function saveReferral(){
     p_days:days, p_max_claims:max});
   await loadOffer(); msg(t("refSaved"));
 }
-// Official Offer / Message Box: offer users ke inbox mein
-// "Bagad Billa - Official" ke naam se jata hai, claim wahi hota hai.
-// Admin yahan sirf bhejta hai aur claim chat dekhta hai — reply ka
-// koi option jaan-bujh kar nahi hai.
+// Official Offer / Message Box: offers sent from here go to users'
+// inboxes as "Bagad Billa - Official", and claiming happens there.
+// The admin only sends and views the claim chat here — there is
+// deliberately no reply option.
 const OO_AUDIENCES = [["all","audAll"],["free","audFree"],["premium","audPremium"],
   ["verified","audVerified"],["billa","audBilla"],["billi","audBilli"]];
 const ooAudienceLabel = a => {
@@ -1761,8 +1432,8 @@ function ooLocalInput(d){
 }
 let officialOffersById = {};
 let ooPhotoUrls = {};
-// Photo/animation upload: bucket 'official-media', admin login session se
-// hi jata hai (publishable key). Secret key kabhi nahi.
+// Photo/animation upload: bucket 'official-media', sent with the admin
+// login session only (publishable key). Never a secret key.
 let ooPhotoFile = null, ooAnimFile = null, ooAnimFormat = null, ooAnimData = null;
 const ooExt = f => (f.name.split(".").pop() || "").toLowerCase();
 function ooPhotoOk(f){
@@ -1814,7 +1485,7 @@ function ooClearAnim(){
   ooAnimFile = null; ooAnimFormat = null; ooAnimData = null;
   $("oo-anim").value = ""; $("oo-anim-preview").innerHTML = "";
 }
-// Lottie preview: player sirf tab load hota hai jab JSON chuna jaye.
+// Lottie preview: the player loads only when a JSON file is chosen.
 function ooPlayLottiePreview(){
   if(!can("official")) return;
   const play = () => {
@@ -1985,16 +1656,18 @@ async function toggleOfficialClaims(id, btn){
   box.classList.remove("hide");
   btn.textContent = t("ooClaimsHide");
 }
-// VIP Offers: bulk filter (gender / sheher / premium / segment / limit)
-// se chune users ko, aur khaas users ko unki alag keemat par, VIP offer
-// bhejna admin ke haath mein hai — bhejo dabane par hi jata hai.
-// Backend RPC: admin_create_vip_offer / admin_gift_vip /
+// VIP Offers: sending a VIP offer to users picked by bulk filter
+// (gender / city / premium / segment / limit), and to special users at
+// their own price, is in the admin's hands — it goes only when Send is
+// pressed.
+// Backend RPCs: admin_create_vip_offer / admin_gift_vip /
 // admin_revoke_vip / admin_vip_users / admin_vip_offer_stats.
-// User khoj maujooda Users wali hi hai: admin_users_list.
-// Ye hissa alag "vip" permission se bandha hai: menu, section aur andar
-// ke har function (offer bhejna, gift, revoke) mein can("vip") check hai.
+// User search reuses the existing Users one: admin_users_list.
+// This section is tied to its own "vip" permission: the menu, the
+// section and every function inside (sending offers, gift, revoke)
+// check can("vip").
 let vipSpecialUsers = []; // {user_id,name,admin_code,city,gender,is_premium,price}
-let vipGiftUser = null;   // gift/revoke ke liye chuna hua user
+let vipGiftUser = null;   // user picked for gift/revoke
 let vipSearchRows = {special:[], gift:[]};
 const vipPick = (o, keys) => {
   for(const k of keys)
@@ -2028,8 +1701,8 @@ function vipGiftSelectedHtml(){
     ? `<p>${t("vipSelectedUser")} ${vipUserLine(vipGiftUser)}</p>`
     : `<p class="muted small">${t("vipNoUserPicked")}</p>`;
 }
-// User khoj: maujooda Users tab wala hi pattern (admin_users_list),
-// BBM code / email / naam / sheher sab chalta hai.
+// User search: same pattern as the existing Users tab
+// (admin_users_list); BBM code / email / name / city all work.
 async function vipSearch(kind){
   if(!can("vip")) return;
   const q = $(kind === "special" ? "vip-special-q" : "vip-gift-q").value.trim();
@@ -2215,8 +1888,9 @@ async function createVipOffer(){
   const starts = $("vip-starts").value, ends = $("vip-ends").value;
   const limitRaw = $("vip-limit").value.trim();
   const limit = limitRaw === "" ? null : parseInt(limitRaw, 10);
-  // Khaas users: sabke user_id jayenge; alag keemat sirf unki jinki
-  // keemat bhari hai ({user_id: ₹keemat}), baakiyon ko aam keemat.
+  // Special users: every user_id is sent; a separate price only for
+  // those whose price is filled in ({user_id: ₹price}), the normal
+  // price for the rest.
   const userPrices = {};
   let specialOk = true;
   vipSpecialUsers.forEach(u => {
@@ -2304,15 +1978,15 @@ async function vipRevokeUser(id){
 }
 async function loadOffer(){
   if(!tabAllowed("offer")){ $("tab-offer").innerHTML = ""; return; }
-  // Plans/referral ka data sirf "offer" permission par manga jata hai;
-  // sirf "official"/"vip" wale ko wahi section khulega.
+  // Plans/referral data is only requested with the "offer" permission;
+  // someone with only "official"/"vip" gets only that section.
   let data = null, ref = null;
   if(can("offer")){
     try{ data = await rpc("admin_list_offers"); }catch(e){ data = null; }
     try{ ref = await rpc("admin_get_referral"); }catch(e){ ref = null; }
   }
   if(!data){
-    // backend-admin-offers.sql abhi Run nahi hua — purana ON/OFF hi dikhao.
+    // backend-admin-offers.sql not run yet — show only the old ON/OFF.
     const s = can("offer") ? await rpc("admin_dashboard_stats") : null;
     offerMenuItems = [
       ...(can("official") ? [{key:"official", label:esc(t("ooMenu"))}] : []),
@@ -2340,7 +2014,7 @@ async function loadOffer(){
     return;
   }
   const offers = data.offers || [];
-  // Naya offer banaya tha toh wahi chuna hua dikhe.
+  // If a new offer was just created, show that one selected.
   if(selectOfferName){
     const made = offers.find(o => o.name === selectOfferName);
     if(made) selectedOfferKey = "off-" + made.id;
@@ -2428,8 +2102,8 @@ async function setOffer(active){
   msg(active?t("offerOnDone"):t("offerOffDone"));
 }
 
-// Push tab: preview -> confirm -> admin_send_push (database Expo ko bhejta
-// hai). Spam rules database mein hain; yahan sirf dikhaye jaate hain.
+// Push tab: preview -> confirm -> admin_send_push (the database sends
+// to Expo). The spam rules live in the database; here they are only shown.
 let pushPreviewData = null;
 function pushForm(){
   return {
@@ -2490,7 +2164,7 @@ async function loadPush(){
   <div class="card"><h2>${t("pushHistoryH")}</h2>
     ${history.length ? history.map(h=>`<div class="card" style="margin:8px 0">
       <b>${esc(h.title)}</b> <span class="badge ${h.status==="sent"?"yellow":h.status==="failed"?"red":"pink"}">
-        ${esc((T[lang].pushStatus||{})[h.status] || h.status)}</span>
+        ${esc((T.pushStatus||{})[h.status] || h.status)}</span>
       <div>${esc(h.body)}</div>
       <div class="muted small">${dt(h.created_at)} · ${esc(h.audience)}${h.city?" ("+esc(h.city)+")":""}
         · ${esc(h.screen)} · ${esc(h.sent_count)}/${esc(h.recipient_count)} sent
@@ -2531,7 +2205,7 @@ async function sendPush(){
   await loadPush();
   msg(r && r.recipients > 0 ? t("pushSent",{n:r.recipients}) : t("pushNoRecipients"));
 }
-// Sub-Admins tab: sirf Main Admin. Banana, naam, category/tag,
+// Sub-Admins tab: Main Admin only. Create, name, category/tag,
 // block/suspend, permission on/off.
 function permChecks(prefix, perms){
   return `<div class="permgrid">` + PERMS.map(k=>
@@ -2541,9 +2215,9 @@ function permChecks(prefix, perms){
 function readPerms(prefix){
   return Object.fromEntries(PERMS.map(k=>[k, $(prefix+"-"+k).checked]));
 }
-// Sub-admin category/tag: CS, BD, BM, Verification Team ya Main Admin ka
-// apna likha tag. Tag sirf pehchan ke liye hai — isse koi permission
-// apne aap ON nahi hoti, permission tick wali alag hai.
+// Sub-admin category/tag: CS, BD, BM, Verification Team, or a tag the
+// Main Admin writes. The tag is only for identification — it does not
+// switch any permission ON by itself; permission ticks are separate.
 const SUB_CATS = ["CS","BD","BM","Verification Team"];
 function catControls(prefix, current){
   const cur = String(current || "").trim();
@@ -2564,16 +2238,16 @@ function catSelectChanged(prefix){
   $(prefix+"-catCustomWrap").classList.toggle("hide", !custom);
   if(custom) $(prefix+"-catCustom").focus();
 }
-// Chuna hua tag: string = tag, null = koi tag nahi (hatao),
-// undefined = "Apna tag" chuna par dabba khaali hai.
+// Chosen tag: a string = the tag, null = no tag (remove it),
+// undefined = the custom-tag option was chosen but the box is empty.
 function readCategory(prefix){
   const sel = $(prefix+"-cat");
-  if(!sel) return null; // tag wala hissa chhupa hai (SQL abhi nahi aaya)
+  if(!sel) return null; // the tag section is hidden (SQL not in yet)
   if(sel.value === "") return null;
   if(sel.value !== "__custom") return sel.value;
   const custom = $(prefix+"-catCustom").value.trim().replace(/\s+/g," ");
   if(!custom) return undefined;
-  // "cs" likha ho toh ready tag "CS" hi save ho.
+  // If "cs" is typed, save it as the ready tag "CS".
   return SUB_CATS.find(c=>c.toLowerCase()===custom.toLowerCase()) || custom;
 }
 async function loadSubAdmins(){
@@ -2585,10 +2259,12 @@ async function loadSubAdmins(){
       <p class="muted">⚠️ ${t("subSqlMissing")}</p></div>`;
     return;
   }
-  // Naam/category wala SQL Run na hua ho toh rows mein name/category
-  // aayega hi nahi — tab woh hissa chhupa do, baaki tab waise hi chale.
-  // List khaali ho toh pata nahi chal sakta; naam/tag lagane par
-  // function na mile toh saaf error aayega (createSubAdmin mein).
+  // If the name/category SQL has not been run, rows will not have
+  // name/category at all — then hide that section and let the rest of
+  // the tab work as usual.
+  // If the list is empty this cannot be told; if the function is not
+  // found when setting a name/tag, a clear error will show (in
+  // createSubAdmin).
   const nameReady = !rows.length || rows.some(r=>r && "name" in r);
   const catReady = !rows.length || rows.some(r=>r && "category" in r);
   $("tab-subadmins").innerHTML = `
@@ -2644,8 +2320,8 @@ async function loadSubAdmins(){
 }
 async function createSubAdmin(){
   const email = $("subEmail").value.trim(), pass = $("subPass").value;
-  // Naam wala dabba chhupa ho (SQL abhi nahi aaya) toh naam skip;
-  // dikh raha ho toh naam zaroori hai.
+  // If the name box is hidden (SQL not in yet), skip the name;
+  // if it is showing, the name is required.
   const nameEl = $("subName");
   const name = nameEl ? nameEl.value.trim().replace(/\s+/g," ") : null;
   if(nameEl && !name){ msg(t("subNameEmpty")); nameEl.focus(); return; }
@@ -2656,9 +2332,9 @@ async function createSubAdmin(){
   if(cat === undefined){ msg(t("subCatEmptyCustom")); return; }
   const created = await rpc("admin_create_sub_admin",
     {p_email:email, p_password:pass, p_permissions:readPerms("newsub")});
-  // Naam aur tag banne ke baad alag se lagao. Function na mile
-  // (SQL Run nahi hua) toh sub-admin phir bhi bana rahega, sirf
-  // naam/tag nahi lagega — ye saaf bata do, page crash na ho.
+  // Set the name and tag separately after creation. If the function is
+  // not found (SQL not run), the sub-admin still stays created; only
+  // the name/tag will not be set — say that clearly, do not crash.
   const uid = created && (created.user_id || created.id);
   let nameFail = false, tagFail = false;
   if(name){
@@ -2688,9 +2364,9 @@ async function saveSubPerms(id){
       {p_user_id:id, p_permissions:wanted});
   }catch(e){ msg(t("errorPrefix") + e.message); return; }
   await loadSubAdmins();
-  // Backend permission list saaf karke wapas bhejta hai. Tick kiya hua
-  // switch wapas na aaye toh woh backend mein hai hi nahi (SQL Run
-  // nahi hua) — chup-chaap "save ho gaya" mat bolo, saaf batao.
+  // The backend returns the cleaned permission list. If a ticked switch
+  // does not come back, it does not exist in the backend yet (SQL not
+  // run) — do not silently say "saved"; say it clearly.
   const missing = PERMS.filter(k=>wanted[k] && !(saved && saved[k] === true));
   if(missing.length){
     msg(t("subPermsNotSaved",{list:missing.map(k=>t("perm_"+k)).join(", ")}));
@@ -2728,8 +2404,8 @@ async function setSubStatus(id, status){
 }
 async function loadLog(){
   const rows = await rpc("admin_action_log",{p_limit:100});
-  // Naam/category wala SQL Run na hua ho toh admin_name/admin_email
-  // aayega hi nahi — tab "Kisne kiya" column hi mat dikhao.
+  // If the name/category SQL has not been run, admin_name/admin_email
+  // will not come back at all — then do not show the "Done by" column.
   const whoReady = rows.some(r=>r && ("admin_name" in r || "admin_email" in r));
   const whoCell = r=>{
     const nm = String(r.admin_name || "").trim();
@@ -2742,11 +2418,12 @@ async function loadLog(){
   $("tab-log").innerHTML = `<div class="card"><h2>Admin Log</h2>` +
     (rows.length?`<table><tr><th>${t("colWhen")}</th>${whoReady?`<th>${t("colWho")}</th>`:""}<th>${t("colAction")}</th><th>${t("colTarget")}</th><th>${t("colDetail")}</th></tr>`+
       rows.map(r=>`<tr><td class="small">${dt(r.created_at)}</td>${whoReady?whoCell(r):""}<td>${esc(r.action)}</td>
-      <td class="small">${esc(r.target_id||"")}</td><td class="small">${esc(r.detail||"")}</td></tr>`).join("")+"</table>"
+      <td class="small">${esc(r.target_id||"")}</td><td class="small">${esc(String(r.detail||"").replace(/(^|[\s·—-])wajah:/gi,"$1reason:"))}</td></tr>`).join("")+"</table>"
     :"<p class='muted'>"+t("logEmpty")+"</p>")+"</div>";
 }
-// Password: Settings se badlo, ya login screen se email recovery.
-// Recovery link isi page par wapas aata hai (hash mein type=recovery).
+// Password: change it from Settings, or by email recovery from the
+// login screen. The recovery link comes back to this page
+// (type=recovery in the hash).
 function showForgot(){
   $("forgotBox").classList.toggle("hide");
   if(!$("forgotEmail").value) $("forgotEmail").value = $("email").value.trim();
@@ -2760,7 +2437,7 @@ async function doForgot(){
     await sb.auth.resetPasswordForEmail(email, {
       redirectTo: location.origin + location.pathname
     });
-  }catch(e){ /* email hai ya nahi, ye nahi batana — hamesha ek hi message */ }
+  }catch(e){ /* do not reveal whether the email exists — always the same message */ }
   $("forgotBtn").disabled = false;
   msg(t("forgotSent"));
 }
@@ -2801,7 +2478,7 @@ async function doChangePassword(){
   if(err){ msg(err); return; }
   $("changePassBtn").disabled = true;
   try{
-    // Purana password sahi hai ya nahi, pehle wahi check karo.
+    // First check whether the old password is correct.
     const {error:loginErr} = await sb.auth.signInWithPassword(
       {email:whoEmail, password:oldPass});
     if(loginErr){ msg(t("oldPassWrong")); return; }
@@ -2821,7 +2498,7 @@ sb.auth.onAuthStateChange((event)=>{
     $("reset").classList.remove("hide");
   }
 });
-applyLang();
+applyStaticText();
 if(isRecovery){
   $("login").classList.add("hide");
   $("reset").classList.remove("hide");
