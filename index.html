@@ -78,6 +78,20 @@ body.sub .offer-menu{background:#fff;border-color:#e3def0;box-shadow:0 12px 32px
 body.sub .offer-menu button{background:transparent;color:#1c1430}
 body.sub .offer-menu button:hover,body.sub .offer-menu button:focus{background:#f3f0fa}
 body.sub .offer-menu button.on{background:#ff3e8a;color:#fff}
+/* Messages tab: bina padhe ginati ka badge + chat thread (sirf padhna hai) */
+.msg-unread{display:inline-block;min-width:22px;padding:1px 7px;margin-left:4px;border-radius:99px;background:#e5484d;color:#fff;font-size:12px;font-weight:800;text-align:center;vertical-align:middle}
+nav button.on .msg-unread{background:#fff;color:#d81b6a}
+.msg-preview{white-space:pre-wrap;word-break:break-word;max-width:520px}
+.chat-msg{background:#2a1845;border:1px solid #3d2266;border-radius:14px;padding:12px;margin:10px 0}
+.chat-msg.unread{border-left:5px solid #ffd23e}
+.chat-msg.sensitive{border-color:#e5484d;background:#3d1230}
+.chat-body{white-space:pre-wrap;word-break:break-word}
+body.sub .chat-msg{background:#f3f0fa;border-color:#e3def0}
+body.sub .chat-msg.unread{border-left-color:#ff3e8a}
+body.sub .chat-msg.sensitive{background:#fff0f0;border-color:#e5484d}
+/* Messages thread ke neeche isi user ko offer dene wala hissa */
+.msg-offer{margin-top:18px;padding-top:6px;border-top:2px solid #ffd23e}
+body.sub .msg-offer{border-top-color:#ff3e8a}
 </style>
 </head>
 <body>
@@ -131,6 +145,7 @@ body.sub .offer-menu button.on{background:#ff3e8a;color:#fff}
 <button data-t="photos" onclick="show('photos')">📷 Photos</button>
 <button data-t="verify" onclick="show('verify')">🛡️ Verification</button>
 <button data-t="reports" onclick="show('reports')">🚩 Reports Inbox</button>
+<button data-t="messages" onclick="show('messages')">💬 <span id="messagesTabLabel">Messages</span><span id="messagesUnreadBadge" class="msg-unread hide">0</span></button>
 <button data-t="deletes" onclick="show('deletes')">🗑️ Delete Requests</button>
 <span class="offer-menu-wrap" id="offerMenuWrap">
 <button id="offerTabBtn" data-t="offer" aria-haspopup="menu" aria-expanded="false" aria-controls="offerMenu" onclick="toggleOfferMenu(event)">🎉 Offer ▾</button>
@@ -155,6 +170,7 @@ body.sub .offer-menu button.on{background:#ff3e8a;color:#fff}
 <div id="tab-photos" class="hide"></div>
 <div id="tab-verify" class="hide"></div>
 <div id="tab-reports" class="hide"></div>
+<div id="tab-messages" class="hide"></div>
 <div id="tab-deletes" class="hide"></div>
 <div id="tab-offer" class="hide"></div>
 <div id="tab-push" class="hide"></div>
@@ -179,14 +195,18 @@ let currentTab = "dash", whoEmail = "";
 // Sub-admin system: Main Admin ko sab permission, sub-admin ko sirf jo
 // Main Admin ne ON di hai. Backend bhi har function mein yahi check karta
 // hai, yahan sirf woh hissa dikhana band hai jiski permission nahi hai.
-const PERMS = ["verification","premium","push","offer","photos","users","reports"];
+const PERMS = ["verification","premium","push","offer","photos","users","reports",
+  "messages","vip","official"];
 let myRole = "main";
 let myPerms = Object.fromEntries(PERMS.map(k=>[k,true]));
 const can = p => myRole === "main" || myPerms[p] === true;
 const TAB_PERM = {users:"users", photos:"photos", verify:"verification",
-  reports:"reports", deletes:"reports", offer:"offer", push:"push"};
+  reports:"reports", messages:"messages", deletes:"reports", push:"push"};
 function tabAllowed(tab){
   if(tab === "log" || tab === "subadmins") return myRole === "main";
+  // Offer tab: Launching/plans/referral ke liye "offer", Official ke liye
+  // "official", VIP ke liye "vip" — teeno mein se koi ek ho toh tab dikhe.
+  if(tab === "offer") return can("offer") || can("official") || can("vip");
   return !TAB_PERM[tab] || can(TAB_PERM[tab]);
 }
 function applyTabVisibility(){
@@ -297,6 +317,37 @@ hi:{
  noPendingVerify:"Pending verification nahi hai. 🎉",
  verifyRejectDefault:"Selfie saaf nahi hai, dobara try karo",
  reportsInboxH:"🚩 Reports Inbox ({n})", lookFirst:"⚠️ Pehle dekho",
+ messagesTab:"Messages", messagesH:"💬 Messages — Bagad Billa - Official ({n})",
+ messagesNote:"Users ne Bagad Billa - Official chat mein jo message bheje hain, woh yahan dikhte hain. Sensitive message wale user sabse upar aate hain.",
+ messagesNoReply:"🚫 Admin yahan reply nahi de sakta — sirf message padh sakte ho, reply ka koi option nahi hai.",
+ messagesEmpty:"Abhi kisi user ne Bagad Billa - Official ko message nahi bheja.",
+ messagesThLast:"Aakhri message", messagesThWhen:"Samay", messagesThUnread:"Bina padhe",
+ messagesUnread:"{n} bina padhe", messagesTotal:"Kul {n} message",
+ messagesSensitive:"⚠️ Sensitive", messagesSensitiveTag:"⚠️ Sensitive message",
+ messagesBack:"← Messages list par wapas", messagesMarkRead:"✓ Padha mark karo",
+ messagesMarked:"Padha mark ho gaya ✓ ({n} message)", messagesAllRead:"Sab padha hua hai ✓",
+ messagesUnreadTag:"Bina padha", messagesReadAt:"Padha: {d}",
+ messagesRefresh:"🔄 Dobara dekho", messagesLoading:"Messages aa rahe hain…",
+ messagesThreadEmpty:"Is user ka koi message nahi hai.",
+ messagesSqlMissing:"Messages ka backend SQL abhi Run nahi hua hai. Woh SQL Supabase SQL Editor mein Run karo, uske baad ye tab chalega.",
+ msgOfferH:"🎁 Is user ko offer do",
+ msgOfferNote:"Ye offer sirf isi user ko jayega — {name} ({code}). Official offer uske Bagad Billa - Official inbox mein aur VIP offer uske VIP inbox mein dikhega. Reply nahi jayega, sirf offer jayega.",
+ msgOfferKindL:"Offer kis type ka hai",
+ msgOfferKindOfficial:"📩 Official offer", msgOfferKindVip:"👑 VIP offer",
+ msgOfferOfficialWord:"Official", msgOfferVipWord:"VIP",
+ msgOfferTitleL:"Offer ka naam (title)", msgOfferTitlePh:"Jaise: Sirf tumhare liye — 7 din Premium",
+ msgOfferMessageL:"Message (user ko uske inbox mein dikhega)", msgOfferMessagePh:"Jaise: Tumne message kiya, isliye sirf tumhare liye ye khaas offer 🎁 Claim dabao aur maze karo!",
+ msgOfferTermsL:"Terms & Conditions", msgOfferTermsPh:"Jaise: Ek user sirf ek baar claim kar sakta hai. Offer khatam hone ke baad claim nahi hoga.",
+ msgOfferPriceL:"Keemat (₹)", msgOfferPricePh:"Keemat ₹, jaise 99 (₹0 = muft)",
+ msgOfferDaysL:"Premium din", msgOfferDaysPh:"Din, jaise 7 (Official par 0 = sirf message)",
+ msgOfferStartsL:"Shuru date-time", msgOfferEndsL:"Akhir date-time (iske baad claim band)",
+ msgOfferPayNote:"💰 Keemat ka note: ₹0 rakha toh user muft mein claim kar lega. Keemat ₹0 se zyada rakhi toh abhi Play Billing juda nahi hai, isliye payment aane tak user ko claim par “payment jald aa raha hai” wala raasta dikhega — premium turant nahi milega.",
+ msgOfferSendBtn:"🎁 Is user ko offer bhejo", msgOfferSending:"Offer bhej rahe hain… ruko",
+ msgOfferConfirm:"Pakka bhejein? {kind} offer sirf {name} ({code}) ko jayega. Keemat ₹{p} · {d} din Premium.\n\n{title}",
+ msgOfferConfirmMsgOnly:"Pakka bhejein? {kind} offer sirf {name} ({code}) ko jayega. Keemat ₹{p} · sirf message, premium nahi.\n\n{title}",
+ msgOfferSent:"{kind} offer bhej diya 🎁 {name} ko uske {kind} inbox mein dikhega. Keemat ₹{p}.",
+ msgOfferInvalid:"Naam kam se kam 2 akshar, message zaroor likho, keemat ₹0 ya usse zyada (poora number), Official par premium din 0 se 3650 aur VIP par 1 se 3650, shuru aur akhir date-time dono bharo (akhir wali shuru se baad ki ho).",
+ msgOfferSqlMissing:"Is user ko offer dene ka backend SQL (admin_send_offer_to_user) abhi Run nahi hua hai. Woh SQL Supabase SQL Editor mein Run karo, uske baad ye offer chalega.",
  sensitiveH:"⚠️ Sensitive words — sabse pehle ({n})", noSensitive:"Is group mein kuch nahi hai.",
  restH:"Baaki reports ({n})", noRest:"Baaki reports nahi hain.",
  reportBanConfirm:"Reported user ko ban karein?", reportDismissConfirm:"Report dismiss karein?",
@@ -422,7 +473,7 @@ hi:{
  lifetimeWord:"Lifetime", daysWord:"din",
  createConfirm:"Naya offer banayein? Ye app ke paywall mein dikhne lagega.",
  updateConfirm:"Is offer ki keemat badlein? App mein nayi keemat dikhne lagegi.",
- colWhen:"Kab", colAction:"Action", colTarget:"Kis par", colDetail:"Detail",
+ colWhen:"Kab", colWho:"Kisne kiya", colAction:"Action", colTarget:"Kis par", colDetail:"Detail",
  logEmpty:"Abhi log khaali hai.",
  pushH:"🔔 Push Notification bhejo",
  pushNote:"Sirf permission diye hue users ko jayega. Din mein max 2 marketing notification, raat 11 se subah 8 baje (IST) tak nahi, jhootha message bilkul nahi — ye rules database mein pakke hain.",
@@ -455,6 +506,7 @@ hi:{
  subAdminsTab:"👥 Sub-Admins", mainAdminWord:"Main Admin", subAdminWord:"Sub-Admin",
  perm_verification:"Verification", perm_premium:"Premium", perm_push:"Push Notification",
  perm_offer:"Offer", perm_photos:"Photos", perm_users:"Users details (show)", perm_reports:"Reports",
+ perm_messages:"Messages", perm_vip:"VIP Offers", perm_official:"Official Offer",
  subAdminsH:"👥 Sub-Admins", subAdminsNote:"Sirf Main Admin sub-admin bana sakta hai, block/suspend kar sakta hai aur har sub-admin ki permission kabhi bhi on/off kar sakta hai. Permission OFF wala hissa sub-admin ko dikhega hi nahi aur backend bhi rok dega. Sub-admin ka panel white colour mein khulega.",
  newSubH:"➕ Naya sub-admin banao", subEmailL:"Sub-admin ka email", subPassL:"Password (kam se kam 8 akshar)",
  subPermsL:"Permissions chuno (baad mein kabhi bhi badal sakte ho)",
@@ -471,6 +523,21 @@ hi:{
  subUnblockedDone:"Sub-admin wapas chalu ho gaya.",
  subPermsSaveBtn:"Permissions save karo", subPermsSaved:"Permissions badal gayi ✅ Agli baar panel khulte hi laagu hongi.",
  subSqlMissing:"Sub-admin system ke liye pehle backend-sub-admins.sql Supabase SQL Editor mein Run karo. Uske baad ye tab chalega.",
+ subCatL:"Category / Tag (sirf pehchan ke liye)", subCatNone:"Koi tag nahi",
+ subCatCustom:"Apna tag likho…", subCatCustomL:"Apna tag",
+ subCatCustomPh:"Jaise: Support, Sales, HR",
+ subCatNote:"Tag sirf pehchan ke liye hai — tag chunne se koi permission apne aap ON nahi hogi. Permission tick se hi milegi.",
+ subCatSaveBtn:"Tag save karo", subCatSaved:"Tag save ho gaya ✅", subCatRemoved:"Tag hata diya ✅",
+ subCatEmptyCustom:"Apna tag likho, ya dropdown se Koi tag nahi / koi ready tag chuno.",
+ subCatSqlMissing:"Naam/tag wala hissa abhi backend mein nahi aaya hai. Naam/category wala SQL Supabase mein Run karne ke baad naam aur tag dikhne aur badalne lagenge. Tab tak sub-admin banana aur permission waise hi chalenge.",
+ subCreatedTagFail:"Sub-admin ban gaya ✅, par tag nahi laga. Naam/category wala SQL Supabase mein Run karo, phir list se tag laga dena.",
+ subCatFail:"Tag save nahi hua. Agar naam/category wala SQL abhi Run nahi hua hai, toh pehle woh Run karo.",
+ subNameL:"Sub-admin ka naam (zaroori)", subNamePh:"Jaise: Rahul, Priya",
+ subNameEmpty:"Sub-admin ka naam likho — naam zaroori hai.",
+ subNameSaveBtn:"Naam save karo", subNameSaved:"Naam save ho gaya ✅",
+ subNameFail:"Naam save nahi hua. Agar naam/category wala SQL abhi Run nahi hua hai, toh pehle woh Run karo.",
+ subCreatedNameFail:"Sub-admin ban gaya ✅, par naam save nahi hua. Naam/category wala SQL Supabase mein Run karo, phir list se naam laga dena.",
+ subCreatedNameTagFail:"Sub-admin ban gaya ✅, par naam aur tag save nahi hue. Naam/category wala SQL Supabase mein Run karo, phir list se naam aur tag laga dena.",
  subCreatedAt:"Bana", lastLoginWord:"Last login",
  pushStatus:{sending:"Bhej rahe hain…",sent:"Bhej diya",partial:"Kuch gaya, kuch fail",failed:"Fail ho gaya"},
  status:{pending:"Pending",approved:"Approved",rejected:"Rejected",revoked:"Revoked",active:"Active",cancelled:"Cancelled",open:"Open",reviewing:"Reviewing",actioned:"Actioned",dismissed:"Dismissed",expired:"Expired"},
@@ -549,6 +616,37 @@ en:{
  noPendingVerify:"No pending verification. 🎉",
  verifyRejectDefault:"The selfie is not clear, please try again",
  reportsInboxH:"🚩 Reports Inbox ({n})", lookFirst:"⚠️ Look first",
+ messagesTab:"Messages", messagesH:"💬 Messages — Bagad Billa - Official ({n})",
+ messagesNote:"Messages users sent in the Bagad Billa - Official chat appear here. Users with sensitive messages come first.",
+ messagesNoReply:"🚫 The admin cannot reply here — you can only read messages, there is no reply option.",
+ messagesEmpty:"No user has messaged Bagad Billa - Official yet.",
+ messagesThLast:"Last message", messagesThWhen:"Time", messagesThUnread:"Unread",
+ messagesUnread:"{n} unread", messagesTotal:"{n} messages in total",
+ messagesSensitive:"⚠️ Sensitive", messagesSensitiveTag:"⚠️ Sensitive message",
+ messagesBack:"← Back to Messages list", messagesMarkRead:"✓ Mark as read",
+ messagesMarked:"Marked as read ✓ ({n} messages)", messagesAllRead:"All read ✓",
+ messagesUnreadTag:"Unread", messagesReadAt:"Read: {d}",
+ messagesRefresh:"🔄 Refresh", messagesLoading:"Loading messages…",
+ messagesThreadEmpty:"This user has no messages.",
+ messagesSqlMissing:"The Messages backend SQL has not been run yet. Run that SQL in the Supabase SQL Editor, then this tab will work.",
+ msgOfferH:"🎁 Give an offer to this user",
+ msgOfferNote:"This offer will go only to this user — {name} ({code}). An Official offer shows in their Bagad Billa - Official inbox and a VIP offer in their VIP inbox. No reply will be sent, only the offer.",
+ msgOfferKindL:"What type of offer is it",
+ msgOfferKindOfficial:"📩 Official offer", msgOfferKindVip:"👑 VIP offer",
+ msgOfferOfficialWord:"Official", msgOfferVipWord:"VIP",
+ msgOfferTitleL:"Offer name (title)", msgOfferTitlePh:"For example: Just for you — 7 days Premium",
+ msgOfferMessageL:"Message (shown to the user in their inbox)", msgOfferMessagePh:"For example: You messaged us, so this special offer is only for you 🎁 Tap Claim and enjoy!",
+ msgOfferTermsL:"Terms & Conditions", msgOfferTermsPh:"For example: One user can claim only once. No claim after the offer ends.",
+ msgOfferPriceL:"Price (₹)", msgOfferPricePh:"Price ₹, for example 99 (₹0 = free)",
+ msgOfferDaysL:"Premium days", msgOfferDaysPh:"Days, for example 7 (0 on Official = message only)",
+ msgOfferStartsL:"Start date-time", msgOfferEndsL:"End date-time (claims stop after this)",
+ msgOfferPayNote:"💰 Price note: At ₹0 the user can claim for free. Above ₹0, Play Billing is not connected yet, so until payment arrives the user will see a “payment coming soon” path on claim — premium will not be given instantly.",
+ msgOfferSendBtn:"🎁 Send offer to this user", msgOfferSending:"Sending the offer… wait",
+ msgOfferConfirm:"Send for sure? This {kind} offer will go only to {name} ({code}). Price ₹{p} · {d} days Premium.\n\n{title}",
+ msgOfferConfirmMsgOnly:"Send for sure? This {kind} offer will go only to {name} ({code}). Price ₹{p} · message only, no premium.\n\n{title}",
+ msgOfferSent:"{kind} offer sent 🎁 {name} will see it in their {kind} inbox. Price ₹{p}.",
+ msgOfferInvalid:"Keep the name at least 2 characters, write a message, price ₹0 or more (a whole number), premium days 0 to 3650 for Official and 1 to 3650 for VIP, and fill both start and end date-time (end after start).",
+ msgOfferSqlMissing:"The backend SQL for giving an offer to this user (admin_send_offer_to_user) has not been run yet. Run that SQL in the Supabase SQL Editor, then this offer will work.",
  sensitiveH:"⚠️ Sensitive words — first ({n})", noSensitive:"Nothing in this group.",
  restH:"Other reports ({n})", noRest:"No other reports.",
  reportBanConfirm:"Ban the reported user?", reportDismissConfirm:"Dismiss this report?",
@@ -674,7 +772,7 @@ en:{
  lifetimeWord:"Lifetime", daysWord:"days",
  createConfirm:"Create this new offer? It will start showing on the app paywall.",
  updateConfirm:"Change this offer's price? The new price will start showing in the app.",
- colWhen:"When", colAction:"Action", colTarget:"Target", colDetail:"Detail",
+ colWhen:"When", colWho:"Done by", colAction:"Action", colTarget:"Target", colDetail:"Detail",
  logEmpty:"The log is empty for now.",
  pushH:"🔔 Send a Push Notification",
  pushNote:"It only goes to users who gave permission. Maximum 2 marketing notifications a day, never between 11 pm and 8 am IST, and never a false message — these rules are locked in the database.",
@@ -707,6 +805,7 @@ en:{
  subAdminsTab:"👥 Sub-Admins", mainAdminWord:"Main Admin", subAdminWord:"Sub-Admin",
  perm_verification:"Verification", perm_premium:"Premium", perm_push:"Push Notification",
  perm_offer:"Offer", perm_photos:"Photos", perm_users:"Users details (show)", perm_reports:"Reports",
+ perm_messages:"Messages", perm_vip:"VIP Offers", perm_official:"Official Offer",
  subAdminsH:"👥 Sub-Admins", subAdminsNote:"Only the Main Admin can create sub-admins, block/suspend them and turn each sub-admin's permissions on or off at any time. A section whose permission is OFF will not show to the sub-admin, and the backend will block it too. The sub-admin panel opens in white.",
  newSubH:"➕ Create a new sub-admin", subEmailL:"Sub-admin email", subPassL:"Password (at least 8 characters)",
  subPermsL:"Choose permissions (you can change them any time later)",
@@ -723,6 +822,21 @@ en:{
  subUnblockedDone:"Sub-admin reactivated.",
  subPermsSaveBtn:"Save permissions", subPermsSaved:"Permissions changed ✅ They apply the next time the panel opens.",
  subSqlMissing:"For the sub-admin system, first run backend-sub-admins.sql in the Supabase SQL Editor. Then this tab will work.",
+ subCatL:"Category / Tag (for identification only)", subCatNone:"No tag",
+ subCatCustom:"Write your own tag…", subCatCustomL:"Your own tag",
+ subCatCustomPh:"E.g. Support, Sales, HR",
+ subCatNote:"The tag is only for identification — choosing a tag will not turn any permission ON by itself. Permissions come only from the ticks.",
+ subCatSaveBtn:"Save tag", subCatSaved:"Tag saved ✅", subCatRemoved:"Tag removed ✅",
+ subCatEmptyCustom:"Write your own tag, or choose No tag / a ready tag from the dropdown.",
+ subCatSqlMissing:"The name/tag part has not reached the backend yet. After you run the name/category SQL in Supabase, names and tags will show and can be changed. Until then, creating sub-admins and permissions work as before.",
+ subCreatedTagFail:"Sub-admin created ✅, but the tag was not applied. Run the name/category SQL in Supabase, then apply the tag from the list.",
+ subCatFail:"The tag was not saved. If the name/category SQL has not been run yet, run it first.",
+ subNameL:"Sub-admin name (required)", subNamePh:"E.g. Rahul, Priya",
+ subNameEmpty:"Write the sub-admin's name — the name is required.",
+ subNameSaveBtn:"Save name", subNameSaved:"Name saved ✅",
+ subNameFail:"The name was not saved. If the name/category SQL has not been run yet, run it first.",
+ subCreatedNameFail:"Sub-admin created ✅, but the name was not saved. Run the name/category SQL in Supabase, then add the name from the list.",
+ subCreatedNameTagFail:"Sub-admin created ✅, but the name and tag were not saved. Run the name/category SQL in Supabase, then add the name and tag from the list.",
  subCreatedAt:"Created", lastLoginWord:"Last login",
  pushStatus:{sending:"Sending…",sent:"Sent",partial:"Partly sent, partly failed",failed:"Failed"},
  status:{pending:"Pending",approved:"Approved",rejected:"Rejected",revoked:"Revoked",active:"Active",cancelled:"Cancelled",open:"Open",reviewing:"Reviewing",actioned:"Actioned",dismissed:"Dismissed",expired:"Expired"},
@@ -754,6 +868,7 @@ function applyLang(){
   $("q").placeholder = t("searchPh");
   $("qFilter").options[0].textContent = t("filterAll");
   $("searchBtn").textContent = t("searchBtn");
+  $("messagesTabLabel").textContent = t("messagesTab");
   if(whoEmail) $("who").textContent = whoText();
 }
 function setLang(l){
@@ -761,8 +876,13 @@ function setLang(l){
   offerMenuItems = []; // dropdown ke naam nayi language mein banein
   applyLang(); clearMsg();
   if(!$("app").classList.contains("hide")){
-    show(currentTab);
-    if(currentTab==="users" && currentUser) openUser(currentUser.user_id);
+    if(currentTab==="messages" && currentMessageUser){
+      loadMessageThread(currentMessageUser.user_id)
+        .catch(e=>msg(t("errorPrefix") + e.message));
+    }else{
+      show(currentTab);
+      if(currentTab==="users" && currentUser) openUser(currentUser.user_id);
+    }
   }
 }
 
@@ -811,6 +931,7 @@ async function enter(){
   $("login").classList.add("hide"); $("reset").classList.add("hide"); $("app").classList.remove("hide");
   whoEmail = session.user.email || ""; $("who").textContent = whoText();
   applyTabVisibility();
+  refreshMessagesBadge();
   show("dash");
 }
 function show(t){
@@ -820,10 +941,10 @@ function show(t){
   closeOfferMenu();
   $("settingsMenuBtn").classList.toggle("on", ["log","subadmins","settings"].includes(t));
   document.querySelectorAll("#settingsMenu button").forEach(b=>b.classList.toggle("on", b.dataset.settingsT===t));
-  ["dash","users","photos","verify","reports","deletes","offer","push","log","subadmins","settings"].forEach(x=>$("tab-"+x).classList.toggle("hide", x!==t));
+  ["dash","users","photos","verify","reports","messages","deletes","offer","push","log","subadmins","settings"].forEach(x=>$("tab-"+x).classList.toggle("hide", x!==t));
   clearMsg();
   ({dash:loadDash, users:loadUsers, photos:loadPhotos, verify:loadVerify,
-    reports:loadReports, deletes:loadDeletes, offer:loadOffer, push:loadPush, log:loadLog,
+    reports:loadReports, messages:loadMessages, deletes:loadDeletes, offer:loadOffer, push:loadPush, log:loadLog,
     subadmins:loadSubAdmins, settings:loadSettings}[t] || (()=>{}))()
     .catch(e=>msg(t("errorPrefix") + e.message + t("fnMissing")));
 }
@@ -1108,6 +1229,234 @@ async function reviewReport(id, ban, actioned){
     p_actioned:!!actioned});
   loadReports();
 }
+// Messages: user Bagad Billa - Official chat mein message bhejta hai,
+// woh yahan dikhta hai. Admin SIRF padhta hai — reply ka koi option
+// nahi hai. Permission alag "messages" wali hai (backend bhi wahi check
+// karta hai) — Reports permission se Messages nahi khulta. Padha mark
+// MANUAL hai: thread khulne se apne aap padha
+// nahi hota, "Padha mark karo" dabana padta hai — galti se khul jaye
+// toh bhi badge bana rehta hai.
+// Thread ke neeche usi ek user ko offer dene ka hissa hai (Official ya
+// VIP, keemat admin tay karta hai) — Official chunav sirf "official"
+// permission par, VIP chunav sirf "vip" permission par; dono na hon toh
+// poora hissa gayab. Main Admin ko hamesha sab dikhta hai. Backend
+// admin_send_offer_to_user bhi kind ke hisaab se wahi permission check
+// karta hai aur Admin Log mein likhta hai. Reply phir bhi nahi.
+let messagesRows=[], currentMessageUser=null;
+const bbmCode = c => (c===null || c===undefined || c==="")
+  ? "—" : (/^BBM-/i.test(String(c)) ? String(c) : "BBM-" + c);
+async function refreshMessagesBadge(){
+  const badge = $("messagesUnreadBadge");
+  if(!badge) return;
+  if(!can("messages")){ badge.classList.add("hide"); return; }
+  try{
+    const count = Number(await rpc("admin_official_messages_unread")) || 0;
+    badge.textContent = count > 99 ? "99+" : String(count);
+    badge.classList.toggle("hide", count <= 0);
+  }catch(e){ badge.classList.add("hide"); /* SQL Run na hua ho toh badge chhupa */ }
+}
+function messagesSqlCard(e, back){
+  return `<div class="card"><h2>${t("messagesH",{n:0})}</h2>
+    ${back?`<button class="ghost" onclick="loadMessages()">${t("messagesBack")}</button>`:""}
+    <p>⚠️ ${t("messagesSqlMissing")}</p>
+    <p class="muted small">${esc(e.message||"")}</p></div>`;
+}
+async function loadMessages(){
+  if(!can("messages")){ $("tab-messages").innerHTML = ""; return; }
+  currentMessageUser = null;
+  $("tab-messages").innerHTML =
+    `<div class="card"><h2>${t("messagesH",{n:0})}</h2>
+     <p class="muted">${t("messagesLoading")}</p></div>`;
+  let rows;
+  try{ rows = await rpc("admin_official_messages"); }
+  catch(e){
+    $("messagesUnreadBadge").classList.add("hide");
+    $("tab-messages").innerHTML = messagesSqlCard(e, false);
+    return;
+  }
+  messagesRows = Array.isArray(rows) ? rows : [];
+  refreshMessagesBadge();
+  const preview = r => {
+    const body = String(r.last_message ?? "");
+    return body ? esc(body.length > 160 ? body.slice(0,160) + "…" : body) : "—";
+  };
+  $("tab-messages").innerHTML = `<div class="card">
+    <h2>${t("messagesH",{n:messagesRows.length})}</h2>
+    <p class="muted small">${t("messagesNote")}</p>
+    <p><span class="badge red">${t("messagesNoReply")}</span></p>
+    <button class="ghost" onclick="loadMessages()">${t("messagesRefresh")}</button>
+    ${messagesRows.length
+      ? `<table><tr><th>${t("thUser")}</th><th>${t("messagesThLast")}</th>
+           <th>${t("messagesThWhen")}</th><th>${t("messagesThUnread")}</th></tr>` +
+        messagesRows.map(r=>`<tr class="click" onclick="openMessageThread('${r.user_id}')">
+          <td><b>${esc(r.display_name || "—")}</b><br>
+            <span class="badge">${esc(bbmCode(r.bbm_code))}</span>
+            ${r.has_sensitive?`<span class="badge red">${t("messagesSensitive")}</span>`:""}</td>
+          <td class="msg-preview">${preview(r)}</td>
+          <td class="small">${dt(r.last_at)}
+            <div class="muted small">${esc(t("messagesTotal",{n:r.total_count ?? 0}))}</div></td>
+          <td>${Number(r.unread_count) > 0
+            ? `<span class="badge pink">${esc(t("messagesUnread",{n:r.unread_count}))}</span>`
+            : `<span class="muted small">${t("messagesAllRead")}</span>`}</td>
+        </tr>`).join("") + "</table>"
+      : `<p class="muted">${t("messagesEmpty")}</p>`}
+  </div>`;
+}
+async function openMessageThread(userId){
+  if(!can("messages")) return;
+  const row = messagesRows.find(r=>r.user_id===userId);
+  if(row) currentMessageUser = row;
+  else if(!currentMessageUser || currentMessageUser.user_id!==userId)
+    currentMessageUser = {user_id:userId};
+  await loadMessageThread(userId);
+}
+async function loadMessageThread(userId){
+  if(!can("messages")){ $("tab-messages").innerHTML = ""; return; }
+  const u = currentMessageUser || {user_id:userId};
+  const head = `<button class="ghost" onclick="loadMessages()">${t("messagesBack")}</button>
+    <h2>💬 ${esc(u.display_name || "—")}
+      <span class="badge">${esc(bbmCode(u.bbm_code))}</span></h2>
+    <p><span class="badge red">${t("messagesNoReply")}</span></p>`;
+  $("tab-messages").innerHTML =
+    `<div class="card">${head}<p class="muted">${t("messagesLoading")}</p></div>`;
+  let rows;
+  try{ rows = await rpc("admin_official_message_thread",{p_user_id:userId}); }
+  catch(e){ $("tab-messages").innerHTML = messagesSqlCard(e, true); return; }
+  rows = Array.isArray(rows) ? rows : [];
+  const unread = rows.filter(r=>!r.read_at).length;
+  $("tab-messages").innerHTML = `<div class="card">${head}
+    <div class="row" style="align-items:center">
+      <button id="markReadBtn" class="green" ${unread?"":"disabled"}
+        onclick="markMessageThreadRead('${userId}')">${t("messagesMarkRead")}</button>
+      <span class="muted small">${unread
+        ? esc(t("messagesUnread",{n:unread})) : t("messagesAllRead")}</span>
+    </div>
+    ${rows.length ? rows.map(r=>`<div class="chat-msg${r.is_sensitive?" sensitive":""}${r.read_at?"":" unread"}">
+        <div class="chat-body">${esc(r.body ?? "")}</div>
+        <div class="muted small">${dt(r.created_at)}
+          ${r.is_sensitive?` · <span class="badge red">${t("messagesSensitiveTag")}</span>`:""}
+          ${r.read_at ? " · " + esc(t("messagesReadAt",{d:dt(r.read_at)}))
+                      : ` · <span class="badge yellow">${t("messagesUnreadTag")}</span>`}
+        </div></div>`).join("")
+      : `<p class="muted">${t("messagesThreadEmpty")}</p>`}
+    ${messageOfferHtml(userId, u)}
+  </div>`;
+}
+// Isi user ko offer: Official chunav sirf can("official") par, VIP chunav
+// sirf can("vip") par; dono permission na hon toh ye hissa dikhta hi nahi.
+function messageOfferHtml(userId, u){
+  if(!can("official") && !can("vip")) return "";
+  const now = new Date(), week = new Date(now.getTime() + 7*24*60*60*1000);
+  return `<div class="msg-offer">
+    <h3>${t("msgOfferH")}</h3>
+    <p class="muted small">${esc(t("msgOfferNote",
+      {name:u.display_name || "—", code:bbmCode(u.bbm_code)}))}</p>
+    <div class="row">
+      <div style="flex:1;min-width:170px"><label class="small muted">${t("msgOfferKindL")}</label>
+        <select id="msg-offer-kind">
+          ${can("official") ? `<option value="official">${t("msgOfferKindOfficial")}</option>` : ""}
+          ${can("vip") ? `<option value="vip">${t("msgOfferKindVip")}</option>` : ""}
+        </select></div>
+      <div style="flex:2;min-width:220px"><label class="small muted">${t("msgOfferTitleL")}</label>
+        <input id="msg-offer-title" maxlength="120" placeholder="${esc(t("msgOfferTitlePh"))}"></div>
+    </div>
+    <label class="small muted">${t("msgOfferMessageL")}</label>
+    <textarea id="msg-offer-message" rows="3" maxlength="1000" placeholder="${esc(t("msgOfferMessagePh"))}"></textarea>
+    <label class="small muted">${t("msgOfferTermsL")}</label>
+    <textarea id="msg-offer-terms" rows="3" maxlength="2000" placeholder="${esc(t("msgOfferTermsPh"))}"></textarea>
+    <div class="row">
+      <div style="flex:1;min-width:150px"><label class="small muted">${t("msgOfferPriceL")}</label>
+        <input id="msg-offer-price" type="number" min="0" step="1" placeholder="${esc(t("msgOfferPricePh"))}"></div>
+      <div style="flex:1;min-width:150px"><label class="small muted">${t("msgOfferDaysL")}</label>
+        <input id="msg-offer-days" type="number" min="0" max="3650" step="1" placeholder="${esc(t("msgOfferDaysPh"))}"></div>
+      <div style="flex:1;min-width:190px"><label class="small muted">${t("msgOfferStartsL")}</label>
+        <input id="msg-offer-starts" type="datetime-local" value="${ooLocalInput(now)}"></div>
+      <div style="flex:1;min-width:190px"><label class="small muted">${t("msgOfferEndsL")}</label>
+        <input id="msg-offer-ends" type="datetime-local" value="${ooLocalInput(week)}"></div>
+    </div>
+    <p class="muted small">${t("msgOfferPayNote")}</p>
+    <button id="msg-offer-send-btn" class="green"
+      onclick="sendMessageUserOffer('${esc(userId)}')">${t("msgOfferSendBtn")}</button>
+  </div>`;
+}
+async function sendMessageUserOffer(userId){
+  const btn = $("msg-offer-send-btn");
+  if(!btn || btn.disabled) return;
+  const kind = $("msg-offer-kind")?.value;
+  // Kind ke hisaab se permission: Official = "official", VIP = "vip".
+  if(!((kind === "official" && can("official")) ||
+       (kind === "vip" && can("vip")))) return;
+  const title = $("msg-offer-title").value.trim();
+  const message = $("msg-offer-message").value.trim();
+  const terms = $("msg-offer-terms").value.trim();
+  const priceRaw = $("msg-offer-price").value.trim();
+  const price = Number(priceRaw);
+  const daysRaw = $("msg-offer-days").value.trim();
+  const days = Number(daysRaw);
+  const starts = $("msg-offer-starts").value, ends = $("msg-offer-ends").value;
+  const minDays = kind === "vip" ? 1 : 0;
+  if(!["official","vip"].includes(kind) || title.length < 2 || !message ||
+     priceRaw === "" || !Number.isInteger(price) || price < 0 ||
+     daysRaw === "" || !Number.isInteger(days) ||
+     !(days >= minDays && days <= 3650) || !starts || !ends ||
+     !(new Date(ends) > new Date(starts))){
+    msg(t("msgOfferInvalid")); return;
+  }
+  const u = (currentMessageUser && currentMessageUser.user_id === userId)
+    ? currentMessageUser : {user_id:userId};
+  const kindWord = t(kind === "vip" ? "msgOfferVipWord" : "msgOfferOfficialWord");
+  const inr = n => Number(n).toLocaleString("en-IN");
+  const confirmText = days > 0
+    ? t("msgOfferConfirm",{kind:kindWord, name:u.display_name || "—",
+        code:bbmCode(u.bbm_code), p:inr(price), d:days, title:title})
+    : t("msgOfferConfirmMsgOnly",{kind:kindWord, name:u.display_name || "—",
+        code:bbmCode(u.bbm_code), p:inr(price), title:title});
+  if(!confirm(confirmText)) return;
+  btn.disabled = true; btn.textContent = t("msgOfferSending");
+  let res;
+  try{
+    res = await rpc("admin_send_offer_to_user",{
+      p_user_id:userId, p_kind:kind, p_title:title, p_message:message,
+      p_terms:terms || null, p_price_rupees:price, p_premium_days:days,
+      p_starts_at:new Date(starts).toISOString(),
+      p_ends_at:new Date(ends).toISOString()});
+  }catch(e){
+    btn.disabled = false; btn.textContent = t("msgOfferSendBtn");
+    const missing = /admin_send_offer_to_user|schema cache|function/i.test(e.message);
+    msg(t("errorPrefix") + e.message + (missing ? "\n\n" + t("msgOfferSqlMissing") : ""));
+    return;
+  }
+  if(res && res.ok === false){
+    btn.disabled = false; btn.textContent = t("msgOfferSendBtn");
+    msg(t("errorPrefix") + (res.reason || res.message || ""));
+    return;
+  }
+  const sentKind = (res && ["official","vip"].includes(res.kind)) ? res.kind : kind;
+  const sentPrice = (res && Number.isFinite(Number(res.price_rupees)))
+    ? Number(res.price_rupees) : price;
+  await loadMessageThread(userId);
+  msg(t("msgOfferSent",{
+    kind:t(sentKind === "vip" ? "msgOfferVipWord" : "msgOfferOfficialWord"),
+    name:u.display_name || "—", p:inr(sentPrice)}));
+}
+async function markMessageThreadRead(userId){
+  if(!can("messages")) return;
+  const btn = $("markReadBtn");
+  if(btn) btn.disabled = true;
+  let res;
+  try{ res = await rpc("admin_mark_official_messages_read",{p_user_id:userId}); }
+  catch(e){
+    if(btn) btn.disabled = false;
+    msg(t("errorPrefix") + e.message + "\n\n" + t("messagesSqlMissing"));
+    return;
+  }
+  const marked = (res && res.marked !== undefined) ? res.marked : 0;
+  const row = messagesRows.find(r=>r.user_id===userId);
+  if(row) row.unread_count = 0;
+  await loadMessageThread(userId);
+  refreshMessagesBadge();
+  msg(t("messagesMarked",{n:marked}));
+}
 // Delete Requests: data-delete (24 ghante review) sabse upar backend
 // order se aata hai. Data delete/restore sirf Main Admin — backend
 // bhi yahi check karta hai, yahan sirf button chhupaya hai.
@@ -1193,6 +1542,17 @@ function readOffer(prefix, actualOptional){
 // naamon ki list neeche khulti hai; naam chunne par list band ho jati hai
 // aur sirf wahi offer ka hissa dikhta hai.
 let selectedOfferKey = "launching";
+// Offer dropdown ka kaun sa hissa kis permission se khulta hai:
+// Official = "official", VIP = "vip", baaki sab (Launching/plans/
+// referral/Naya offer) = "offer".
+function offerKeyAllowed(key){
+  if(key === "official") return can("official");
+  if(key === "vip") return can("vip");
+  return can("offer");
+}
+function defaultOfferKey(){
+  return can("offer") ? "launching" : can("official") ? "official" : "vip";
+}
 let offerMenuItems = [];
 let selectOfferName = null;
 let offersById = {};
@@ -1225,13 +1585,14 @@ async function toggleOfferMenu(event){
   if(!menu.classList.contains("hide")){ closeOfferMenu(); return; }
   // Pehle jo naam pata hain woh dikhao, phir backend se taaza naam lao.
   if(!offerMenuItems.length)
-    offerMenuItems = [{key:"official", label:esc(t("ooMenu"))},
-                      ...(can("offer") ? [{key:"vip", label:esc(t("vipMenu"))}] : []),
-                      {key:"launching", label:"🎉 " + esc(t("offerCard"))},
-                      {key:"referral", label:esc(t("refMenu"))}];
+    offerMenuItems = [...(can("official") ? [{key:"official", label:esc(t("ooMenu"))}] : []),
+                      ...(can("vip") ? [{key:"vip", label:esc(t("vipMenu"))}] : []),
+                      ...(can("offer") ? [{key:"launching", label:"🎉 " + esc(t("offerCard"))},
+                                          {key:"referral", label:esc(t("refMenu"))}] : [])];
   renderOfferMenu();
   menu.classList.remove("hide");
   $("offerTabBtn").setAttribute("aria-expanded", "true");
+  if(!can("offer")) return; // plans/referral ke naam sirf "offer" walon ke liye
   try{
     const data = await rpc("admin_list_offers");
     let ref = referralState;
@@ -1242,27 +1603,31 @@ async function toggleOfferMenu(event){
 }
 function buildOfferMenuItems(data, ref){
   // Naya offer banane ka option sabse upar, baaki offer uske neeche.
-  const items = [{key:"new", label:esc(t("newOfferH"))},
-    {key:"official", label:esc(t("ooMenu"))},
-    // VIP Offers sirf Offer permission walon ko dikhega.
-    ...(can("offer") ? [{key:"vip", label:esc(t("vipMenu"))}] : []),
-    {key:"launching", label:"🎉 " + esc(t("offerCard")),
-     meta: data.offer_active ? "ON" : "OFF"}];
-  (data.offers || []).forEach(o => items.push({
-    key:"off-" + o.id, label:esc(o.name),
-    meta: inr(o.offer_price_inr) + (offPct(o) ? " · " + offPct(o) : "") +
-          " · " + (o.is_active ? "ON" : "OFF")}));
-  items.push({key:"referral", label:esc(t("refMenu")),
-              meta: ref ? (ref.active ? "ON" : "OFF") : ""});
+  const items = [...(can("offer") ? [{key:"new", label:esc(t("newOfferH"))}] : []),
+    // Official Offer sirf "official", VIP Offers sirf "vip" permission par.
+    ...(can("official") ? [{key:"official", label:esc(t("ooMenu"))}] : []),
+    ...(can("vip") ? [{key:"vip", label:esc(t("vipMenu"))}] : []),
+    ...(can("offer") ? [{key:"launching", label:"🎉 " + esc(t("offerCard")),
+     meta: data.offer_active ? "ON" : "OFF"}] : [])];
+  if(can("offer")){
+    (data.offers || []).forEach(o => items.push({
+      key:"off-" + o.id, label:esc(o.name),
+      meta: inr(o.offer_price_inr) + (offPct(o) ? " · " + offPct(o) : "") +
+            " · " + (o.is_active ? "ON" : "OFF")}));
+    items.push({key:"referral", label:esc(t("refMenu")),
+                meta: ref ? (ref.active ? "ON" : "OFF") : ""});
+  }
   return items;
 }
 function pickOffer(key){
+  if(!offerKeyAllowed(key)) return;
   selectedOfferKey = key;
   closeOfferMenu();
   show("offer");
 }
 // Referral card (backend-referral.sql): ON/OFF + din + max claim.
 function referralCard(ref){
+  if(!can("offer")) return "";
   referralState = ref;
   if(!ref) return offerSection(t("refH"),
     `<p class="muted">⚠️ ${t("refSqlMissing")}</p>`);
@@ -1292,11 +1657,13 @@ function referralFields(){
   };
 }
 async function toggleReferral(active){
+  if(!can("offer")) return;
   const f = referralFields();
   await rpc("admin_set_referral",{p_active:active, p_days:f.days, p_max_claims:f.max});
   await loadOffer(); msg(active ? t("refOnDone") : t("refOffDone"));
 }
 async function saveReferral(){
+  if(!can("offer")) return;
   const days = parseInt($("ref-days").value, 10);
   const max = parseInt($("ref-max").value, 10);
   if(!(days >= 1 && days <= 365) || !(max >= 1 && max <= 1000)){
@@ -1344,6 +1711,7 @@ function ooAnimOk(f){
   return f && ["json","svga"].includes(ooExt(f)) && f.size <= 2*1024*1024;
 }
 function ooPickPhoto(input){
+  if(!can("official")) return;
   const f = input.files && input.files[0];
   ooPhotoFile = null; $("oo-photo-preview").innerHTML = "";
   if(!f) return;
@@ -1355,9 +1723,11 @@ function ooPickPhoto(input){
      <button type="button" class="ghost" onclick="ooClearPhoto()">${t("ooRemoveFile")}</button>`;
 }
 function ooClearPhoto(){
+  if(!can("official")) return;
   ooPhotoFile = null; $("oo-photo").value = ""; $("oo-photo-preview").innerHTML = "";
 }
 async function ooPickAnim(input){
+  if(!can("official")) return;
   const f = input.files && input.files[0];
   ooAnimFile = null; ooAnimFormat = null; ooAnimData = null;
   $("oo-anim-preview").innerHTML = "";
@@ -1377,11 +1747,13 @@ async function ooPickAnim(input){
   if(format === "json") ooPlayLottiePreview();
 }
 function ooClearAnim(){
+  if(!can("official")) return;
   ooAnimFile = null; ooAnimFormat = null; ooAnimData = null;
   $("oo-anim").value = ""; $("oo-anim-preview").innerHTML = "";
 }
 // Lottie preview: player sirf tab load hota hai jab JSON chuna jaye.
 function ooPlayLottiePreview(){
+  if(!can("official")) return;
   const play = () => {
     const stage = $("oo-anim-stage");
     if(stage && window.lottie && ooAnimData)
@@ -1395,6 +1767,7 @@ function ooPlayLottiePreview(){
   document.head.appendChild(sc);
 }
 async function ooUpload(file, kind){
+  if(!can("official")) return null;
   const path = "official/" + kind + "-" + Date.now() + "-" +
     Math.random().toString(36).slice(2, 10) + "." + ooExt(file);
   const {error} = await sb.storage.from("official-media")
@@ -1404,6 +1777,7 @@ async function ooUpload(file, kind){
   return path;
 }
 async function officialSection(){
+  if(!can("official")) return "";
   let list = null;
   try{ list = await rpc("admin_official_offers"); }catch(e){ list = null; }
   const head = `<p class="muted">${t("ooDesc")}</p>
@@ -1470,6 +1844,7 @@ async function officialSection(){
     (list.length ? items : `<p class="muted">${t("ooListEmpty")}</p>`));
 }
 async function createOfficialOffer(){
+  if(!can("official")) return;
   const title = $("oo-title").value.trim();
   const message = $("oo-message").value.trim();
   const terms = $("oo-terms").value.trim();
@@ -1510,11 +1885,13 @@ async function createOfficialOffer(){
   await loadOffer(); msg(t("ooSent"));
 }
 async function toggleOfficialOffer(id, active){
+  if(!can("official")) return;
   await rpc("admin_set_official_offer_active",{p_offer_id:id, p_active:active});
   await loadOffer();
   msg(active ? t("ooOnDone") : t("ooOffDone"));
 }
 async function toggleOfficialClaims(id, btn){
+  if(!can("official")) return;
   const box = $("oo-claims-" + id);
   if(!box.classList.contains("hide")){
     box.classList.add("hide"); btn.textContent = t("ooClaimsBtn"); return;
@@ -1551,8 +1928,8 @@ async function toggleOfficialClaims(id, btn){
 // Backend RPC: admin_create_vip_offer / admin_gift_vip /
 // admin_revoke_vip / admin_vip_users / admin_vip_offer_stats.
 // User khoj maujooda Users wali hi hai: admin_users_list.
-// Ye hissa Offer permission se bandha hai (Offer tab hi usi se khulta
-// hai, aur yahan bhi can("offer") check hai).
+// Ye hissa alag "vip" permission se bandha hai: menu, section aur andar
+// ke har function (offer bhejna, gift, revoke) mein can("vip") check hai.
 let vipSpecialUsers = []; // {user_id,name,admin_code,city,gender,is_premium,price}
 let vipGiftUser = null;   // gift/revoke ke liye chuna hua user
 let vipSearchRows = {special:[], gift:[]};
@@ -1569,6 +1946,7 @@ function vipUserLine(u){
     <span class="muted small">${esc(u.area?u.area+", ":"")}${esc(u.city||"")}</span>`;
 }
 function vipSpecialListHtml(){
+  if(!can("vip")) return "";
   if(!vipSpecialUsers.length)
     return `<p class="muted small">${t("vipSpecialEmpty")}</p>`;
   return vipSpecialUsers.map(u => `<div class="card" style="margin:8px 0">
@@ -1582,6 +1960,7 @@ function vipSpecialListHtml(){
     </div></div>`).join("");
 }
 function vipGiftSelectedHtml(){
+  if(!can("vip")) return "";
   return vipGiftUser
     ? `<p>${t("vipSelectedUser")} ${vipUserLine(vipGiftUser)}</p>`
     : `<p class="muted small">${t("vipNoUserPicked")}</p>`;
@@ -1589,6 +1968,7 @@ function vipGiftSelectedHtml(){
 // User khoj: maujooda Users tab wala hi pattern (admin_users_list),
 // BBM code / email / naam / sheher sab chalta hai.
 async function vipSearch(kind){
+  if(!can("vip")) return;
   const q = $(kind === "special" ? "vip-special-q" : "vip-gift-q").value.trim();
   const box = $(kind === "special" ? "vip-special-results" : "vip-gift-results");
   if(!q){ msg(t("vipSearchFirst")); return; }
@@ -1606,6 +1986,7 @@ async function vipSearch(kind){
     : `<p class="muted">${t("vipNoUserFound")}</p>`;
 }
 function vipAddSpecial(id){
+  if(!can("vip")) return;
   if(vipSpecialUsers.some(u => u.user_id === id)){
     msg(t("vipAlreadyAdded")); return;
   }
@@ -1618,14 +1999,17 @@ function vipAddSpecial(id){
   $("vip-special-list").innerHTML = vipSpecialListHtml();
 }
 function vipSetSpecialPrice(id, value){
+  if(!can("vip")) return;
   const u = vipSpecialUsers.find(x => x.user_id === id);
   if(u) u.price = value;
 }
 function vipRemoveSpecial(id){
+  if(!can("vip")) return;
   vipSpecialUsers = vipSpecialUsers.filter(u => u.user_id !== id);
   $("vip-special-list").innerHTML = vipSpecialListHtml();
 }
 function vipPickGiftUser(id){
+  if(!can("vip")) return;
   const r = vipSearchRows.gift.find(x => x.user_id === id);
   if(!r) return;
   vipGiftUser = {user_id:id, display_name:r.display_name,
@@ -1635,7 +2019,7 @@ function vipPickGiftUser(id){
   $("vip-gift-selected").innerHTML = vipGiftSelectedHtml();
 }
 async function vipSection(){
-  if(!can("offer")) return "";
+  if(!can("vip")) return "";
   let stats = null, vipUsers = null;
   try{ stats = await rpc("admin_vip_offer_stats"); }catch(e){ stats = null; }
   try{ vipUsers = await rpc("admin_vip_users"); }catch(e){ vipUsers = null; }
@@ -1758,6 +2142,7 @@ async function vipSection(){
   return form + statsCard + giftCard + usersCard;
 }
 async function createVipOffer(){
+  if(!can("vip")) return;
   const title = $("vip-title").value.trim();
   const message = $("vip-message").value.trim();
   const terms = $("vip-terms").value.trim();
@@ -1820,6 +2205,7 @@ async function createVipOffer(){
   msg(t("vipSent",{n:recipients}));
 }
 async function vipGift(){
+  if(!can("vip")) return;
   const days = parseInt($("vip-gift-days").value, 10);
   if(!vipGiftUser){ msg(t("vipNoUserPicked")); return; }
   if(!(days >= 1 && days <= 3650)){ msg(t("vipGiftInvalid")); return; }
@@ -1833,6 +2219,7 @@ async function vipGift(){
   msg(t("vipGiftDone"));
 }
 async function vipDoRevoke(id, reason){
+  if(!can("vip")) return;
   if(!confirm(t("vipRevokeConfirm"))) return;
   try{
     await rpc("admin_revoke_vip",{p_user_id:id, p_reason:reason || null});
@@ -1842,32 +2229,38 @@ async function vipDoRevoke(id, reason){
   msg(t("vipRevokeDone"));
 }
 async function vipRevokeSelected(){
+  if(!can("vip")) return;
   if(!vipGiftUser){ msg(t("vipNoUserPicked")); return; }
   await vipDoRevoke(vipGiftUser.user_id, $("vip-gift-reason").value.trim());
 }
 async function vipRevokeUser(id){
+  if(!can("vip")) return;
   const reason = prompt(t("vipReasonL"), "");
   if(reason === null) return;
   await vipDoRevoke(id, reason.trim());
 }
 async function loadOffer(){
-  let data = null;
-  try{ data = await rpc("admin_list_offers"); }catch(e){ data = null; }
-  let ref = null;
-  try{ ref = await rpc("admin_get_referral"); }catch(e){ ref = null; }
+  if(!tabAllowed("offer")){ $("tab-offer").innerHTML = ""; return; }
+  // Plans/referral ka data sirf "offer" permission par manga jata hai;
+  // sirf "official"/"vip" wale ko wahi section khulega.
+  let data = null, ref = null;
+  if(can("offer")){
+    try{ data = await rpc("admin_list_offers"); }catch(e){ data = null; }
+    try{ ref = await rpc("admin_get_referral"); }catch(e){ ref = null; }
+  }
   if(!data){
     // backend-admin-offers.sql abhi Run nahi hua — purana ON/OFF hi dikhao.
-    const s = await rpc("admin_dashboard_stats");
+    const s = can("offer") ? await rpc("admin_dashboard_stats") : null;
     offerMenuItems = [
-      {key:"official", label:esc(t("ooMenu"))},
-      ...(can("offer") ? [{key:"vip", label:esc(t("vipMenu"))}] : []),
-      {key:"launching", label:"🎉 " + esc(t("offerCard")),
+      ...(can("official") ? [{key:"official", label:esc(t("ooMenu"))}] : []),
+      ...(can("vip") ? [{key:"vip", label:esc(t("vipMenu"))}] : []),
+      ...(can("offer") ? [{key:"launching", label:"🎉 " + esc(t("offerCard")),
        meta: s.offer_active ? "ON" : "OFF"},
       {key:"referral", label:esc(t("refMenu")),
-       meta: ref ? (ref.active ? "ON" : "OFF") : ""}];
-    if(selectedOfferKey !== "referral" && selectedOfferKey !== "official" &&
-       selectedOfferKey !== "vip")
-      selectedOfferKey = "launching";
+       meta: ref ? (ref.active ? "ON" : "OFF") : ""}] : [])];
+    if(!offerKeyAllowed(selectedOfferKey) ||
+       !["launching","referral","official","vip"].includes(selectedOfferKey))
+      selectedOfferKey = defaultOfferKey();
     renderOfferMenu();
     $("tab-offer").innerHTML = selectedOfferKey === "official"
       ? await officialSection()
@@ -1894,15 +2287,16 @@ async function loadOffer(){
     `${esc(o.name)} <s>${inr(o.actual_price_inr)}</s> <b>${inr(o.offer_price_inr)}</b>` +
     (offPct(o) ? ` (${offPct(o)})` : "") + ` · ${daysText(o)}`).join("<br>");
   const sections = {};
-  sections.launching = offerSection(
+  if(can("offer")) sections.launching = offerSection(
     `🎉 Launching Offer ${data.offer_active?`<span class="badge yellow">ON</span>`:`<span class="badge red">OFF</span>`}`,
     `<p>${data.offer_active?t("offerNowOn"):t("offerNowOff")}</p>
     <p class="muted">${t("offerDesc")}</p>
     ${summary?`<p>${summary}</p>`:""}
     ${onOffSwitch(!!data.offer_active, `setOffer(${!data.offer_active})`)}
     <p class="muted small">${t("appPriceNote")}<br>${t("playNote")}</p>`);
-  offersById = Object.fromEntries(offers.map(o => [o.id, o]));
-  offers.forEach(o => {
+  offersById = can("offer")
+    ? Object.fromEntries(offers.map(o => [o.id, o])) : {};
+  (can("offer") ? offers : []).forEach(o => {
     sections["off-" + o.id] = offerSection(
       `<b>${esc(o.name)}</b> ${offPct(o)?`<span class="badge yellow">${offPct(o)}</span>`:""}
        ${o.is_active?`<span class="badge yellow">ON</span>`:`<span class="badge red">OFF</span>`}
@@ -1914,19 +2308,24 @@ async function loadOffer(){
         <button class="yellow" onclick="saveOffer('${esc(o.id)}')">${t("saveBtn")}</button>
       </div>`);
   });
-  sections.new = offerSection(t("newOfferH"),
-    `<p class="muted small">${t("newOfferNote")}</p>
-    ${offerFields("new", null)}
-    <button class="green" onclick="createOffer()">${t("createBtn")}</button>`);
-  sections.referral = referralCard(ref);
-  sections.official = await officialSection();
-  sections.vip = await vipSection();
-  if(!sections[selectedOfferKey]) selectedOfferKey = "launching";
+  if(can("offer")){
+    sections.new = offerSection(t("newOfferH"),
+      `<p class="muted small">${t("newOfferNote")}</p>
+      ${offerFields("new", null)}
+      <button class="green" onclick="createOffer()">${t("createBtn")}</button>`);
+    sections.referral = referralCard(ref);
+  }
+  if(can("official")) sections.official = await officialSection();
+  if(can("vip")) sections.vip = await vipSection();
+  if(!sections[selectedOfferKey])
+    selectedOfferKey = sections[defaultOfferKey()]
+      ? defaultOfferKey() : Object.keys(sections)[0];
   offerMenuItems = buildOfferMenuItems(data, ref);
   renderOfferMenu();
   $("tab-offer").innerHTML = sections[selectedOfferKey];
 }
 async function saveOffer(id){
+  if(!can("offer")) return;
   const v = readOffer("off-"+id, false);
   if(!v){ msg(t("offerInvalid")); return; }
   if(!confirm(t("updateConfirm"))) return;
@@ -1937,6 +2336,7 @@ async function saveOffer(id){
   await loadOffer(); msg(t("offerUpdated"));
 }
 async function togglePlanOffer(id, active){
+  if(!can("offer")) return;
   const o = offersById[id];
   const v = readOffer("off-"+id, false) || (o && {
     name:o.name, offer:o.offer_price_inr,
@@ -1949,6 +2349,7 @@ async function togglePlanOffer(id, active){
   msg(t(active ? "planOnDone" : "planOffDone", {n:v.name}));
 }
 async function createOffer(){
+  if(!can("offer")) return;
   const v = readOffer("new", true);
   if(!v){ msg(t("offerInvalid")); return; }
   if(!confirm(t("createConfirm"))) return;
@@ -1958,6 +2359,7 @@ async function createOffer(){
   await loadOffer(); msg(t("offerCreated"));
 }
 async function setOffer(active){
+  if(!can("offer")) return;
   await rpc("admin_set_offer",{p_active:active});
   await loadOffer();
   msg(active?t("offerOnDone"):t("offerOffDone"));
@@ -2066,7 +2468,8 @@ async function sendPush(){
   await loadPush();
   msg(r && r.recipients > 0 ? t("pushSent",{n:r.recipients}) : t("pushNoRecipients"));
 }
-// Sub-Admins tab: sirf Main Admin. Banana, block/suspend, permission on/off.
+// Sub-Admins tab: sirf Main Admin. Banana, naam, category/tag,
+// block/suspend, permission on/off.
 function permChecks(prefix, perms){
   return `<div class="permgrid">` + PERMS.map(k=>
     `<label><input type="checkbox" id="${prefix}-${k}" ${perms && perms[k] ? "checked" : ""}>${t("perm_"+k)}</label>`
@@ -2074,6 +2477,41 @@ function permChecks(prefix, perms){
 }
 function readPerms(prefix){
   return Object.fromEntries(PERMS.map(k=>[k, $(prefix+"-"+k).checked]));
+}
+// Sub-admin category/tag: CS, BD, BM, Verification Team ya Main Admin ka
+// apna likha tag. Tag sirf pehchan ke liye hai — isse koi permission
+// apne aap ON nahi hoti, permission tick wali alag hai.
+const SUB_CATS = ["CS","BD","BM","Verification Team"];
+function catControls(prefix, current){
+  const cur = String(current || "").trim();
+  const sel = !cur ? "" : SUB_CATS.includes(cur) ? cur : "__custom";
+  return `<div style="flex:1;min-width:180px"><label class="small muted">${t("subCatL")}</label>
+      <select id="${prefix}-cat" onchange="catSelectChanged('${prefix}')">
+        <option value=""${sel===""?" selected":""}>${t("subCatNone")}</option>
+        ${SUB_CATS.map(c=>`<option value="${esc(c)}"${sel===c?" selected":""}>${esc(c)}</option>`).join("")}
+        <option value="__custom"${sel==="__custom"?" selected":""}>${t("subCatCustom")}</option>
+      </select></div>
+    <div id="${prefix}-catCustomWrap" class="${sel==="__custom"?"":"hide"}" style="flex:1;min-width:180px">
+      <label class="small muted">${t("subCatCustomL")}</label>
+      <input id="${prefix}-catCustom" maxlength="40" autocomplete="off"
+        placeholder="${esc(t("subCatCustomPh"))}" value="${sel==="__custom"?esc(cur):""}"></div>`;
+}
+function catSelectChanged(prefix){
+  const custom = $(prefix+"-cat").value === "__custom";
+  $(prefix+"-catCustomWrap").classList.toggle("hide", !custom);
+  if(custom) $(prefix+"-catCustom").focus();
+}
+// Chuna hua tag: string = tag, null = koi tag nahi (hatao),
+// undefined = "Apna tag" chuna par dabba khaali hai.
+function readCategory(prefix){
+  const sel = $(prefix+"-cat");
+  if(!sel) return null; // tag wala hissa chhupa hai (SQL abhi nahi aaya)
+  if(sel.value === "") return null;
+  if(sel.value !== "__custom") return sel.value;
+  const custom = $(prefix+"-catCustom").value.trim().replace(/\s+/g," ");
+  if(!custom) return undefined;
+  // "cs" likha ho toh ready tag "CS" hi save ho.
+  return SUB_CATS.find(c=>c.toLowerCase()===custom.toLowerCase()) || custom;
 }
 async function loadSubAdmins(){
   let rows = null;
@@ -2084,49 +2522,127 @@ async function loadSubAdmins(){
       <p class="muted">⚠️ ${t("subSqlMissing")}</p></div>`;
     return;
   }
+  // Naam/category wala SQL Run na hua ho toh rows mein name/category
+  // aayega hi nahi — tab woh hissa chhupa do, baaki tab waise hi chale.
+  // List khaali ho toh pata nahi chal sakta; naam/tag lagane par
+  // function na mile toh saaf error aayega (createSubAdmin mein).
+  const nameReady = !rows.length || rows.some(r=>r && "name" in r);
+  const catReady = !rows.length || rows.some(r=>r && "category" in r);
   $("tab-subadmins").innerHTML = `
   <div class="card"><h2>${t("subAdminsH")}</h2>
     <p class="muted small">${t("subAdminsNote")}</p>
     <h3>${t("newSubH")}</h3>
     <div class="row">
+      ${nameReady ? `<div style="flex:1;min-width:180px"><label class="small muted">${t("subNameL")}</label>
+        <input id="subName" maxlength="60" autocomplete="off" placeholder="${esc(t("subNamePh"))}"></div>` : ""}
       <div style="flex:2;min-width:200px"><label class="small muted">${t("subEmailL")}</label>
         <input id="subEmail" type="email" autocomplete="off" placeholder="sub-admin email"></div>
+    </div>
+    <div class="row">
       <div style="flex:1;min-width:180px"><label class="small muted">${t("subPassL")}</label>
         <input id="subPass" type="password" autocomplete="new-password"></div>
+      ${catReady ? catControls("newsub","") : ""}
     </div>
+    ${catReady ? `<p class="muted small">${t("subCatNote")}</p>` : ""}
+    ${!nameReady || !catReady ? `<p class="muted small">⚠️ ${t("subCatSqlMissing")}</p>` : ""}
     <p class="muted small">${t("subPermsL")}</p>
     ${permChecks("newsub", null)}
     <button class="green" onclick="createSubAdmin()">${t("subCreateBtn")}</button>
     <p class="muted small">${t("subCreateNote")}</p>
   </div>
   <div class="card"><h2>${t("subListH",{n:rows.length})}</h2>
-    ${rows.length ? rows.map(r=>`<div class="card" style="margin:8px 0">
-      <b>${esc(r.email)}</b>
-      <span class="badge ${r.status==="active"?"yellow":"red"}">${r.status==="active"?t("subActive"):t("subBlocked")}</span>
+    ${rows.length ? rows.map(r=>{
+      const nm = String(r.name || "").trim();
+      const cat = String(r.category || "").trim();
+      return `<div class="card" style="margin:8px 0">
+      <div style="font-size:18px"><b>${esc(nm || r.email)}</b>
+      ${catReady && cat ? `<span class="badge pink">🏷️ ${esc(cat)}</span>` : ""}
+      <span class="badge ${r.status==="active"?"yellow":"red"}">${r.status==="active"?t("subActive"):t("subBlocked")}</span></div>
+      ${nm ? `<div class="muted small">${esc(r.email)}</div>` : ""}
       <div class="muted small">${t("subCreatedAt")}: ${dt(r.created_at)} · ${t("lastLoginWord")}: ${dt(r.last_sign_in_at)}</div>
+      ${nameReady || catReady ? `<div class="row" style="align-items:flex-end">
+        ${nameReady ? `<div style="flex:1;min-width:180px"><label class="small muted">${t("subNameL")}</label>
+          <input id="sub-${r.user_id}-name" maxlength="60" autocomplete="off"
+            placeholder="${esc(t("subNamePh"))}" value="${esc(nm)}"></div>
+        <button class="ghost" style="margin:6px 0" onclick="saveSubName('${r.user_id}')">${t("subNameSaveBtn")}</button>` : ""}
+        ${catReady ? `${catControls("sub-"+r.user_id, r.category)}
+        <button class="ghost" style="margin:6px 0" onclick="saveSubCategory('${r.user_id}')">${t("subCatSaveBtn")}</button>` : ""}
+      </div>` : ""}
       ${permChecks("sub-"+r.user_id, r.permissions)}
       <div class="row">
         <button class="yellow" onclick="saveSubPerms('${r.user_id}')">${t("subPermsSaveBtn")}</button>
         ${r.status==="active"
           ? `<button class="red" onclick="setSubStatus('${r.user_id}','blocked')">${t("subBlockBtn")}</button>`
           : `<button class="green" onclick="setSubStatus('${r.user_id}','active')">${t("subUnblockBtn")}</button>`}
-      </div></div>`).join("")
+      </div></div>`;
+    }).join("")
     : "<p class='muted'>"+t("subListEmpty")+"</p>"}
   </div>`;
 }
 async function createSubAdmin(){
   const email = $("subEmail").value.trim(), pass = $("subPass").value;
+  // Naam wala dabba chhupa ho (SQL abhi nahi aaya) toh naam skip;
+  // dikh raha ho toh naam zaroori hai.
+  const nameEl = $("subName");
+  const name = nameEl ? nameEl.value.trim().replace(/\s+/g," ") : null;
+  if(nameEl && !name){ msg(t("subNameEmpty")); nameEl.focus(); return; }
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || pass.length < 8){
     msg(t("subInvalid")); return;
   }
-  await rpc("admin_create_sub_admin",
+  const cat = readCategory("newsub");
+  if(cat === undefined){ msg(t("subCatEmptyCustom")); return; }
+  const created = await rpc("admin_create_sub_admin",
     {p_email:email, p_password:pass, p_permissions:readPerms("newsub")});
-  await loadSubAdmins(); msg(t("subCreated"));
+  // Naam aur tag banne ke baad alag se lagao. Function na mile
+  // (SQL Run nahi hua) toh sub-admin phir bhi bana rahega, sirf
+  // naam/tag nahi lagega — ye saaf bata do, page crash na ho.
+  const uid = created && (created.user_id || created.id);
+  let nameFail = false, tagFail = false;
+  if(name){
+    if(uid){
+      try{ await rpc("admin_set_sub_admin_name",
+        {p_user_id:uid, p_name:name}); }
+      catch(e){ nameFail = true; }
+    }else nameFail = true;
+  }
+  if(cat){
+    if(uid){
+      try{ await rpc("admin_set_sub_admin_category",
+        {p_user_id:uid, p_category:cat}); }
+      catch(e){ tagFail = true; }
+    }else tagFail = true;
+  }
+  await loadSubAdmins();
+  msg(nameFail && tagFail ? t("subCreatedNameTagFail")
+    : nameFail ? t("subCreatedNameFail")
+    : tagFail ? t("subCreatedTagFail") : t("subCreated"));
 }
 async function saveSubPerms(id){
   await rpc("admin_set_sub_admin_permissions",
     {p_user_id:id, p_permissions:readPerms("sub-"+id)});
   await loadSubAdmins(); msg(t("subPermsSaved"));
+}
+async function saveSubName(id){
+  const el = $("sub-"+id+"-name");
+  const name = el.value.trim().replace(/\s+/g," ");
+  if(!name){ msg(t("subNameEmpty")); el.focus(); return; }
+  try{
+    await rpc("admin_set_sub_admin_name",{p_user_id:id, p_name:name});
+  }catch(e){
+    msg(t("errorPrefix") + e.message + "\n\n" + t("subNameFail")); return;
+  }
+  await loadSubAdmins(); msg(t("subNameSaved"));
+}
+async function saveSubCategory(id){
+  const cat = readCategory("sub-"+id);
+  if(cat === undefined){ msg(t("subCatEmptyCustom")); return; }
+  try{
+    await rpc("admin_set_sub_admin_category",{p_user_id:id, p_category:cat});
+  }catch(e){
+    msg(t("errorPrefix") + e.message + "\n\n" + t("subCatFail")); return;
+  }
+  await loadSubAdmins();
+  msg(cat ? t("subCatSaved") : t("subCatRemoved"));
 }
 async function setSubStatus(id, status){
   if(!confirm(status==="blocked" ? t("subBlockConfirm") : t("subUnblockConfirm"))) return;
@@ -2136,9 +2652,20 @@ async function setSubStatus(id, status){
 }
 async function loadLog(){
   const rows = await rpc("admin_action_log",{p_limit:100});
+  // Naam/category wala SQL Run na hua ho toh admin_name/admin_email
+  // aayega hi nahi — tab "Kisne kiya" column hi mat dikhao.
+  const whoReady = rows.some(r=>r && ("admin_name" in r || "admin_email" in r));
+  const whoCell = r=>{
+    const nm = String(r.admin_name || "").trim();
+    const cat = String(r.admin_category || "").trim();
+    return `<td class="small">${nm ? `<b>${esc(nm)}</b>` : esc(r.admin_email || "—")}` +
+      (cat ? ` <span class="badge pink">🏷️ ${esc(cat)}</span>` : "") +
+      (nm && r.admin_email ? `<div class="muted">${esc(r.admin_email)}</div>` : "") +
+      `</td>`;
+  };
   $("tab-log").innerHTML = `<div class="card"><h2>Admin Log</h2>` +
-    (rows.length?`<table><tr><th>${t("colWhen")}</th><th>${t("colAction")}</th><th>${t("colTarget")}</th><th>${t("colDetail")}</th></tr>`+
-      rows.map(r=>`<tr><td class="small">${dt(r.created_at)}</td><td>${esc(r.action)}</td>
+    (rows.length?`<table><tr><th>${t("colWhen")}</th>${whoReady?`<th>${t("colWho")}</th>`:""}<th>${t("colAction")}</th><th>${t("colTarget")}</th><th>${t("colDetail")}</th></tr>`+
+      rows.map(r=>`<tr><td class="small">${dt(r.created_at)}</td>${whoReady?whoCell(r):""}<td>${esc(r.action)}</td>
       <td class="small">${esc(r.target_id||"")}</td><td class="small">${esc(r.detail||"")}</td></tr>`).join("")+"</table>"
     :"<p class='muted'>"+t("logEmpty")+"</p>")+"</div>";
 }
