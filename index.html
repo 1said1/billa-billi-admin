@@ -306,6 +306,14 @@ const T = {
  giftRowName:"👑 Admin gift (free premium)", purchasesTodayLine:"Purchases today: {n} · Total buyers: {b}", offerHidden:"(hidden)",
  refListH:"🎁 Referral list — who invited whom", thInviter:"Invited by", thCame:"Came via referral", thWhen:"When", thReward:"Reward",
  refEmpty:"Nobody has joined via referral yet.", refListSql:"Run backend-dashboard-offers.sql for this list.",
+ giftListH:"👑 Admin gift list — who gave to whom", giftListMineH:"👑 Admin gifts — given by you",
+ giftListNote:"Every free premium gift is listed here: who gave it, who received it, how many days and when. Only the Main Admin sees all gifts; a sub-admin sees only their own.",
+ giftListMineNote:"Only the gifts you gave yourself are listed here. Other admins' gifts are visible to the Main Admin only.",
+ thGivenBy:"Given by", thGivenTo:"Given to", thPremium:"Premium", thReason:"Reason",
+ giftEmpty:"No admin gift has been given yet.", giftMineEmpty:"You have not given any premium gift yet.",
+ giftNotRecorded:"Not recorded (old gift)", giftViewBtn:"View who gave to whom ↓",
+ giftSqlMissing:"Run backend-admin-gift-detail.sql for this list.",
+ giftEndsLine:"Ends: {d}", giftDaysLine:"{n} days",
  verifiedTag:"✓ Verified", notVerifiedTag:"Not verified", rewardGiven:"Given ({n} days)", rewardPending:"Pending — verification awaited", rewardExpired:"Expired",
  thPhoto:"Photo", thUser:"User", thCity:"City", thStatus:"Status", thReports:"Reports", thAccount:"Account",
  lastLogin:"Last login", noUser:"No user found.", nothing:"Nothing here.",
@@ -705,11 +713,16 @@ async function loadDash(){
           r:s.referral_rewarded_claims ?? 0, d:s.referral_premium_days ?? 0}))}</div></td>
         <td>₹0</td><td>${esc(s.referral_claims_total ?? 0)}</td>
         <td>${esc(s.referral_users_came ?? 0)}</td><td>₹0</td></tr>
-      <tr><td><b>${t("giftRowName")}</b></td><td>₹0</td>
+      <tr class="click" onclick="document.getElementById('giftListH').scrollIntoView({behavior:'smooth'})">
+        <td><b>${t("giftRowName")}</b>
+        <div class="muted small">${t("giftViewBtn")}</div></td><td>₹0</td>
         <td>${esc(s.admin_gifts_total ?? 0)}</td><td>—</td><td>₹0</td></tr>
       </table>
       <p class="muted small">${esc(t("purchasesTodayLine",
         {n:s.purchases_today ?? 0, b:s.buyers_total ?? 0}))}</p>
+      <h3 id="giftListH">${myRole === "main" ? t("giftListH") : t("giftListMineH")}</h3>
+      <p class="muted small">${myRole === "main" ? t("giftListNote") : t("giftListMineNote")}</p>
+      <div id="giftList"><p class="muted small">…</p></div>
       <h3>${t("refListH")}</h3><div id="refList"><p class="muted small">…</p></div></div>`;
   }
   $("tab-dash").innerHTML = `<div class="grid">${cards.join("")}</div>` + offersHtml;
@@ -717,6 +730,29 @@ async function loadDash(){
     const person = p => `<b>${esc(p?.name || "—")}</b> <span class="badge">${esc(code(p?.code))}</span>
       <div class="muted small">${esc(p?.email_masked || "—")} ·
       ${p?.is_verified ? esc(t("verifiedTag")) : esc(t("notVerifiedTag"))}</div>`;
+    const giver = g => !g ? `<span class="muted">${t("giftNotRecorded")}</span>`
+      : `<b>${esc(g.name || (g.is_main ? t("mainAdminWord") : t("subAdminWord")))}</b>
+         ${g.category ? `<span class="badge pink">🏷️ ${esc(g.category)}</span>` : ""}
+         ${g.is_main ? `<span class="badge yellow">${t("mainAdminWord")}</span>` : ""}
+         <div class="muted small">${esc(g.email || "—")}</div>`;
+    try{
+      const gifts = await rpc("admin_gift_list",{p_limit:200});
+      $("giftList").innerHTML = gifts.length
+        ? `<table><tr><th>${t("thGivenBy")}</th><th>${t("thGivenTo")}</th>
+             <th>${t("thPremium")}</th><th>${t("thWhen")}</th><th>${t("thReason")}</th></tr>` +
+          gifts.map(g=>`<tr><td>${giver(g.giver)}</td>
+            <td>${person(g.receiver)}</td>
+            <td><b>${esc(planLabel(g.plan))}</b>
+              <div class="muted small">${g.days ? esc(t("giftDaysLine",{n:g.days})) : esc(t("lifetimeWord"))}
+              · ${esc(st(g.status))}${g.expires_at ? "<br>" + esc(t("giftEndsLine",{d:dt(g.expires_at)})) : ""}</div></td>
+            <td class="small">${dt(g.gifted_at)}</td>
+            <td class="small">${g.reason ? esc(g.reason) : "—"}</td></tr>`).join("")
+          + "</table>"
+        : `<p class="muted small">${myRole === "main" ? t("giftEmpty") : t("giftMineEmpty")}</p>`;
+    }catch(e){
+      const el = $("giftList");
+      if(el) el.innerHTML = `<p class="muted small">⚠️ ${t("giftSqlMissing")}</p>`;
+    }
     try{
       const list = await rpc("admin_referral_list",{p_limit:200});
       $("refList").innerHTML = list.length
