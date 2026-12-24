@@ -176,10 +176,12 @@ body.sub button.ghost{background:transparent;border-color:#2b2b35}
 input,select,textarea{border-radius:14px;padding:10px 12px;margin:5px 0;
   background:rgba(0,0,0,.18);border-color:rgba(255,255,255,.14)}
 body.sub input,body.sub select,body.sub textarea{background:#050507;border-color:#26262f}
-nav{flex-wrap:nowrap;overflow-x:auto;padding:4px 2px 10px;margin:18px 0 8px;
-  scrollbar-width:none}
-nav::-webkit-scrollbar{display:none}
-nav button{flex:none;background:transparent;color:#c9b8e8;padding:8px 14px}
+/* Tabs wrap onto the next line instead of scrolling sideways, so every
+   tab stays visible at any width. Slightly smaller tabs keep it quiet. */
+nav{flex-wrap:wrap;overflow:visible;gap:6px;padding:4px 0 10px;margin:18px 0 8px}
+nav button{flex:0 1 auto;display:inline-flex;align-items:center;white-space:nowrap;
+  background:transparent;color:#c9b8e8;padding:7px 11px;font-size:13px}
+nav .offer-menu-wrap{flex:0 1 auto;display:inline-flex}
 body.sub nav button{background:transparent;color:#b9b9c6}
 nav button.on{background:#fff;color:#24103d}
 body.sub nav button.on{background:#fff;color:#000}
