@@ -155,6 +155,133 @@ body.sub .summary-cell{background:#111116;border-color:#2a2a34}
 body.sub .summary-cell .k{color:#c2c2cf}
 .summary-cell .v{font-size:17px;font-weight:800;margin-top:4px;word-break:break-word}
 @media (max-width:640px){table{font-size:13px}td,th{padding:7px 6px;word-break:break-word}.num{font-size:24px}}
+
+/* Minimalist admin design: quiet surfaces, more air, fewer boxes. */
+body{font-size:15px;line-height:1.5;letter-spacing:.01em}
+.wrap{max-width:980px;padding:24px 18px 48px}
+h1{font-size:24px;font-weight:750;margin:18px 0 4px}
+h2{font-size:19px;font-weight:720;margin:4px 0 14px}
+h3{font-size:15px;font-weight:720;margin:22px 0 8px}
+.card{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.09);
+  border-radius:20px;padding:20px;margin:16px 0;box-shadow:none}
+body.sub .card{background:#09090c;border-color:#1d1d24}
+.grid{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.grid .card{margin:0;padding:16px}
+.num{font-size:28px;font-weight:760}
+.muted{color:#b9a9d6;font-size:13.5px}
+body.sub .muted{color:#a9a9b8}
+button{border-radius:999px;padding:8px 15px;font-weight:650;font-size:14px}
+button.ghost{background:transparent;border:1px solid rgba(255,255,255,.18)}
+body.sub button.ghost{background:transparent;border-color:#2b2b35}
+input,select,textarea{border-radius:14px;padding:10px 12px;margin:5px 0;
+  background:rgba(0,0,0,.18);border-color:rgba(255,255,255,.14)}
+body.sub input,body.sub select,body.sub textarea{background:#050507;border-color:#26262f}
+nav{flex-wrap:nowrap;overflow-x:auto;padding:4px 2px 10px;margin:18px 0 8px;
+  scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:none;background:transparent;color:#c9b8e8;padding:8px 14px}
+body.sub nav button{background:transparent;color:#b9b9c6}
+nav button.on{background:#fff;color:#24103d}
+body.sub nav button.on{background:#fff;color:#000}
+table{font-size:14px}
+td,th{padding:11px 8px;border-bottom:1px solid rgba(255,255,255,.08)}
+body.sub td,body.sub th{border-bottom-color:#1d1d24}
+.badge{background:rgba(255,255,255,.09);padding:2px 8px;font-weight:600}
+body.sub .badge{background:#1a1a21}
+.dash-section{padding:0}
+.dash-section-head{padding:17px 20px}
+.dash-section-title{font-size:16px;font-weight:720}
+.dash-section-body{padding:2px 20px 20px}
+.dash-section-arrow{color:#b9a9d6;font-size:12px}
+.vip-stat,.summary-cell{background:rgba(255,255,255,.035);
+  border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:14px}
+body.sub .vip-stat,body.sub .summary-cell{background:#0d0d11;border-color:#20202a}
+.chart-card{background:transparent;border-color:rgba(255,255,255,.09)}
+body.sub .chart-card{background:#09090c;border-color:#1d1d24}
+.chat-msg{background:rgba(255,255,255,.035);border-color:rgba(255,255,255,.09);
+  border-radius:16px;padding:13px 15px}
+body.sub .chat-msg{background:#0d0d11;border-color:#20202a}
+.alert{border:1px solid rgba(255,210,62,.45);background:rgba(255,210,62,.08);
+  border-radius:16px;padding:14px 16px;margin:14px 0}
+.alert.critical{border-color:rgba(229,72,77,.55);background:rgba(229,72,77,.10)}
+.mini-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.mini-stat{padding:13px 14px;border:1px solid rgba(255,255,255,.08);
+  border-radius:16px;background:rgba(255,255,255,.03)}
+body.sub .mini-stat{border-color:#20202a;background:#0d0d11}
+.mini-stat .k{font-size:11.5px;color:#b9a9d6;text-transform:uppercase;letter-spacing:.05em}
+body.sub .mini-stat .k{color:#a9a9b8}
+.mini-stat .v{font-size:21px;font-weight:760;margin-top:2px;overflow-wrap:anywhere}
+.mini-stat .sub{font-size:12px;color:#b9a9d6}
+body.sub .mini-stat .sub{color:#a9a9b8}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.timeline{border-left:1px solid rgba(255,255,255,.14);margin:10px 0 4px 6px;padding-left:18px}
+.timeline-item{position:relative;padding:7px 0}
+.timeline-item:before{content:"";position:absolute;left:-23px;top:14px;width:9px;height:9px;
+  border-radius:50%;background:#ff3e8a}
+.perm-group{border:1px solid rgba(255,255,255,.09);border-radius:16px;
+  padding:4px 16px;margin:10px 0;background:rgba(255,255,255,.025)}
+body.sub .perm-group{border-color:#20202a;background:#0b0b0f}
+.perm-group summary{cursor:pointer;font-weight:720;padding:12px 0;list-style:none}
+.perm-group summary::-webkit-details-marker{display:none}
+.perm-group summary:after{content:"＋";float:right;color:#b9a9d6;font-weight:600}
+.perm-group[open] summary:after{content:"－"}
+.permgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+  gap:4px 18px;margin:2px 0 14px}
+.permgrid label{display:flex;align-items:center;gap:8px;padding:7px 0;font-size:14px}
+.permgrid input{margin:0;accent-color:#ff3e8a;width:17px;height:17px}
+.evidence-box{margin-top:12px;border-top:1px solid rgba(255,255,255,.1);padding-top:8px}
+@media(max-width:640px){.wrap{padding:16px 12px 36px}.card{padding:16px}
+  .dash-section-body{padding:2px 16px 16px}.num{font-size:24px}}
+
+
+/* Normal modern sizes: small centred login, ordinary controls. */
+#login,#reset{max-width:400px;margin:28px auto;padding:26px 24px;border-radius:20px}
+#login h2,#reset h2{font-size:20px;margin-bottom:16px}
+#login label,#reset label{display:block;font-size:13px;color:#c9b8e8;margin-top:12px}
+body.sub #login label,body.sub #reset label{color:#b9b9c6}
+#login input,#reset input{height:44px;padding:10px 13px;margin:6px 0 2px;font-size:15px}
+#login button,#reset button{width:100%;height:44px;margin-top:16px;font-size:15px}
+#login p{text-align:center}
+#forgotBox{text-align:left}
+#forgotBox button{width:100%}
+button{padding:8px 14px;font-size:13.5px;min-height:36px}
+input,select,textarea{padding:9px 12px;font-size:14px;min-height:40px}
+textarea{min-height:0}
+.card{padding:18px}
+.dash-section-head{padding:15px 18px}
+.dash-section-body{padding:2px 18px 18px}
+.num{font-size:26px}
+.mini-stat .v{font-size:20px}
+.switch{font-size:16px;padding:12px 18px}
+@media(max-width:640px){#login,#reset{margin:18px auto;padding:22px 18px}}
+
+
+/* Graphs & Tables: keep exactly as it was before the minimalist pass. */
+#dash-section-charts{background:#22113f;border:1px solid #3d2266;
+  border-radius:18px;padding:0;margin:12px 0;overflow:hidden}
+body.sub #dash-section-charts{background:#0c0c10;border-color:#26262f}
+#dash-section-charts>.dash-section-head{padding:16px;border-radius:18px}
+#dash-section-charts>.dash-section-head:hover,
+#dash-section-charts>.dash-section-head:focus{background:#2a1845}
+body.sub #dash-section-charts>.dash-section-head:hover,
+body.sub #dash-section-charts>.dash-section-head:focus{background:#16161d}
+#dash-section-charts .dash-section-title{font-size:20px;font-weight:800}
+#dash-section-charts .dash-section-summary{color:#c9b8e8;font-size:13px;font-weight:700}
+body.sub #dash-section-charts .dash-section-summary{color:#c2c2cf}
+#dash-section-charts .dash-section-arrow{color:#ffd23e;font-size:15px}
+#dash-section-charts>.dash-section-body{padding:0 16px 16px}
+#dash-section-charts .chart-card{background:#22113f;border:1px solid #3d2266;
+  border-radius:18px;padding:0;margin:0;overflow:hidden}
+body.sub #dash-section-charts .chart-card{background:#0c0c10;border-color:#26262f}
+#dash-section-charts .chart-card .dash-section-head{padding:14px 16px}
+#dash-section-charts .chart-card .dash-section-title{font-size:17px;font-weight:800}
+#dash-section-charts .chart-card .dash-section-body{padding:0 16px 16px}
+#dash-section-charts .chart-range button{border-radius:999px;padding:7px 16px;
+  min-height:0;font-weight:700;font-size:14px;background:#2a1845;color:#c9b8e8;
+  border:1px solid #3d2266}
+body.sub #dash-section-charts .chart-range button{background:#111116;color:#c2c2cf;border-color:#2a2a34}
+#dash-section-charts .chart-range button.on{background:#ff3e8a;color:#fff;border-color:#ff3e8a}
+
 </style>
 </head>
 <body>
@@ -164,18 +291,18 @@ body.sub .summary-cell .k{color:#c2c2cf}
 <div id="burgerMenu" class="burger-menu hide" role="menu">
 <div id="burgerAccount" class="hide">
 <div class="settings-menu-wrap" id="settingsMenuWrap">
-<button id="settingsMenuBtn" class="ghost" aria-haspopup="menu" aria-expanded="false" aria-controls="settingsMenu" onclick="toggleSettingsMenu(event)">⚙️ Settings</button>
+<button id="settingsMenuBtn" class="ghost" aria-haspopup="menu" aria-expanded="false" aria-controls="settingsMenu" onclick="toggleSettingsMenu(event)">Settings</button>
 <div id="settingsMenu" class="settings-menu hide" role="menu">
 <button id="settingsLogBtn" role="menuitem" data-settings-t="log" onclick="showSettingsSection('log')">Admin Log</button>
-<button id="settingsSubAdminsBtn" role="menuitem" data-settings-t="subadmins" onclick="showSettingsSection('subadmins')">👥 Sub-Admins</button>
-<button id="settingsPasswordBtn" role="menuitem" data-settings-t="settings" onclick="showSettingsSection('settings')">🔐 Change password</button>
+<button id="settingsSubAdminsBtn" role="menuitem" data-settings-t="subadmins" onclick="showSettingsSection('subadmins')">Sub-Admins</button>
+<button id="settingsPasswordBtn" role="menuitem" data-settings-t="settings" onclick="showSettingsSection('settings')">Change password</button>
 </div>
 </div>
 <button id="logoutBtn" class="ghost burger-logout" onclick="doLogout()">Logout</button>
 </div>
 </div>
 </div>
-<h1>👑 Billa Billi Match — Admin</h1>
+<h1>Billa Billi Match — Admin</h1>
 <p class="muted" id="subTitle">For the admin only. The backend checks again after every login.</p>
 <div id="msg"></div>
 
@@ -209,17 +336,17 @@ body.sub .summary-cell .k{color:#c2c2cf}
 <nav id="tabs">
 <button data-t="dash" class="on" onclick="show('dash')">Dashboard</button>
 <button data-t="users" onclick="show('users')">Users</button>
-<button data-t="photos" onclick="show('photos')">📷 Photos<span id="photosPendingBadge" class="msg-unread hide">0</span></button>
-<button data-t="verify" onclick="show('verify')">🛡️ Verification<span id="verifyPendingBadge" class="msg-unread hide">0</span></button>
-<button data-t="reports" onclick="show('reports')">🚩 Reports Inbox<span id="reportsPendingBadge" class="msg-unread hide">0</span></button>
-<button data-t="messages" onclick="show('messages')">💬 <span id="messagesTabLabel">Messages</span><span id="messagesUnreadBadge" class="msg-unread hide">0</span></button>
-<button data-t="deletes" onclick="show('deletes')">🗑️ Delete Requests<span id="deletesPendingBadge" class="msg-unread hide">0</span></button>
+<button data-t="photos" onclick="show('photos')">Photos<span id="photosPendingBadge" class="msg-unread hide">0</span></button>
+<button data-t="verify" onclick="show('verify')">Verification<span id="verifyPendingBadge" class="msg-unread hide">0</span></button>
+<button data-t="reports" onclick="show('reports')">Reports<span id="reportsPendingBadge" class="msg-unread hide">0</span></button>
+<button data-t="messages" onclick="show('messages')"><span id="messagesTabLabel">Messages</span><span id="messagesUnreadBadge" class="msg-unread hide">0</span></button>
+<button data-t="deletes" onclick="show('deletes')">Delete Requests<span id="deletesPendingBadge" class="msg-unread hide">0</span></button>
 <span class="offer-menu-wrap" id="offerMenuWrap">
-<button id="offerTabBtn" data-t="offer" aria-haspopup="menu" aria-expanded="false" aria-controls="offerMenu" onclick="toggleOfferMenu(event)">🎉 Offer ▾</button>
+<button id="offerTabBtn" data-t="offer" aria-haspopup="menu" aria-expanded="false" aria-controls="offerMenu" onclick="toggleOfferMenu(event)">Offer ▾</button>
 <div id="offerMenu" class="offer-menu hide" role="menu"></div>
 </span>
-<button data-t="push" onclick="show('push')">🔔 Push</button>
-<button data-t="security" onclick="show('security')">🛡️ Security Alerts<span id="securityUnreadBadge" class="msg-unread hide">0</span></button>
+<button data-t="push" onclick="show('push')">Push</button>
+<button data-t="security" onclick="show('security')">Security Alerts<span id="securityUnreadBadge" class="msg-unread hide">0</span></button>
 </nav>
 
 <div id="tab-dash"></div>
@@ -231,7 +358,15 @@ body.sub .summary-cell .k{color:#c2c2cf}
 <div style="flex:1;min-width:140px"><select id="qGender"><option value="">Male + Female</option><option value="billa">Male</option><option value="billi">Female</option></select></div>
 <div style="flex:1;min-width:140px"><select id="qFilter"><option value="">All</option><option value="verified">Verified</option><option value="unverified">Unverified</option><option value="premium">Premium</option><option value="banned">Banned</option></select></div>
 <button id="searchBtn" onclick="loadUsers()">Search</button>
-</div><div id="usersList"></div></div>
+</div>
+<div id="deepFilters" class="form-grid hide">
+<div><input id="qCity" placeholder="City / area"></div>
+<div><select id="qPremium"><option value="">Premium: all</option><option value="yes">Premium only</option><option value="no">Not Premium</option></select></div>
+<div><select id="qVerified"><option value="">Verified: all</option><option value="yes">Verified only</option><option value="no">Not verified</option></select></div>
+<div><select id="qBanned"><option value="">Banned: all</option><option value="yes">Banned only</option><option value="no">Not banned</option></select></div>
+<div><select id="qVip"><option value="">VIP: all</option><option value="yes">VIP only</option><option value="no">Not VIP</option></select></div>
+</div>
+<div id="usersList"></div></div>
 <div id="userDetail"></div>
 </div>
 
@@ -262,30 +397,55 @@ let currentTab = "dash", whoEmail = "";
 // Sub-admin system: the Main Admin has every permission; a sub-admin
 // only has the ones the Main Admin switched ON. The backend checks the
 // same in every function; here we only hide sections without permission.
-const PERMS = ["verification","premium","push","offer","photos","users","reports",
-  "messages","vip","official","ban","device_ban"];
+// Every feature has its own tick, in four quiet groups. Main Admin
+// always has all of them. A part without its tick does not show, and
+// the backend blocks it too.
+const PERM_GROUPS = [
+  ["Overview", ["dashboard","live","graphs","retention"]],
+  ["Users & safety", ["users","deep_search","user_story","verification",
+    "photos","reports","chat_evidence","risk_users","fake_alerts","ban",
+    "device_ban","delete_requests","security_alerts"]],
+  ["Money & growth", ["premium","vip","revenue","refunds","offer",
+    "official","campaigns","experiments"]],
+  ["Team & system", ["messages","push","admin_log","sub_admin_work"]],
+];
+const PERMS = PERM_GROUPS.flatMap(g=>g[1]);
+const DASH_PERMS = ["dashboard","live","graphs","retention","revenue",
+  "refunds","risk_users","fake_alerts","campaigns","experiments",
+  "sub_admin_work","vip","offer"];
 let myRole = "main";
 let myPerms = Object.fromEntries(PERMS.map(k=>[k,true]));
 const can = p => myRole === "main" || myPerms[p] === true;
-const TAB_PERM = {users:"users", photos:"photos", verify:"verification",
-  reports:"reports", messages:"messages", deletes:"reports", push:"push"};
+const TAB_PERM = {photos:"photos", verify:"verification",
+  reports:"reports", messages:"messages", deletes:"delete_requests",
+  push:"push", security:"security_alerts", log:"admin_log"};
 function tabAllowed(tab){
-  if(tab === "log" || tab === "subadmins" || tab === "security") return myRole === "main";
-  // Offer tab: "offer" for Launching/plans/referral, "official" for
-  // Official, "vip" for VIP — the tab shows if any one of the three is on.
+  // Managing sub-admins stays Main Admin only.
+  if(tab === "subadmins") return myRole === "main";
+  if(tab === "settings") return true;
+  // Dashboard opens if any one dashboard section is ticked; inside,
+  // each section still follows its own tick.
+  if(tab === "dash") return DASH_PERMS.some(k=>can(k));
   if(tab === "offer") return can("offer") || can("official") || can("vip");
-  // Users tab: "users", account "ban", or device "device_ban" — a
-  // ban-only admin picks a user to ban/unban an account or a device.
-  if(tab === "users") return can("users") || can("ban") || can("device_ban");
+  if(tab === "users") return can("users") || can("deep_search")
+    || can("user_story") || can("ban") || can("device_ban");
   return !TAB_PERM[tab] || can(TAB_PERM[tab]);
+}
+function firstAllowedTab(){
+  return ["dash","users","photos","verify","reports","messages",
+    "deletes","offer","push","security","log","settings"]
+    .find(tabAllowed) || "settings";
 }
 function applyTabVisibility(){
   document.querySelectorAll("#tabs > button, #offerTabBtn").forEach(b=>{
     b.classList.toggle("hide", !tabAllowed(b.dataset.t));
   });
-  const isMain = myRole === "main";
-  $("settingsLogBtn").classList.toggle("hide", !isMain);
-  $("settingsSubAdminsBtn").classList.toggle("hide", !isMain);
+  $("settingsLogBtn").classList.toggle("hide", !can("admin_log"));
+  $("settingsSubAdminsBtn").classList.toggle("hide", myRole !== "main");
+  const deep = $("deepFilters");
+  if(deep) deep.classList.toggle("hide", !can("deep_search"));
+  const qf = $("qFilter");
+  if(qf) qf.classList.toggle("hide", can("deep_search"));
 }
 function closeBurgerMenu(){
   $("burgerMenu").classList.add("hide");
@@ -667,12 +827,21 @@ const T = {
  pushHistoryEmpty:"No notification sent yet.",
  pushSqlMissing:"For push, first run backend-push-notifications.sql in the Supabase SQL Editor. Then this tab will work.",
  pushFcmNote:"Note: real delivery on Android needs FCM credentials in Expo/EAS. Without them, history will show failed.",
- subAdminsTab:"👥 Sub-Admins", mainAdminWord:"Main Admin", subAdminWord:"Sub-Admin",
- perm_verification:"Verification", perm_premium:"Premium", perm_push:"Push Notification",
- perm_offer:"Offer", perm_photos:"Photos", perm_users:"Users details (show)", perm_reports:"Reports",
- perm_messages:"Messages", perm_vip:"VIP Offers", perm_official:"Official Offer", perm_ban:"Ban / Unban",
- perm_device_ban:"Device Ban / Unban",
- subAdminsH:"👥 Sub-Admins", subAdminsNote:"Only the Main Admin can create sub-admins, change a sub-admin's login email, block/suspend them and turn each sub-admin's permissions on or off at any time. A section whose permission is OFF will not show to the sub-admin, and the backend will block it too. The sub-admin panel opens in dark black.",
+ subAdminsTab:"Sub-Admins", mainAdminWord:"Main Admin", subAdminWord:"Sub-Admin",
+ perm_dashboard:"Dashboard", perm_live:"Live status", perm_graphs:"Graphs & Tables",
+ perm_retention:"Retention / churn", perm_users:"Users details (show)",
+ perm_deep_search:"Deep user search", perm_user_story:"User story",
+ perm_verification:"Verification", perm_photos:"Photos", perm_reports:"Reports",
+ perm_chat_evidence:"Chat evidence", perm_risk_users:"Risky users",
+ perm_fake_alerts:"Fake profile alerts", perm_ban:"Ban / Unban",
+ perm_device_ban:"Device Ban / Unban", perm_delete_requests:"Delete Requests",
+ perm_security_alerts:"Security Alerts", perm_premium:"Premium",
+ perm_vip:"VIP Offers", perm_revenue:"Revenue / money record",
+ perm_refunds:"Refunds", perm_offer:"Offer", perm_official:"Official Offer",
+ perm_campaigns:"Campaigns", perm_experiments:"A/B Tests",
+ perm_messages:"Messages", perm_push:"Push Notification",
+ perm_admin_log:"Admin Log", perm_sub_admin_work:"Sub-admin work report",
+ subAdminsH:"Sub-Admins", subAdminsNote:"Only the Main Admin can create sub-admins, change a sub-admin's login email, block/suspend them and turn each sub-admin's permissions on or off at any time. A section whose permission is OFF will not show to the sub-admin, and the backend will block it too. The sub-admin panel opens in dark black.",
  newSubH:"➕ Create a new sub-admin", subEmailL:"Sub-admin email", subPassL:"Password (at least 8 characters)",
  subPermsL:"Choose permissions (you can change them any time later)",
  subCreateBtn:"Create sub-admin",
@@ -687,7 +856,7 @@ const T = {
  subBlockedDone:"Sub-admin blocked. Access has stopped at once.",
  subUnblockedDone:"Sub-admin reactivated.",
  subPermsSaveBtn:"Save permissions", subPermsSaved:"Permissions changed ✅ They apply the next time the panel opens.",
- subPermsNotSaved:"⚠️ Some permissions did not save: {list}. That switch has not reached the backend yet — first run backend-device-ban-permission.sql in the Supabase SQL Editor, then tick and Save again.",
+ subPermsNotSaved:"⚠️ Some permissions did not save: {list}. That switch has not reached the backend yet — first run backend-admin-insights.sql in the Supabase SQL Editor, then tick and Save again.",
  subSqlMissing:"For the sub-admin system, first run backend-sub-admins.sql in the Supabase SQL Editor. Then this tab will work.",
  subCatL:"Category / Tag (for identification only)", subCatNone:"No tag",
  subCatCustom:"Write your own tag…", subCatCustomL:"Your own tag",
@@ -808,7 +977,7 @@ async function enter(){
   refreshSecurityBadge();
   refreshPendingBadges();
   startBadgeAutoRefresh();
-  show("dash");
+  show(firstAllowedTab());
 }
 // Red pending-count badges (Photos / Verification / Reports / Delete
 // Requests), same style as the Messages badge. Counts come from
@@ -829,22 +998,19 @@ function setCountBadge(id, count){
 }
 async function refreshPendingBadges(){
   const allowed = {photos:can("photos"), verification:can("verification"),
-    reports:can("reports"), delete_requests:can("reports")};
+    reports:can("reports"), delete_requests:can("delete_requests")};
   if(!allowed.photos) setCountBadge("photosPendingBadge", null);
   if(!allowed.verification) setCountBadge("verifyPendingBadge", null);
-  if(!allowed.reports){
-    setCountBadge("reportsPendingBadge", null);
-    setCountBadge("deletesPendingBadge", null);
-  }
+  if(!allowed.reports) setCountBadge("reportsPendingBadge", null);
+  if(!allowed.delete_requests) setCountBadge("deletesPendingBadge", null);
   if(!Object.values(allowed).some(Boolean)) return;
   try{
     const c = await rpc("admin_pending_counts");
     if(allowed.photos) setCountBadge("photosPendingBadge", c?.photos);
     if(allowed.verification) setCountBadge("verifyPendingBadge", c?.verification);
-    if(allowed.reports){
-      setCountBadge("reportsPendingBadge", c?.reports);
+    if(allowed.reports) setCountBadge("reportsPendingBadge", c?.reports);
+    if(allowed.delete_requests)
       setCountBadge("deletesPendingBadge", c?.delete_requests);
-    }
     return;
   }catch(e){ /* SQL not run yet: use the fallback below */ }
   try{
@@ -853,7 +1019,7 @@ async function refreshPendingBadges(){
     if(allowed.verification) setCountBadge("verifyPendingBadge", s.pending_verifications);
     if(allowed.reports) setCountBadge("reportsPendingBadge", s.open_reports);
   }catch(e){ /* keep whatever is shown */ }
-  if(allowed.reports){
+  if(allowed.delete_requests){
     try{
       const rows = await rpc("admin_data_delete_requests");
       const n = (rows || []).filter(r =>
@@ -872,7 +1038,7 @@ function startBadgeAutoRefresh(){
   }, 30000);
 }
 function show(t){
-  if(!tabAllowed(t)) t = "dash";
+  if(!tabAllowed(t)) t = firstAllowedTab();
   currentTab = t;
   document.querySelectorAll("#tabs > button, #offerTabBtn").forEach(b=>b.classList.toggle("on", b.dataset.t===t));
   closeOfferMenu();
@@ -1045,12 +1211,11 @@ function dashboardChartsHtml(c){
   cards.push(chartCard(t("chartMatchChat"),
     `${t("chartMatches")}: ${sum("matches")} · ${t("chartChats")}: ${sum("chats_started")}`,
     chartBars(days, matchSeries) + chartLegend(matchSeries)));
-  if(can("premium") || can("vip")){
-    const revSeries = [];
-    if(can("premium")) revSeries.push(
-      {key:"premium_revenue_inr", color:"#ffd23e", label:t("chartPremiumRev")});
-    if(can("vip")) revSeries.push(
-      {key:"vip_revenue_inr", color:"#c77dff", label:t("chartVipRev")});
+  if(can("revenue")){
+    const revSeries = [
+      {key:"premium_revenue_inr", color:"#ffd23e", label:t("chartPremiumRev")},
+      {key:"vip_revenue_inr", color:"#c77dff", label:t("chartVipRev")},
+    ];
     const totalRev = revSeries.reduce((a, s) => a + sum(s.key), 0);
     cards.push(chartCard(t("chartRevenue"),
       `${t("chartTotal30")}: ${chartVal(totalRev, true)}`,
@@ -1114,19 +1279,464 @@ function dashboardChartsHtml(c){
     `<p class="muted small">${esc(t("chartsNote", {range: rangeNote}))}</p>
     <div class="chart-grid">${cards.join("")}</div>`);
 }
+/* Admin insights: today, live, money, refunds, risk, fake alerts,
+   retention, campaigns, A/B tests and sub-admin work. Every section
+   is closed until its title is clicked, and every section follows
+   its own permission tick in the UI and in the backend. */
+const inrFmt = n => n === null || n === undefined
+  ? "—" : "₹" + Number(n || 0).toLocaleString("en-IN");
+const numFmt = n => n === null || n === undefined
+  ? "—" : Number(n || 0).toLocaleString("en-IN");
+async function rpcSafe(name, args){
+  try{ return await rpc(name, args || {}); }catch(e){ return null; }
+}
+function miniStats(rows){
+  return `<div class="mini-grid">${rows.map(([k,v,sub]) =>
+    `<div class="mini-stat"><div class="k">${esc(k)}</div>
+     <div class="v">${esc(v)}</div>
+     ${sub ? `<div class="sub">${esc(sub)}</div>` : ""}</div>`).join("")}</div>`;
+}
+function genderWord(g){ return g === "billi" ? "Female" : "Male"; }
+function userLink(u){
+  const name = esc(u.display_name || u.name || "—");
+  const label = `${name} (${code(u.admin_code)})`;
+  if(can("users") || can("ban") || can("device_ban"))
+    return `<a href="#" onclick="openUser('${u.user_id}');return false">${label}</a>`;
+  if(can("user_story"))
+    return `<a href="#" onclick="openUserStory('${u.user_id}');return false">${label}</a>`;
+  return label;
+}
+function todayHtml(o){
+  if(!o) return dashSection("today", "Today", "⚠️",
+    `<p class="muted small">Run backend-admin-insights.sql in the Supabase SQL Editor, then this section will work.</p>`);
+  const p = o.pending || {};
+  const revenue = (o.premium_revenue_today_inr ?? null) === null
+    && (o.vip_revenue_today_inr ?? null) === null ? null
+    : Number(o.premium_revenue_today_inr || 0)
+      + Number(o.vip_revenue_today_inr || 0);
+  const g = o.gender || {};
+  let alert = "";
+  if(g.alert_level === "critical" || g.alert_level === "warning"
+     || g.alert_level === "watch"){
+    const smaller = g.smaller_side === "female" ? "Female" : "Male";
+    alert = `<div class="alert${g.alert_level === "critical" ? " critical" : ""}">
+      <b>${g.alert_level === "critical" ? "Male / Female balance needs attention"
+        : "Male / Female balance is drifting"}</b>
+      <div class="muted small">Male ${numFmt(g.male)} (${esc(g.male_percent)}%) ·
+      Female ${numFmt(g.female)} (${esc(g.female_percent)}%).
+      ${smaller} is only ${esc(g.smaller_side_percent)}% of users.
+      ${smaller === "Female"
+        ? "More Female users will help matches; avoid pushing only Male sign-ups."
+        : "More Male users will help balance."}</div></div>`;
+  }
+  return `<div class="card"><h2>Today</h2>${alert}${miniStats([
+    ["New users", numFmt(o.new_users_today),
+      `Male ${numFmt(o.new_male_today)} · Female ${numFmt(o.new_female_today)}`],
+    ["Active today", numFmt(o.active_users_today), ""],
+    ["Matches", numFmt(o.matches_today),
+      `Chats started ${numFmt(o.chats_started_today)}`],
+    ["Messages", numFmt(o.messages_today), ""],
+    ...(revenue === null ? [] : [["Revenue today", inrFmt(revenue),
+      `Premium ${inrFmt(o.premium_revenue_today_inr)} · VIP ${inrFmt(o.vip_revenue_today_inr)}`]]),
+    ["Pending work", numFmt(p.total_known),
+      [p.photos != null ? `Photos ${p.photos}` : "",
+       p.verification != null ? `Verification ${p.verification}` : "",
+       p.reports != null ? `Reports ${p.reports}` : "",
+       p.delete_requests != null ? `Delete ${p.delete_requests}` : ""]
+       .filter(Boolean).join(" · ")],
+    ["Male / Female", `${numFmt(g.male)} / ${numFmt(g.female)}`,
+      `${esc(g.male_percent)}% / ${esc(g.female_percent)}%`],
+  ])}</div>`;
+}
+function liveHtml(l){
+  if(!l) return dashSection("live", "Live now", "⚠️",
+    `<p class="muted small">Run backend-admin-insights.sql in the Supabase SQL Editor.</p>`);
+  return dashSection("live", "Live now",
+    `${numFmt(l.online_15m)} online · ${numFmt(l.matches_last_hour)} matches this hour`,
+    miniStats([
+      ["Online · 5 min", numFmt(l.online_5m), ""],
+      ["Online · 15 min", numFmt(l.online_15m),
+        `Male ${numFmt(l.online_male_15m)} · Female ${numFmt(l.online_female_15m)}`],
+      ["Online · 1 hour", numFmt(l.online_60m), ""],
+      ["Matches · last hour", numFmt(l.matches_last_hour),
+        `${numFmt(l.matches_today)} today`],
+      ["Messages · last hour", numFmt(l.messages_last_hour), ""],
+      ["New users · last hour", numFmt(l.new_users_last_hour),
+        `${numFmt(l.new_users_today)} today`],
+    ]) + `<p class="muted small">${esc(l.note || "")}
+      <button class="ghost" onclick="loadDash()">Refresh</button></p>`);
+}
+function financeHtml(f, b){
+  if(!f) return dashSection("money", "Money record", "⚠️",
+    `<p class="muted small">Run backend-admin-insights.sql in the Supabase SQL Editor.</p>`);
+  const t = f.totals || {};
+  const daily = (f.daily || []).filter(d =>
+    Number(d.gross_inr || 0) || Number(d.refunded_inr || 0));
+  const langRows = (b?.by_language || []).map(r =>
+    `<tr><td>${esc(r.language)}</td><td>${inrFmt(r.gross_inr)}</td>
+     <td>${inrFmt(r.refunded_inr)}</td><td>${numFmt(r.buyers)}</td></tr>`).join("");
+  const cityRows = (b?.by_city || []).map(r =>
+    `<tr><td>${esc(r.city)}</td><td>${inrFmt(r.gross_inr)}</td>
+     <td>${inrFmt(r.refunded_inr)}</td><td>${numFmt(r.buyers)}</td></tr>`).join("");
+  return dashSection("money", "Money record · last 30 days",
+    `${inrFmt(t.gross_inr)} gross · est. payout ${inrFmt(t.estimated_payout_inr)}`,
+    miniStats([
+      ["Premium gross", inrFmt(t.premium_gross_inr), ""],
+      ["VIP gross", inrFmt(t.vip_gross_inr), ""],
+      ["Refunded", inrFmt(t.refunded_inr), `${numFmt(t.refund_count)} refunds`],
+      ["Net sales", inrFmt(t.net_sales_inr),
+        `${numFmt(t.purchase_count)} purchases · ${numFmt(t.buyers)} buyers`],
+      ["Est. Play fee", inrFmt(t.estimated_play_fee_inr),
+        `${esc(f.play_fee_percent)}% setting`],
+      ["Est. payout", inrFmt(t.estimated_payout_inr), "Estimate, not bank money"],
+    ])
+    + `<p class="muted small">${esc(f.note || "")}</p>`
+    + (myRole === "main" ? `<div class="row">
+        <div style="flex:1;min-width:180px"><label class="small muted">
+          Play fee % (estimate setting)</label>
+          <input id="playFeePct" type="number" min="0" max="50" step="0.5"
+            value="${esc(f.play_fee_percent)}"></div>
+        <button class="ghost" onclick="savePlayFee()">Save fee %</button>
+      </div>` : "")
+    + `<h3>Daily</h3>` + (daily.length
+      ? `<table><tr><th>Date</th><th>Premium</th><th>VIP</th><th>Refunded</th><th>Purchases</th></tr>`
+        + daily.map(d => `<tr><td>${esc(d.date)}</td>
+            <td>${inrFmt(d.premium_gross_inr)}</td><td>${inrFmt(d.vip_gross_inr)}</td>
+            <td>${inrFmt(d.refunded_inr)}</td><td>${numFmt(d.purchases)}</td></tr>`).join("")
+        + `</table>`
+      : `<p class="muted small">No paid Premium/VIP rows in the last 30 days. Free gifts are ₹0 and are not counted as revenue.</p>`)
+    + `<h3>Revenue by language</h3>`
+    + (langRows ? `<table><tr><th>Language</th><th>Gross</th><th>Refunded</th><th>Buyers</th></tr>${langRows}</table>`
+                : `<p class="muted small">No revenue yet.</p>`)
+    + `<h3>Revenue by city</h3>`
+    + (cityRows ? `<table><tr><th>City</th><th>Gross</th><th>Refunded</th><th>Buyers</th></tr>${cityRows}</table>`
+                : `<p class="muted small">No revenue yet.</p>`)
+    + (b?.note ? `<p class="muted small">${esc(b.note)}</p>` : ""));
+}
+async function savePlayFee(){
+  const v = Number($("playFeePct")?.value);
+  if(!(v >= 0 && v <= 50)){ msg("Keep the Play fee percent between 0 and 50."); return; }
+  try{ await rpc("admin_set_play_fee_percent", {p_percent:v}); }
+  catch(e){ msg("Error: " + e.message); return; }
+  msg("Play fee estimate setting saved."); loadDash();
+}
+function refundsHtml(r){
+  if(!r) return dashSection("refunds", "Refunds", "⚠️",
+    `<p class="muted small">Run backend-admin-insights.sql in the Supabase SQL Editor.</p>`);
+  const sm = r.summary || {};
+  const statusOptions = ["requested","approved","play_pending","refunded","rejected"];
+  const caseRows = (r.cases || []).map(c => `<tr>
+    <td>${userLink(c)}<div class="muted small">${dt(c.created_at)}</div></td>
+    <td>${inrFmt(c.amount_inr)}</td><td>${esc(c.status)}</td>
+    <td class="small">${esc(c.play_order_id || "—")}<br>${esc(c.note || "")}</td>
+    <td><select id="refund-status-${c.case_id}">
+      ${statusOptions.map(x => `<option value="${x}"${x === c.status ? " selected" : ""}>${x}</option>`).join("")}
+      </select>
+      <button class="ghost" onclick="updateRefundCase('${c.case_id}')">Save</button></td></tr>`).join("");
+  const requestRows = (r.requests || []).map(x => `<tr>
+    <td>${userLink(x)}<div class="muted small">${dt(x.created_at)}</div></td>
+    <td class="small">${esc(x.details || "—")}</td>
+    <td>${esc(x.case_status || x.status)}</td>
+    <td>${x.case_id ? "" : `<button class="ghost"
+      onclick="createRefundCase('${x.user_id}','${x.report_id}',null)">Make case</button>`}</td></tr>`).join("");
+  const refundedRows = (r.refunded_rows || []).map(x => `<tr>
+    <td>${userLink(x)}<div class="muted small">${dt(x.updated_at)}</div></td>
+    <td>${esc(x.plan)} · ${esc(x.source)}</td><td>${inrFmt(x.amount_inr)}</td>
+    <td class="small">${esc(x.play_order_id || "—")}</td>
+    <td>${x.case_id ? esc(x.case_status) : `<button class="ghost"
+      onclick="createRefundCase('${x.user_id}',null,'${x.subscription_id}')">Make case</button>`}</td></tr>`).join("");
+  return dashSection("refunds", "Refunds",
+    `${numFmt(sm.open_requests)} open · ${inrFmt(sm.refunded_inr)} refunded`,
+    miniStats([
+      ["Refund requests", numFmt(sm.requested), `${numFmt(sm.open_requests)} open`],
+      ["Cases", numFmt(sm.cases), `${numFmt(sm.refunded_cases)} refunded`],
+      ["Refunded rows", numFmt(sm.refunded_rows), inrFmt(sm.refunded_inr)],
+    ])
+    + `<p class="muted small">${esc(r.note || "")}</p>`
+    + `<h3>Cases</h3>` + (caseRows
+      ? `<table><tr><th>User</th><th>Amount</th><th>Status</th><th>Play / note</th><th>Update</th></tr>${caseRows}</table>`
+      : `<p class="muted small">No refund case yet.</p>`)
+    + `<h3>Requests from Help</h3>` + (requestRows
+      ? `<table><tr><th>User</th><th>Details</th><th>Status</th><th></th></tr>${requestRows}</table>`
+      : `<p class="muted small">No refund request yet.</p>`)
+    + `<h3>Refunded Play / VIP rows</h3>` + (refundedRows
+      ? `<table><tr><th>User</th><th>Plan</th><th>Amount</th><th>Play order</th><th>Case</th></tr>${refundedRows}</table>`
+      : `<p class="muted small">No refunded payment row yet.</p>`));
+}
+async function createRefundCase(userId, reportId, subscriptionId){
+  try{
+    await rpc("admin_update_refund_case", {
+      p_case_id:null, p_user_id:userId, p_report_id:reportId,
+      p_subscription_id:subscriptionId, p_amount_inr:0,
+      p_status:subscriptionId ? "refunded" : "requested",
+      p_play_order_id:null, p_note:""});
+  }catch(e){ msg("Error: " + e.message); return; }
+  msg("Refund case saved."); loadDash();
+}
+async function updateRefundCase(caseId){
+  const status = $("refund-status-" + caseId)?.value || "requested";
+  const note = prompt("Note for this refund case (optional):", "") ?? "";
+  try{
+    await rpc("admin_update_refund_case", {
+      p_case_id:caseId, p_user_id:null, p_report_id:null,
+      p_subscription_id:null, p_amount_inr:null, p_status:status,
+      p_play_order_id:null, p_note:note});
+  }catch(e){ msg("Error: " + e.message); return; }
+  msg("Refund case updated."); loadDash();
+}
+function riskHtml(rows){
+  if(!rows) return dashSection("risk", "Risky users", "⚠️",
+    `<p class="muted small">Run backend-admin-insights.sql in the Supabase SQL Editor.</p>`);
+  const body = rows.length ? `<table><tr><th>User</th><th>Risk</th><th>Reports</th><th>Signals</th></tr>`
+    + rows.map(r => `<tr><td>${userLink(r)}
+        <div class="muted small">${genderWord(r.gender)} · ${esc(r.city || "")}
+        ${r.is_verified ? " · ✓ Verified" : ""}${r.is_banned ? " · Banned" : ""}</div></td>
+      <td><b>${esc(r.risk_score)}</b><div class="muted small">${esc(r.risk_level)}</div></td>
+      <td>${numFmt(r.reports_total)}<div class="muted small">
+        ${numFmt(r.open_reports)} open · ${numFmt(r.distinct_reporters)} people</div></td>
+      <td class="small">${(r.signals || []).map(esc).join("<br>") || "—"}
+        ${r.money_reports ? `<br>Money reports: ${numFmt(r.money_reports)}` : ""}
+        ${r.warnings ? `<br>Warnings: ${numFmt(r.warnings)}` : ""}</td></tr>`).join("")
+    + `</table>`
+    : `<p class="muted small">No reported user yet.</p>`;
+  return dashSection("risk", "Risky users",
+    rows.length ? `${rows.length} listed · top score ${esc(rows[0].risk_score)}` : "0",
+    `<p class="muted small">Score uses open reports, different reporters, money/scam signals, past warnings and blocks. It is a checking list, not an automatic ban.</p>` + body);
+}
+function fakeHtml(f){
+  if(!f) return dashSection("fake", "Fake profile alerts", "⚠️",
+    `<p class="muted small">Run backend-admin-insights.sql in the Supabase SQL Editor.</p>`);
+  const group = (title, groups, extra) => `<h3>${esc(title)} (${(groups || []).length})</h3>`
+    + ((groups || []).length ? (groups || []).map(g => `<div class="card" style="margin:8px 0">
+        <b>${numFmt(g.account_count)} accounts</b>
+        <span class="muted small">${esc(extra ? extra(g) : "")}</span>
+        <div class="small">${(g.accounts || []).map(u =>
+          `${userLink(u)} · ${genderWord(u.gender)} · ${esc(u.city || "")}
+           ${u.is_verified ? "· ✓" : ""}${u.is_banned ? "· Banned" : ""}`).join("<br>")}</div>
+      </div>`).join("")
+      : `<p class="muted small">Nothing found.</p>`);
+  const total = (f.duplicate_photo_groups || []).length
+    + (f.shared_device_groups || []).length
+    + (f.same_identity_groups || []).length;
+  return dashSection("fake", "Fake profile alerts", `${total} groups`,
+    `<p class="muted small">${esc(f.note || "")}</p>`
+    + group("Same exact photo on many accounts", f.duplicate_photo_groups,
+        g => `photo fingerprint ${g.fingerprint || ""}`)
+    + (f.shared_device_groups === null || f.shared_device_groups === undefined
+      ? `<h3>Same device, many accounts</h3><p class="muted small">Needs the Device Ban / Unban tick.</p>`
+      : group("Same device, many accounts", f.shared_device_groups,
+          g => `${g.device || "Device"} · ${g.banned_accounts || 0} banned`))
+    + group("Same name + date of birth + city", f.same_identity_groups,
+        g => g.signal || ""));
+}
+function retentionHtml(r){
+  if(!r) return dashSection("retention", "Retention / churn", "⚠️",
+    `<p class="muted small">Run backend-admin-insights.sql in the Supabase SQL Editor.</p>`);
+  const sm = r.summary || {};
+  const pct = (a,b) => b ? Math.round(Number(a || 0) * 100 / Number(b)) + "%" : "—";
+  const rows = (r.cohorts || []).slice(0, 14).map(c => `<tr>
+    <td>${esc(c.cohort_date)}</td><td>${numFmt(c.users)}</td>
+    <td>${numFmt(c.retained_d1)} <span class="muted small">${pct(c.retained_d1,c.users)}</span></td>
+    <td>${numFmt(c.retained_d7)} <span class="muted small">${pct(c.retained_d7,c.users)}</span></td>
+    <td>${numFmt(c.retained_d30)} <span class="muted small">${pct(c.retained_d30,c.users)}</span></td>
+    <td>${numFmt(c.deleted)} / ${numFmt(c.banned)}</td></tr>`).join("");
+  return dashSection("retention", "Retention / churn · last 90 days",
+    `${numFmt(sm.new_users)} new · ${numFmt(sm.gone_after_week_1)} gone after week 1`,
+    miniStats([
+      ["New users", numFmt(sm.new_users), ""],
+      ["Gone after day 1", numFmt(sm.gone_after_day_1), pct(sm.gone_after_day_1, sm.new_users)],
+      ["Gone after week 1", numFmt(sm.gone_after_week_1), pct(sm.gone_after_week_1, sm.new_users)],
+      ["Active last 7 days", numFmt(sm.active_last_7d), ""],
+      ["No match", numFmt(sm.no_match), ""],
+      ["No chat sent", numFmt(sm.no_chat), ""],
+      ["Not verified", numFmt(sm.not_verified), `${numFmt(sm.verified)} verified`],
+      ["Deleted / banned", `${numFmt(sm.deleted)} / ${numFmt(sm.banned)}`, ""],
+    ])
+    + `<p class="muted small">${esc(r.note || "")}
+       Activity record from: ${esc(r.activity_record_from || "not started")}.</p>`
+    + (rows ? `<table><tr><th>Joined</th><th>Users</th><th>Day 1</th><th>Week 1</th><th>Day 30</th><th>Deleted / banned</th></tr>${rows}</table>`
+            : `<p class="muted small">No cohort yet.</p>`));
+}
+function campaignsHtml(m){
+  if(!m) return dashSection("campaigns", "Campaigns", "⚠️",
+    `<p class="muted small">Run backend-admin-insights.sql in the Supabase SQL Editor.</p>`);
+  const rows = (m.campaigns || []).map(c => `<tr>
+    <td><b>${esc(c.name)}</b><div class="muted small">${esc(c.channel)} · ${esc(c.code)}
+      ${c.is_active ? "" : " · OFF"}</div>
+      <div class="muted small">${esc(c.link)}</div></td>
+    <td>${numFmt(c.users)}<div class="muted small">Male ${numFmt(c.male)} · Female ${numFmt(c.female)}</div></td>
+    <td>${numFmt(c.verified)}</td><td>${inrFmt(c.spend_inr)}</td>
+    <td>${c.cost_per_user_inr == null ? "—" : inrFmt(c.cost_per_user_inr)}
+      <div class="muted small">verified ${c.cost_per_verified_inr == null ? "—" : inrFmt(c.cost_per_verified_inr)}</div></td>
+    <td>${c.revenue_inr == null ? "—" : inrFmt(c.revenue_inr)}</td></tr>`).join("");
+  const sources = (m.sources || []).map(x =>
+    `<tr><td>${esc(x.source)}</td><td>${numFmt(x.users)}</td>
+     <td>${numFmt(x.male)} / ${numFmt(x.female)}</td><td>${numFmt(x.verified)}</td></tr>`).join("");
+  return dashSection("campaigns", "Campaigns · last 90 days",
+    `${(m.campaigns || []).length} campaigns · ${numFmt(m.unknown_users)} unknown`,
+    `<p class="muted small">${esc(m.note || "")}</p>`
+    + (m.has_campaign_data ? "" :
+      `<div class="alert"><b>No campaign data yet.</b>
+       <div class="muted small">Create a campaign below and share its link.
+       Users will be counted only when the new app records that link at join time.
+       Nothing is guessed for old users.</div></div>`)
+    + miniStats([
+        ["Unknown source", numFmt(m.unknown_users), "Old / no campaign record"],
+        ["Referral users", numFmt(m.referral_users), "From invite claims"],
+      ])
+    + `<h3>Add campaign</h3><div class="form-grid">
+        <input id="campName" placeholder="Campaign name">
+        <select id="campChannel">
+          <option value="instagram">Instagram</option><option value="youtube">YouTube</option>
+          <option value="google">Google</option><option value="meta">Meta</option>
+          <option value="influencer">Influencer</option><option value="offline">Offline</option>
+          <option value="referral">Referral</option><option value="other">Other</option>
+        </select>
+        <input id="campCode" placeholder="code e.g. insta_jan">
+        <input id="campSpend" type="number" min="0" step="1" placeholder="Spend ₹">
+      </div>
+      <button class="green" onclick="saveCampaign()">Save campaign</button>`
+    + `<h3>Campaign record</h3>` + (rows
+      ? `<table><tr><th>Campaign</th><th>Users</th><th>Verified</th><th>Spend</th><th>Cost / user</th><th>Revenue</th></tr>${rows}</table>`
+      : `<p class="muted small">No campaign created yet.</p>`)
+    + `<h3>Source record</h3>` + (sources
+      ? `<table><tr><th>Source</th><th>Users</th><th>Male / Female</th><th>Verified</th></tr>${sources}</table>`
+      : `<p class="muted small">No source data yet.</p>`));
+}
+async function saveCampaign(){
+  const name = $("campName")?.value.trim() || "";
+  const code = ($("campCode")?.value.trim() || "").toLowerCase();
+  const spend = Number($("campSpend")?.value || 0);
+  if(name.length < 2 || !/^[a-z0-9][a-z0-9_-]{1,63}$/.test(code)
+     || !(spend >= 0)){
+    msg("Write a campaign name, a code with small letters/numbers/-/_ and spend in ₹.");
+    return;
+  }
+  try{
+    await rpc("admin_save_campaign", {
+      p_campaign_id:null, p_name:name, p_channel:$("campChannel").value,
+      p_code:code, p_spend_inr:Math.round(spend), p_starts_at:null,
+      p_ends_at:null, p_is_active:true, p_note:""});
+  }catch(e){ msg("Error: " + e.message); return; }
+  msg("Campaign saved. Share its link from the campaign record."); loadDash();
+}
+function experimentsHtml(x){
+  if(!x) return dashSection("experiments", "A/B Tests", "⚠️",
+    `<p class="muted small">Run backend-admin-insights.sql in the Supabase SQL Editor.</p>`);
+  const rows = (x.experiments || []).map(e => {
+    const a = (e.variants || []).find(v => v.variant === "A") || {};
+    const b = (e.variants || []).find(v => v.variant === "B") || {};
+    const cell = v => `${numFmt(v.users)} users<br>
+      <span class="muted small">${numFmt(v.exposures)} saw · ${numFmt(v.conversions)} converted
+      ${v.conversion_rate_percent == null ? "" : "· " + esc(v.conversion_rate_percent) + "%"}
+      · ${inrFmt(v.value_inr)}</span>`;
+    return `<tr><td><b>${esc(e.name)}</b>
+      <div class="muted small">${esc(e.key)} · ${esc(e.status)} · traffic ${esc(e.traffic_percent)}%
+      · metric ${esc(e.primary_metric)}</div>
+      <div class="muted small">${esc(e.description || "")}</div></td>
+      <td><b>A · ${esc(e.variant_a_name)}</b><br>${cell(a)}</td>
+      <td><b>B · ${esc(e.variant_b_name)}</b><br>${cell(b)}</td></tr>`;
+  }).join("");
+  return dashSection("experiments", "A/B Tests",
+    `${(x.experiments || []).length} tests`,
+    `<p class="muted small">${esc(x.note || "")}</p>
+     <h3>New test</h3><div class="form-grid">
+       <input id="expKey" placeholder="key e.g. paywall_design">
+       <input id="expName" placeholder="Test name">
+       <select id="expStatus"><option value="draft">Draft</option>
+         <option value="running">Running</option><option value="paused">Paused</option>
+         <option value="completed">Completed</option></select>
+       <input id="expTraffic" type="number" min="1" max="100" value="100" placeholder="Traffic %">
+       <input id="expAName" placeholder="A name" value="Current">
+       <input id="expBName" placeholder="B name" value="New">
+       <input id="expMetric" placeholder="Metric" value="purchase_click">
+     </div>
+     <div class="form-grid">
+       <textarea id="expAConfig" rows="3" placeholder='A config JSON e.g. {"headline":"Premium lo","button_label":"Premium lo"}'>{}</textarea>
+       <textarea id="expBConfig" rows="3" placeholder='B config JSON e.g. {"headline":"Ameeri dikhao","button_label":"Chalo Paisa Nikalo"}'>{}</textarea>
+     </div>
+     <button class="green" onclick="saveExperiment()">Save A/B test</button>
+     <h3>Results</h3>`
+    + (rows ? `<table><tr><th>Test</th><th>A</th><th>B</th></tr>${rows}</table>`
+            : `<p class="muted small">No A/B test yet. For the paywall, use key paywall_design.</p>`));
+}
+async function saveExperiment(){
+  let aConfig, bConfig;
+  try{
+    aConfig = JSON.parse($("expAConfig").value || "{}");
+    bConfig = JSON.parse($("expBConfig").value || "{}");
+  }catch(e){ msg("Variant config must be valid JSON."); return; }
+  try{
+    await rpc("admin_save_experiment", {
+      p_experiment_id:null,
+      p_key:($("expKey").value.trim() || "").toLowerCase(),
+      p_name:$("expName").value.trim(), p_description:"",
+      p_status:$("expStatus").value,
+      p_traffic_percent:Number($("expTraffic").value || 100),
+      p_variant_a_name:$("expAName").value.trim() || "A",
+      p_variant_b_name:$("expBName").value.trim() || "B",
+      p_variant_a_config:aConfig, p_variant_b_config:bConfig,
+      p_primary_metric:($("expMetric").value.trim() || "purchase_click").toLowerCase()});
+  }catch(e){ msg("Error: " + e.message); return; }
+  msg("A/B test saved."); loadDash();
+}
+function subWorkHtml(w){
+  if(!w) return dashSection("sub-work", "Sub-admin work · last 30 days", "⚠️",
+    `<p class="muted small">Run backend-admin-insights.sql in the Supabase SQL Editor.</p>`);
+  const mins = v => v === null || v === undefined ? "—"
+    : Number(v) >= 60 ? Math.round(Number(v) / 60) + " hr" : Math.round(Number(v)) + " min";
+  const rows = (w.admins || []).map(a => `<tr>
+    <td><b>${esc(a.name || a.email)}</b>
+      <div class="muted small">${esc(a.role)}${a.category ? " · " + esc(a.category) : ""}
+      · ${esc(a.status)} · last login ${dt(a.last_sign_in_at)}</div></td>
+    <td><b>${numFmt(a.total_actions)}</b>
+      <div class="muted small">${numFmt(a.active_days)} active days</div></td>
+    <td>${numFmt(Number(a.verification_approved || 0) + Number(a.verification_rejected || 0))}
+      <div class="muted small">✓ ${numFmt(a.verification_approved)} · ✕ ${numFmt(a.verification_rejected)}
+      · wait ${mins(a.verification_avg_wait_minutes)}</div></td>
+    <td>${numFmt(Number(a.photos_approved || 0) + Number(a.photos_rejected || 0))}
+      <div class="muted small">✓ ${numFmt(a.photos_approved)} · ✕ ${numFmt(a.photos_rejected)}</div></td>
+    <td>${numFmt(Number(a.reports_actioned || 0) + Number(a.reports_dismissed || 0)
+        + Number(a.report_bans || 0))}
+      <div class="muted small">warn ${numFmt(a.warnings)} · wait ${mins(a.report_avg_wait_minutes)}</div></td>
+    <td class="small">Ban ${numFmt(a.bans)} · Unban ${numFmt(a.unbans)}<br>
+      Premium gift ${numFmt(a.premium_gifts)} · VIP gift ${numFmt(a.vip_gifts)}<br>
+      Offers ${numFmt(a.offers_sent)} · Push ${numFmt(a.push_sent)}</td></tr>`).join("");
+  return dashSection("sub-work", "Sub-admin work · last 30 days",
+    `${(w.admins || []).length} admins`,
+    `<p class="muted small">${esc(w.note || "")}</p>`
+    + (rows ? `<table><tr><th>Admin</th><th>Total work</th><th>Verification</th><th>Photos</th><th>Reports</th><th>Other</th></tr>${rows}</table>`
+            : `<p class="muted small">No admin work recorded yet.</p>`));
+}
 async function loadDash(){
-  const s = await rpc("admin_dashboard_stats");
+  const [today, live, s, finance, breakdown, refunds, risk, fake,
+         retention, campaigns, experiments, subWork] = await Promise.all([
+    can("dashboard") ? rpcSafe("admin_today_overview") : null,
+    can("live") ? rpcSafe("admin_live_status") : null,
+    can("dashboard") ? rpcSafe("admin_dashboard_stats") : null,
+    can("revenue") ? rpcSafe("admin_finance_record", {p_days:30}) : null,
+    can("revenue") ? rpcSafe("admin_revenue_breakdown", {p_days:30}) : null,
+    can("refunds") ? rpcSafe("admin_refund_record", {p_limit:100}) : null,
+    can("risk_users") ? rpcSafe("admin_risk_watchlist", {p_limit:50}) : null,
+    can("fake_alerts") ? rpcSafe("admin_fake_profile_alerts", {p_limit:50}) : null,
+    can("retention") ? rpcSafe("admin_churn_record", {p_days:90}) : null,
+    can("campaigns") ? rpcSafe("admin_marketing_record", {p_days:90}) : null,
+    can("experiments") ? rpcSafe("admin_experiments") : null,
+    can("sub_admin_work")
+      ? rpcSafe("admin_sub_admin_performance", {p_days:30}) : null,
+  ]);
   const card=(label,val,sub)=>`<div class="card"><div class="muted">${label}</div><div class="num">${esc(val)}</div><div class="muted small">${esc(sub||"")}</div></div>`;
-  const cards = [
+  const cards = !s ? [] : [
     card(t("totalUsers"),s.total_users,t("newLine",{a:s.new_today,b:s.new_7d})),
     card("Male / Female",s.billa+" / "+s.billi,t("verifiedLine",{n:s.verified})),
-    can("photos") ? card(t("pendingPhotos"),s.pending_photos,t("photosDecide")) : "",
-    can("verification") ? card(t("pendingVerification"),s.pending_verifications,t("verifySee")) : "",
-    can("reports") ? card(t("openReports"),s.open_reports,t("reportsToday",{n:s.reports_today})) : "",
-    can("premium") ? card(t("premiumUsers"),s.premium_active,t("bannedLine",{n:s.banned})) : "",
+    can("photos") ? card(t("pendingPhotos"),s.pending_photos ?? "—",t("photosDecide")) : "",
+    can("verification") ? card(t("pendingVerification"),s.pending_verifications ?? "—",t("verifySee")) : "",
+    can("reports") ? card(t("openReports"),s.open_reports ?? "—",t("reportsToday",{n:s.reports_today ?? "—"})) : "",
+    can("premium") ? card(t("premiumUsers"),s.premium_active ?? "—",
+      s.banned == null ? "" : t("bannedLine",{n:s.banned})) : "",
     card(t("todayMatchMsg"),s.matches_today+" / "+s.messages_today,""),
-    can("premium") ? card(t("revenue"), "₹"+Number(s.revenue_total_inr||0).toLocaleString("en-IN"), t("revenueSub")) : "",
-    can("offer") ? card(t("offerCard"), s.offer_active ? "ON 🎉" : "OFF", t("offerChange")) : "",
+    can("revenue") ? card(t("revenue"), inrFmt(s.revenue_total_inr), t("revenueSub")) : "",
+    can("offer") ? card(t("offerCard"), s.offer_active ? "ON" : "OFF", t("offerChange")) : "",
     can("offer") ? card(t("referralClaims"), s.referral_claims_total ?? 0,
       t("referralClaimsSub",{a:s.referral_claims_today ?? 0,
         p:s.referral_pending_claims ?? 0, r:s.referral_rewarded_claims ?? 0})) : ""
@@ -1138,7 +1748,8 @@ async function loadDash(){
     if(v){
       const stat=(label,val,sub)=>`<div class="vip-stat"><div class="k">${label}</div><div class="v">${esc(val)}</div><div class="sub">${esc(sub||"")}</div></div>`;
       vipHtml = dashSection("vip-record", t("vipDashH"),
-        `${t("vipDashUsers")}: ${esc(v.vip_users_active ?? 0)} · ${t("vipDashRevenue")}: ₹${Number(v.vip_revenue_total_inr||0).toLocaleString("en-IN")}`,
+        `${t("vipDashUsers")}: ${esc(v.vip_users_active ?? 0)}`
+        + (can("revenue") ? ` · ${t("vipDashRevenue")}: ${inrFmt(v.vip_revenue_total_inr)}` : ""),
         `<p class="muted small">${t("vipDashNote")}</p>
         <div class="vip-record">
         ${stat(t("vipDashUsers"), v.vip_users_active ?? 0, t("vipDashLifetime",{n:v.vip_users_lifetime ?? 0}))}
@@ -1147,8 +1758,8 @@ async function loadDash(){
         ${stat(t("vipDashClaims"), v.vip_claims_total ?? 0, t("vipDashToday",{n:v.vip_claims_today ?? 0}))}
         ${stat(t("vipDashGifts"), v.vip_gifts_total ?? 0, t("vipDashToday",{n:v.vip_gifts_today ?? 0}))}
         ${stat(t("vipDashRevokes"), v.vip_revokes_total ?? 0, t("vipDashToday",{n:v.vip_revokes_today ?? 0}))}
-        ${stat(t("vipDashRevenue"), "₹"+Number(v.vip_revenue_total_inr||0).toLocaleString("en-IN"),
-          t("vipDashPaidClaims",{n:v.vip_paid_claims_total ?? 0}) + " · " + t("vipDashToday",{n:"₹"+Number(v.vip_revenue_today_inr||0).toLocaleString("en-IN")}))}
+        ${can("revenue") ? stat(t("vipDashRevenue"), inrFmt(v.vip_revenue_total_inr),
+          t("vipDashPaidClaims",{n:v.vip_paid_claims_total ?? 0}) + " · " + t("vipDashToday",{n:inrFmt(v.vip_revenue_today_inr)})) : ""}
         </div>`);
     }else{
       vipHtml = dashSection("vip-record", t("vipDashH"), "⚠️",
@@ -1156,9 +1767,10 @@ async function loadDash(){
     }
   }
   let chartsHtml = "";
-  chartsHtml = dashboardChartsHtml(await fetchDashboardCharts(chartsRange));
+  if(can("graphs"))
+    chartsHtml = dashboardChartsHtml(await fetchDashboardCharts(chartsRange));
   let offersHtml = "";
-  if(can("offer")){
+  if(can("offer") && s){
     const inr = n => "₹"+Number(n||0).toLocaleString("en-IN");
     const rows = (s.offers_summary || []).map(o=>`<tr>
       <td><b>${esc(o.name)}</b>${o.is_active?"":" "+esc(t("offerHidden"))}
@@ -1195,8 +1807,20 @@ async function loadDash(){
       </div>
       <h3>${t("refListH")}</h3><div id="refList"><p class="muted small">…</p></div>`);
   }
-  $("tab-dash").innerHTML = `<div class="grid">${cards.join("")}</div>` + vipHtml + offersHtml + chartsHtml;
-  if(can("offer")){
+  const insightsHtml =
+    (can("dashboard") ? todayHtml(today) : "")
+    + (can("live") ? liveHtml(live) : "")
+    + (cards.length ? `<div class="grid">${cards.join("")}</div>` : "")
+    + (can("revenue") ? financeHtml(finance, breakdown) : "")
+    + (can("refunds") ? refundsHtml(refunds) : "")
+    + (can("risk_users") ? riskHtml(risk) : "")
+    + (can("fake_alerts") ? fakeHtml(fake) : "")
+    + (can("retention") ? retentionHtml(retention) : "")
+    + (can("campaigns") ? campaignsHtml(campaigns) : "")
+    + (can("experiments") ? experimentsHtml(experiments) : "")
+    + (can("sub_admin_work") ? subWorkHtml(subWork) : "");
+  $("tab-dash").innerHTML = insightsHtml + vipHtml + offersHtml + chartsHtml;
+  if(can("offer") && s){
     const person = p => `<b>${esc(p?.name || "—")}</b> <span class="badge">${esc(code(p?.code))}</span>
       <div class="muted small">${esc(p?.email_masked || "—")} ·
       ${p?.is_verified ? esc(t("verifiedTag")) : esc(t("notVerifiedTag"))}</div>`;
@@ -1242,19 +1866,84 @@ async function loadDash(){
     }
     return;
   }
-  $("tab-dash").innerHTML = `<div class="grid">${cards.join("")}</div>` + vipHtml + offersHtml + chartsHtml;
+  $("tab-dash").innerHTML = insightsHtml + vipHtml + offersHtml + chartsHtml;
+}
+function userStoryHtml(story){
+  if(!story) return `<div class="card"><h2>User story</h2>
+    <p class="muted small">Run backend-admin-insights.sql in the Supabase SQL Editor.</p></div>`;
+  const p = story.profile || {}, c = p.counts || {};
+  const rows = [
+    ["Joined", dt(p.joined_at)], ["Last active", dt(p.last_active_at)],
+    ["Deal given / received", `${numFmt(c.deal_given)} / ${numFmt(c.deal_received)}`],
+    ["Matches", `${numFmt(c.matches)} (${numFmt(c.active_matches)} active)`],
+    ["Messages sent / received", `${numFmt(c.messages_sent)} / ${numFmt(c.messages_received)}`],
+    ...(c.reports_received == null ? [] :
+      [["Reports received", `${numFmt(c.reports_received)} (${numFmt(c.open_reports)} open)`],
+       ["Warnings", numFmt(c.warnings)]]),
+    ["Blocked / blocked by", `${numFmt(c.blocked)} / ${numFmt(c.blocked_by)}`],
+    ...(c.devices == null ? [] : [["Devices", numFmt(c.devices)]]),
+    ...(c.paid_total_inr == null ? [] :
+      [["Paid total", inrFmt(c.paid_total_inr)],
+       ["Refunded total", inrFmt(c.refunded_total_inr)]]),
+    ["Premium / VIP", `${p.is_premium ? "Premium" : "Free"} / ${p.is_vip ? "VIP" : "No VIP"}`],
+    ["Came from", p.acquisition_campaign_code || p.acquisition_source || "Unknown"],
+  ];
+  return `<div class="card"><h2>User story</h2>
+    <p><b>${esc(p.display_name || "—")}</b> <span class="badge">${code(p.admin_code)}</span>
+    <span class="badge">${genderWord(p.gender)}</span>
+    ${p.is_verified ? '<span class="badge yellow">✓ Verified</span>' : ""}
+    ${p.is_banned ? '<span class="badge red">Banned</span>' : ""}</p>
+    <p class="muted small">${esc(p.area ? p.area + ", " : "")}${esc(p.city || "")}
+      · Age ${esc(p.age ?? "—")}</p>
+    <table>${rows.map(([k,v]) =>
+      `<tr><td>${esc(k)}</td><td><b>${esc(v)}</b></td></tr>`).join("")}</table>
+    <h3>Timeline</h3>
+    ${(story.timeline || []).length
+      ? `<div class="timeline">${story.timeline.map(e =>
+          `<div class="timeline-item"><b>${esc(e.title)}</b>
+           <span class="muted small">${dt(e.at)}</span>
+           ${e.detail ? `<div class="muted small">${esc(e.detail)}</div>` : ""}
+           </div>`).join("")}</div>`
+      : `<p class="muted small">No timeline event yet.</p>`}
+  </div>`;
+}
+async function openUserStory(id){
+  show("users");
+  const story = await rpcSafe("admin_user_story", {p_user_id:id});
+  $("userDetail").innerHTML = userStoryHtml(story);
+  $("userDetail").scrollIntoView({behavior:"smooth"});
 }
 async function loadUsers(){
-  const rows = await rpc("admin_users_list",{p_search:$("q").value,p_gender:$("qGender").value,p_filter:$("qFilter").value});
+  applyTabVisibility();
+  let rows;
+  if(can("deep_search")){
+    rows = await rpc("admin_users_search_v2", {
+      p_search:$("q").value, p_gender:$("qGender").value,
+      p_city:$("qCity").value, p_premium:$("qPremium").value,
+      p_verified:$("qVerified").value, p_banned:$("qBanned").value,
+      p_vip:$("qVip").value, p_limit:100, p_offset:0});
+  }else if(can("users") || can("ban") || can("device_ban")){
+    rows = await rpc("admin_users_list",{p_search:$("q").value,p_gender:$("qGender").value,p_filter:$("qFilter").value});
+  }else{
+    $("usersList").innerHTML =
+      `<p class="muted">Search by name or BBM code needs the Deep user search tick.
+       A user story can be opened from Risky users / Fake profile alerts.</p>`;
+    return;
+  }
   const urls = await signed("profile-photos", rows.map(r=>r.main_photo_path));
-  $("usersList").innerHTML = rows.length ? `<table><tr><th>${t("thPhoto")}</th><th>${t("thUser")}</th><th>${t("thCity")}</th><th>${t("thStatus")}</th><th>${t("thReports")}</th><th>${t("thAccount")}</th></tr>` +
-    rows.map(r=>`<tr class="click" onclick="openUser('${r.user_id}')">
+  const canDetail = can("users") || can("ban") || can("device_ban");
+  $("usersList").innerHTML = rows.length ? `<table><tr><th>${t("thPhoto")}</th><th>${t("thUser")}</th><th>${t("thCity")}</th><th>${t("thStatus")}</th><th>${t("thReports")}</th><th>${t("thAccount")}</th><th></th></tr>` +
+    rows.map(r=>`<tr class="click" onclick="${canDetail ? `openUser('${r.user_id}')` : `openUserStory('${r.user_id}')`}">
       <td>${urls[r.main_photo_path]?`<img class="ph" style="width:54px;height:68px" src="${esc(urls[r.main_photo_path])}">`:"—"}</td>
       <td><b>${esc(r.display_name)}</b>, ${esc(r.age)}<br><span class="badge">${code(r.admin_code)}</span>
-      <span class="badge">${r.gender==="billi"?"Female":"Male"}</span>${r.is_verified?'<span class="badge yellow">✓ Verified</span>':""}${r.is_premium?'<span class="badge pink">👑 Premium</span>':""}${r.is_banned?'<span class="badge red">Banned</span>':""}</td>
+      <span class="badge">${r.gender==="billi"?"Female":"Male"}</span>${r.is_verified?'<span class="badge yellow">✓ Verified</span>':""}${r.is_premium?'<span class="badge pink">Premium</span>':""}${r.is_vip?'<span class="badge pink">VIP</span>':""}${r.is_banned?'<span class="badge red">Banned</span>':""}</td>
       <td>${esc(r.area?r.area+", ":"")}${esc(r.city)}</td>
       <td class="small">${t("lastLogin")}:<br>${dt(r.last_sign_in_at)}</td>
-      <td>${esc(r.reports_count)}</td><td class="small">${dt(r.created_at)}</td></tr>`).join("") + "</table>"
+      <td>${esc(r.open_reports_count ?? r.reports_count ?? "—")}
+        ${r.matches_count != null ? `<div class="muted small">${esc(r.matches_count)} matches</div>` : ""}</td>
+      <td class="small">${dt(r.created_at)}</td>
+      <td>${can("user_story") ? `<button class="ghost"
+        onclick="event.stopPropagation();openUserStory('${r.user_id}')">Story</button>` : ""}</td></tr>`).join("") + "</table>"
     : "<p class='muted'>"+t("noUser")+"</p>";
 }
 let currentUser=null;
@@ -1322,7 +2011,10 @@ async function openUser(id){
       <div class="v">${accountDays!=null?t("sumAccountDays",{n:accountDays}):"—"}</div>
       <div class="muted small">${dt(u.account_created_at)}${u.is_banned?" · "+t("sumBanned"):""}</div></div>
   </div>`;
-  $("userDetail").innerHTML = `<div class="card">
+  const story = can("user_story")
+    ? await rpcSafe("admin_user_story", {p_user_id:id}) : null;
+  $("userDetail").innerHTML = (can("user_story") ? userStoryHtml(story) : "")
+    + `<div class="card">
     <h2>${esc(u.display_name)}, ${esc(u.age)} <span class="badge">${code(u.admin_code)}</span>
     <span class="badge">${u.gender==="billi"?"Female":"Male"}</span>
     ${u.is_verified?'<span class="badge yellow">✓ Verified</span>':""}
@@ -1537,6 +2229,56 @@ async function reviewVerify(id, approve){
   await cleanupSelfies();
   loadVerify();
 }
+async function reportAction(id, action){
+  let reason = "";
+  if(action === "warn" || action === "ban"){
+    reason = (prompt(action === "warn"
+      ? "Warning reason (the user will see this):"
+      : "Ban reason (required):") || "").trim();
+    if(!reason){ msg("A reason is required."); return; }
+  }
+  if(!confirm(action === "warn" ? "Send this warning to the user?"
+      : action === "ban" ? "Ban this user on this report?"
+      : action === "dismiss" ? "Dismiss this report?"
+      : "Mark this report done?")) return;
+  try{
+    await rpc("admin_report_action",
+      {p_report_id:id, p_action:action, p_reason:reason || null});
+  }catch(e){ msg("Error: " + e.message); return; }
+  msg(action === "warn" ? "Warning sent and saved."
+    : action === "ban" ? "User banned. Reason saved in the Admin Log."
+    : action === "dismiss" ? "Report dismissed." : "Report marked done.");
+  loadReports(); refreshPendingBadges();
+}
+async function toggleReportEvidence(id){
+  const box = $("evidence-" + id);
+  if(!box) return;
+  if(!box.classList.contains("hide")){ box.classList.add("hide"); return; }
+  box.classList.remove("hide");
+  box.innerHTML = `<p class="muted small">Loading chat evidence…</p>`;
+  let ev;
+  try{ ev = await rpc("admin_report_evidence", {p_report_id:id}); }
+  catch(e){
+    box.innerHTML = `<p class="muted small">⚠️ ${esc(e.message)}</p>`;
+    return;
+  }
+  const paths = (ev.messages || []).map(m => m.photo_path).filter(Boolean);
+  const urls = paths.length ? await signed("chat-photos", paths) : {};
+  box.innerHTML = `<h3>Chat evidence</h3>
+    <p class="muted small">${esc(ev.note || "")}</p>`
+    + ((ev.messages || []).length
+      ? ev.messages.map(m => `<div class="chat-msg">
+          <b>${esc(m.sender_name || "—")}</b>
+          <span class="badge">${code(m.sender_code)}</span>
+          <span class="muted small">${dt(m.created_at)}</span>
+          ${m.body ? `<div class="chat-body">${esc(m.body)}</div>` : ""}
+          ${m.photo_path && urls[m.photo_path]
+            ? `<div><img class="ph" src="${esc(urls[m.photo_path])}"></div>` : ""}
+          ${m.photo_path && !urls[m.photo_path]
+            ? `<div class="muted small">Chat photo</div>` : ""}
+        </div>`).join("")
+      : `<p class="muted small">No chat message found for this report.</p>`);
+}
 async function loadReports(){
   const rows = await rpc("admin_reports_inbox");
   const sensitive=rows.filter(r=>r.is_sensitive), rest=rows.filter(r=>!r.is_sensitive);
@@ -1549,10 +2291,16 @@ async function loadReports(){
     Report: <a href="#" onclick="openUser('${r.reporter_id}');return false">${esc(r.reporter_name)} (${code(r.reporter_code)})</a>
     ${r.reported_id?`→ <a href="#" onclick="openUser('${r.reported_id}');return false">${esc(r.reported_name)} (${code(r.reported_code)})</a>`:""}
     ${r.details?"<br>"+esc(r.details):""}${r.admin_note?"<br><span class='muted'>"+t("adminNote")+esc(r.admin_note)+"</span>":""}
-    ${["open","reviewing"].includes(r.status)?`<div class="row" style="margin-top:8px">
-      <button class="ghost" onclick="reviewReport('${r.report_id}',false)">Dismiss</button>
-      ${r.reported_id && can("ban")?`<button class="red" onclick="reviewReport('${r.report_id}',true)">Ban + Actioned</button>`
-        :`<button class="green" onclick="reviewReport('${r.report_id}',false,true)">${t("reportDoneBtn")}</button>`}</div>`:""}
+    <div class="row" style="margin-top:8px">
+      ${can("chat_evidence") && r.reported_id
+        ? `<button class="ghost" onclick="toggleReportEvidence('${r.report_id}')">Chat evidence</button>` : ""}
+      ${["open","reviewing"].includes(r.status) ? `
+        ${r.reported_id ? `<button class="yellow" onclick="reportAction('${r.report_id}','warn')">Warning</button>` : ""}
+        ${r.reported_id && can("ban") ? `<button class="red" onclick="reportAction('${r.report_id}','ban')">Ban</button>` : ""}
+        <button class="ghost" onclick="reportAction('${r.report_id}','dismiss')">Dismiss</button>
+        <button class="green" onclick="reportAction('${r.report_id}','actioned')">${t("reportDoneBtn")}</button>` : ""}
+    </div>
+    <div id="evidence-${r.report_id}" class="evidence-box hide"></div>
   </div>`;
   $("tab-reports").innerHTML = `<div class="card"><h2>${t("reportsInboxH",{n:rows.length})}</h2>
     <h3>${t("sensitiveH",{n:sensitive.length})}</h3>
@@ -1806,9 +2554,9 @@ async function markMessageThreadRead(userId){
   refreshMessagesBadge();
   msg(t("messagesMarked",{n:marked}));
 }
-// Delete Requests: data-delete requests (24-hour review) come first in
-// backend order. Data delete/restore is Main Admin only — the backend
-// checks that too; here only the button is hidden.
+// Delete Requests (Delete Requests tick): data-delete requests
+// (24-hour review) come first in backend order. Permanent purge and
+// restore stay Main Admin only — the backend checks that too.
 let deleteRows=[];
 async function loadDeletes(){
   deleteRows = await rpc("admin_data_delete_requests");
@@ -2824,9 +3572,22 @@ async function sendPush(){
 // Sub-Admins tab: Main Admin only. Create, login email edit, name,
 // category/tag, block/suspend, permission on/off.
 function permChecks(prefix, perms){
-  return `<div class="permgrid">` + PERMS.map(k=>
-    `<label><input type="checkbox" id="${prefix}-${k}" ${perms && perms[k] ? "checked" : ""}>${t("perm_"+k)}</label>`
-  ).join("") + `</div>`;
+  // Four quiet groups, closed until clicked. A group with ticks ON
+  // opens by itself so the Main Admin can see what is already given.
+  return PERM_GROUPS.map(([group, keys])=>{
+    const on = keys.filter(k=>perms && perms[k] === true).length;
+    return `<details class="perm-group"${on ? " open" : ""}>
+      <summary>${esc(group)} <span class="muted small">${on}/${keys.length} ON</span></summary>
+      <div class="permgrid">${keys.map(k=>
+        `<label><input type="checkbox" id="${prefix}-${k}" ${perms && perms[k] ? "checked" : ""}>${t("perm_"+k)}</label>`
+      ).join("")}</div>
+    </details>`;
+  }).join("")
+  + `<p class="muted small">Chat evidence also needs Reports.
+     Risky-user and fake-profile actions still need Reports / Ban /
+     Device Ban. Creating sub-admins, changing their email or
+     permissions, permanent data purge and account restore stay
+     Main Admin only.</p>`;
 }
 function readPerms(prefix){
   return Object.fromEntries(PERMS.map(k=>[k, $(prefix+"-"+k).checked]));
@@ -3237,13 +3998,13 @@ async function setSubStatus(id, status){
   msg(status==="blocked" ? t("subBlockedDone") : t("subUnblockedDone"));
 }
 
-// Security Alerts (Main Admin only): honeypot trap hits and bot-like
+// Security Alerts (Security Alerts tick): honeypot trap hits and bot-like
 // rate spikes recorded by the backend. The real app never touches the
 // fake doors, so an alert here means someone probed the API directly.
 async function refreshSecurityBadge(){
   const badge = $("securityUnreadBadge");
   if(!badge) return;
-  if(myRole !== "main"){ badge.classList.add("hide"); return; }
+  if(!can("security_alerts")){ badge.classList.add("hide"); return; }
   try{
     const count = Number(await rpc("admin_security_unread")) || 0;
     badge.textContent = count > 99 ? "99+" : String(count);
@@ -3251,15 +4012,15 @@ async function refreshSecurityBadge(){
   }catch(e){ badge.classList.add("hide"); /* SQL not run yet: hide badge */ }
 }
 async function loadSecurity(){
-  if(myRole !== "main"){ $("tab-security").innerHTML = ""; return; }
+  if(!can("security_alerts")){ $("tab-security").innerHTML = ""; return; }
   $("tab-security").innerHTML =
-    `<div class="card"><h2>🛡️ Security Alerts</h2>
+    `<div class="card"><h2>Security Alerts</h2>
      <p class="muted">Loading…</p></div>`;
   let rows;
   try{ rows = await rpc("admin_security_alerts",{p_limit:100}); }
   catch(e){
     $("tab-security").innerHTML = `<div class="card">
-      <h2>🛡️ Security Alerts</h2>
+      <h2>Security Alerts</h2>
       <p>⚠️ First run backend-final-fix.sql in the Supabase SQL Editor, then this section will work.</p>
       <p class="muted small">${esc(e.message||"")}</p></div>`;
     return;
@@ -3281,14 +4042,14 @@ async function loadSecurity(){
     return name + code + guest + banned + mail;
   };
   $("tab-security").innerHTML = `<div class="card">
-    <h2>🛡️ Security Alerts (${rows.length})</h2>
+    <h2>Security Alerts (${rows.length})</h2>
     <p class="muted small">Fake admin doors (honeypot) that the real app never uses.
     Touching one records an alert here with who, when and what was tried.
     No real data is kept in the trap. Ban needs a reason, same as everywhere.</p>
     <div class="row">
-      <div style="flex:2;min-width:220px">
+      ${can("ban") ? `<div style="flex:2;min-width:220px">
         <input id="securityBanReason" maxlength="300"
-          placeholder="Ban reason (required)"></div>
+          placeholder="Ban reason (required)"></div>` : ""}
       <button class="ghost" onclick="markSecuritySeen()">Mark all as seen</button>
     </div>` +
     (rows.length
@@ -3299,7 +4060,7 @@ async function loadSecurity(){
           <td class="small">${who(r)}</td>
           <td class="small">${esc(r.detail||"")}</td>
           <td>${esc(r.hits)}</td>
-          <td>${r.user_id && !r.is_banned
+          <td>${r.user_id && !r.is_banned && can("ban")
             ? `<button class="red" onclick="banFromAlert('${esc(r.user_id)}')">Ban account</button>`
             : ""}</td></tr>`).join("") + "</table>"
       : "<p class='muted'>No security alerts. The trap has not been touched.</p>") +
