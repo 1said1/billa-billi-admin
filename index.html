@@ -286,6 +286,17 @@ body.sub #dash-section-charts .chart-card{background:#0c0c10;border-color:#26262
 body.sub #dash-section-charts .chart-range button{background:#111116;color:#c2c2cf;border-color:#2a2a34}
 #dash-section-charts .chart-range button.on{background:#ff3e8a;color:#fff;border-color:#ff3e8a}
 
+/* Burger menu frozen in one place: sticky at the exact offset where it
+   starts (wrap padding-top + its margin), so scrolling never moves it.
+   The row itself lets clicks pass through; only the button and the open
+   menu take clicks, and both stay opaque over scrolling content. */
+.burger-wrap{position:sticky;top:34px;z-index:1000;pointer-events:none}
+@media(max-width:640px){.burger-wrap{top:26px}}
+.burger-btn{pointer-events:auto;background:#2a1845;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+body.sub .burger-btn{background:#141419}
+.burger-btn.on{background:#ff3e8a;border-color:#ff3e8a;color:#fff}
+.burger-menu{pointer-events:auto;max-height:calc(100vh - 96px);overflow:auto}
+
 </style>
 </head>
 <body>
