@@ -559,7 +559,7 @@ const T = {
  perm_verification:"Verification", perm_premium:"Premium", perm_push:"Push Notification",
  perm_offer:"Offer", perm_photos:"Photos", perm_users:"Users details (show)", perm_reports:"Reports",
  perm_messages:"Messages", perm_vip:"VIP Offers", perm_official:"Official Offer", perm_ban:"Ban / Unban",
- subAdminsH:"👥 Sub-Admins", subAdminsNote:"Only the Main Admin can create sub-admins, block/suspend them and turn each sub-admin's permissions on or off at any time. A section whose permission is OFF will not show to the sub-admin, and the backend will block it too. The sub-admin panel opens in dark black.",
+ subAdminsH:"👥 Sub-Admins", subAdminsNote:"Only the Main Admin can create sub-admins, change a sub-admin's login email, block/suspend them and turn each sub-admin's permissions on or off at any time. A section whose permission is OFF will not show to the sub-admin, and the backend will block it too. The sub-admin panel opens in dark black.",
  newSubH:"➕ Create a new sub-admin", subEmailL:"Sub-admin email", subPassL:"Password (at least 8 characters)",
  subPermsL:"Choose permissions (you can change them any time later)",
  subCreateBtn:"Create sub-admin",
@@ -591,6 +591,14 @@ const T = {
  subNameFail:"The name was not saved. If the name/category SQL has not been run yet, run it first.",
  subCreatedNameFail:"Sub-admin created ✅, but the name was not saved. Run the name/category SQL in Supabase, then add the name from the list.",
  subCreatedNameTagFail:"Sub-admin created ✅, but the name and tag were not saved. Run the name/category SQL in Supabase, then add the name and tag from the list.",
+ subEmailEditL:"Login email (only the Main Admin can change this)",
+ subEmailSaveBtn:"Save email",
+ subEmailNote:"The new email will work at once with the same password. No confirmation email is sent, the old email will stop working, and the sub-admin will need to log in again. Name, tag and permissions stay the same.",
+ subEmailInvalid:"Enter a valid new email.",
+ subEmailSame:"This is already the sub-admin's email.",
+ subEmailConfirm:"Change this sub-admin's login email from {old} to {new}? The old email will stop working at once, the password stays the same, and they will need to log in again with the new email.",
+ subEmailSaved:"Email changed ✅ They will now log in with the new email and the same password. The old email will no longer work.",
+ subEmailFail:"The email was not changed. If backend-sub-admin-email-edit.sql has not been run yet, run it first in the Supabase SQL Editor.",
  subCreatedAt:"Created", lastLoginWord:"Last login",
  pushStatus:{sending:"Sending…",sent:"Sent",partial:"Partly sent, partly failed",failed:"Failed"},
  status:{pending:"Pending",approved:"Approved",rejected:"Rejected",revoked:"Revoked",active:"Active",cancelled:"Cancelled",open:"Open",reviewing:"Reviewing",actioned:"Actioned",dismissed:"Dismissed",expired:"Expired"},
@@ -2290,8 +2298,8 @@ async function sendPush(){
   await loadPush();
   msg(r && r.recipients > 0 ? t("pushSent",{n:r.recipients}) : t("pushNoRecipients"));
 }
-// Sub-Admins tab: Main Admin only. Create, name, category/tag,
-// block/suspend, permission on/off.
+// Sub-Admins tab: Main Admin only. Create, login email edit, name,
+// category/tag, block/suspend, permission on/off.
 function permChecks(prefix, perms){
   return `<div class="permgrid">` + PERMS.map(k=>
     `<label><input type="checkbox" id="${prefix}-${k}" ${perms && perms[k] ? "checked" : ""}>${t("perm_"+k)}</label>`
@@ -2384,6 +2392,15 @@ async function loadSubAdmins(){
       <span class="badge ${r.status==="active"?"yellow":"red"}">${r.status==="active"?t("subActive"):t("subBlocked")}</span></div>
       ${nm ? `<div class="muted small">${esc(r.email)}</div>` : ""}
       <div class="muted small">${t("subCreatedAt")}: ${dt(r.created_at)} · ${t("lastLoginWord")}: ${dt(r.last_sign_in_at)}</div>
+      <div class="row" style="align-items:flex-end">
+        <div style="flex:2;min-width:220px"><label class="small muted">${t("subEmailEditL")}</label>
+          <input id="sub-${r.user_id}-email" type="email" maxlength="254"
+            autocomplete="off" placeholder="sub-admin email"
+            value="${esc(r.email)}"></div>
+        <button class="ghost" style="margin:6px 0"
+          onclick="saveSubEmail('${r.user_id}','${esc(r.email)}')">${t("subEmailSaveBtn")}</button>
+      </div>
+      <p class="muted small">${t("subEmailNote")}</p>
       ${nameReady || catReady ? `<div class="row" style="align-items:flex-end">
         ${nameReady ? `<div style="flex:1;min-width:180px"><label class="small muted">${t("subNameL")}</label>
           <input id="sub-${r.user_id}-name" maxlength="60" autocomplete="off"
@@ -2469,6 +2486,26 @@ async function saveSubName(id){
     msg(t("errorPrefix") + e.message + "\n\n" + t("subNameFail")); return;
   }
   await loadSubAdmins(); msg(t("subNameSaved"));
+}
+// Change a sub-admin's login email. This tab is Main Admin only, and
+// the backend checks is_main_admin() again — a sub-admin cannot change
+// their own email. The password stays the same and no confirmation
+// email is sent; the new email works at once and the old one stops.
+async function saveSubEmail(id, oldEmail){
+  const el = $("sub-"+id+"-email");
+  const email = el.value.trim().toLowerCase();
+  const old = String(oldEmail || "").trim().toLowerCase();
+  if(email.length > 254 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){
+    msg(t("subEmailInvalid")); el.focus(); return;
+  }
+  if(email === old){ msg(t("subEmailSame")); el.focus(); return; }
+  if(!confirm(t("subEmailConfirm",{old:old, new:email}))) return;
+  try{
+    await rpc("admin_set_sub_admin_email",{p_user_id:id, p_email:email});
+  }catch(e){
+    msg(t("errorPrefix") + e.message + "\n\n" + t("subEmailFail")); return;
+  }
+  await loadSubAdmins(); msg(t("subEmailSaved"));
 }
 async function saveSubCategory(id){
   const cat = readCategory("sub-"+id);
