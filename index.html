@@ -275,7 +275,9 @@ body.sub #dash-section-charts .dash-section-summary{color:#c2c2cf}
 #dash-section-charts .chart-card{background:#22113f;border:1px solid #3d2266;
   border-radius:18px;padding:0;margin:0;overflow:hidden}
 body.sub #dash-section-charts .chart-card{background:#0c0c10;border-color:#26262f}
-#dash-section-charts .chart-card .dash-section-head{padding:14px 16px}
+#dash-section-charts .chart-card .dash-section-head{padding:14px 16px;cursor:default}
+#dash-section-charts .chart-card>.dash-section-head:hover,
+#dash-section-charts .chart-card>.dash-section-head:focus{background:transparent}
 #dash-section-charts .chart-card .dash-section-title{font-size:17px;font-weight:800}
 #dash-section-charts .chart-card .dash-section-body{padding:0 16px 16px}
 #dash-section-charts .chart-range button{border-radius:999px;padding:7px 16px;
@@ -1136,10 +1138,16 @@ function chartBars(days, series, money){
   }).join("")).join("");
   return chartFrame(days, max, money, bars);
 }
-let chartCardSeq = 0;
+/* Inner chart/table cards are always open: opening Graphs & Tables
+   shows every graph and table at once, with no separate dropdowns. */
 function chartCard(title, sub, body){
-  chartCardSeq += 1;
-  return dashSection("chart-" + chartCardSeq, esc(title), esc(sub), body, "chart-card");
+  return `<div class="chart-card">
+    <div class="dash-section-head">
+      <span class="dash-section-title">${esc(title)}</span>
+      ${sub ? `<span class="dash-section-summary">${esc(sub)}</span>` : ""}
+    </div>
+    <div class="dash-section-body">${body}</div>
+  </div>`;
 }
 function chartLegend(items){
   return `<div class="chart-legend">${items.map(i =>
@@ -1191,7 +1199,6 @@ function dashboardChartsHtml(c){
       chartsRangeHtml(chartsRange) +
       `<p class="muted small">⚠️ ${t("chartsSqlMissing")}</p>`);
   }
-  chartCardSeq = 0;
   const days = c.days;
   const activeRange = c._legacyRange ? "month"
     : (CHART_RANGES.includes(c.range) ? c.range : chartsRange);
