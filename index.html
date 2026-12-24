@@ -580,14 +580,14 @@ const T = {
  subCatCustom:"Write your own tag…", subCatCustomL:"Your own tag",
  subCatCustomPh:"E.g. Support, Sales, HR",
  subCatNote:"The tag is only for identification — choosing a tag will not turn any permission ON by itself. Permissions come only from the ticks.",
- subCatSaveBtn:"Save tag", subCatSaved:"Tag saved ✅", subCatRemoved:"Tag removed ✅",
+ subCatSaved:"Tag saved ✅", subCatRemoved:"Tag removed ✅",
  subCatEmptyCustom:"Write your own tag, or choose No tag / a ready tag from the dropdown.",
  subCatSqlMissing:"The name/tag part has not reached the backend yet. After you run the name/category SQL in Supabase, names and tags will show and can be changed. Until then, creating sub-admins and permissions work as before.",
  subCreatedTagFail:"Sub-admin created ✅, but the tag was not applied. Run the name/category SQL in Supabase, then apply the tag from the list.",
  subCatFail:"The tag was not saved. If the name/category SQL has not been run yet, run it first.",
  subNameL:"Sub-admin name (required)", subNamePh:"E.g. Rahul, Priya",
  subNameEmpty:"Write the sub-admin's name — the name is required.",
- subNameSaveBtn:"Save name", subNameSaved:"Name saved ✅",
+ subNameSaved:"Name saved ✅", subAutoSaving:"Saving…", subAutoSaved:"Saved ✓",
  subNameFail:"The name was not saved. If the name/category SQL has not been run yet, run it first.",
  subCreatedNameFail:"Sub-admin created ✅, but the name was not saved. Run the name/category SQL in Supabase, then add the name from the list.",
  subCreatedNameTagFail:"Sub-admin created ✅, but the name and tag were not saved. Run the name/category SQL in Supabase, then add the name and tag from the list.",
@@ -600,6 +600,19 @@ const T = {
  subEmailSaved:"Email changed ✅ They will now log in with the new email and the same password. The old email will no longer work.",
  subEmailFail:"The email was not changed. If backend-sub-admin-email-edit.sql has not been run yet, run it first in the Supabase SQL Editor.",
  subCreatedAt:"Created", lastLoginWord:"Last login",
+ subThName:"Sub-admin", subThEmail:"Email", subThPerms:"Permissions",
+ subThStatus:"Status", subThEdit:"Edit", subEditBtn:"✏️ Edit",
+ subListNote:"Tap a sub-admin to see the full detail, like the Users list. Use Edit to change the name, tag, email and permissions.",
+ subPermCount:"{n} of {total} ON", subPermNone:"No permission ON",
+ subDetailPerms:"Permissions", subDetailStatus:"Status",
+ subDetailCreated:"Created", subDetailLastLogin:"Last login",
+ subEditH:"✏️ Edit sub-admin",
+ subEditNote:"Name and tag save by themselves as soon as you edit them. Email and permissions save with their buttons below.",
+ subActionsH:"What this sub-admin has done ({n})",
+ subActionsEmpty:"No action by this sub-admin in the Admin Log yet.",
+ subActionsNote:"From the Admin Log — latest first.",
+ subActionsFail:"The Admin Log could not be loaded, so this sub-admin's actions cannot be shown here.",
+ subCloseDetail:"Close detail",
  pushStatus:{sending:"Sending…",sent:"Sent",partial:"Partly sent, partly failed",failed:"Failed"},
  status:{pending:"Pending",approved:"Approved",rejected:"Rejected",revoked:"Revoked",active:"Active",cancelled:"Cancelled",open:"Open",reviewing:"Reviewing",actioned:"Actioned",dismissed:"Dismissed",expired:"Expired"},
  plan:{weekly:"Weekly",monthly:"Monthly",yearly:"Yearly",lifetime:"Lifetime",custom:"Custom"}
@@ -2312,18 +2325,26 @@ function readPerms(prefix){
 // Main Admin writes. The tag is only for identification — it does not
 // switch any permission ON by itself; permission ticks are separate.
 const SUB_CATS = ["CS","BD","BM","Verification Team"];
-function catControls(prefix, current){
+function catControls(prefix, current, autoId){
   const cur = String(current || "").trim();
   const sel = !cur ? "" : SUB_CATS.includes(cur) ? cur : "__custom";
+  // Existing sub-admin cards auto-save the tag as soon as it changes;
+  // the create form (no autoId) keeps its value until Create is pressed.
+  const auto = autoId ? ` data-saved="${esc(cur)}"` : "";
+  const onSel = autoId
+    ? `catSelectChanged('${prefix}'); if(this.value!=='__custom') saveSubCategory('${autoId}')`
+    : `catSelectChanged('${prefix}')`;
+  const onCustom = autoId
+    ? ` oninput="queueSubCategorySave('${autoId}')" onblur="saveSubCategory('${autoId}', true)"` : "";
   return `<div style="flex:1;min-width:180px"><label class="small muted">${t("subCatL")}</label>
-      <select id="${prefix}-cat" onchange="catSelectChanged('${prefix}')">
+      <select id="${prefix}-cat"${auto} onchange="${onSel}">
         <option value=""${sel===""?" selected":""}>${t("subCatNone")}</option>
         ${SUB_CATS.map(c=>`<option value="${esc(c)}"${sel===c?" selected":""}>${esc(c)}</option>`).join("")}
         <option value="__custom"${sel==="__custom"?" selected":""}>${t("subCatCustom")}</option>
-      </select></div>
+      </select>${autoId ? `<div id="${prefix}-catStatus" class="small muted"></div>` : ""}</div>
     <div id="${prefix}-catCustomWrap" class="${sel==="__custom"?"":"hide"}" style="flex:1;min-width:180px">
       <label class="small muted">${t("subCatCustomL")}</label>
-      <input id="${prefix}-catCustom" maxlength="40" autocomplete="off"
+      <input id="${prefix}-catCustom" maxlength="40" autocomplete="off"${onCustom}
         placeholder="${esc(t("subCatCustomPh"))}" value="${sel==="__custom"?esc(cur):""}"></div>`;
 }
 function catSelectChanged(prefix){
@@ -2343,6 +2364,123 @@ function readCategory(prefix){
   // If "cs" is typed, save it as the ready tag "CS".
   return SUB_CATS.find(c=>c.toLowerCase()===custom.toLowerCase()) || custom;
 }
+
+// Sub-admin list + detail, like the Users list: a clean table first,
+// tap a row to open the full detail below, with an Edit section in
+// front. Main Admin only — this tab never shows to a sub-admin and
+// every backend function checks is_main_admin() again.
+let subAdminRows = [], subNameReady = true, subCatReady = true, openSubId = null;
+function openSubAdmin(id, edit){
+  openSubId = id;
+  renderSubAdminDetail(id, true);
+  if(edit){
+    const box = $("subAdminEdit");
+    if(box) box.scrollIntoView({behavior:"smooth"});
+    const nameEl = $("sub-"+id+"-name");
+    if(nameEl) setTimeout(()=>nameEl.focus(), 350);
+  }
+}
+function closeSubAdminDetail(){
+  openSubId = null;
+  const el = $("subAdminDetail");
+  if(el) el.innerHTML = "";
+}
+function renderSubAdminDetail(id, scroll){
+  const r = subAdminRows.find(x=>x.user_id===id);
+  const box = $("subAdminDetail");
+  if(!r || !box) return;
+  const nm = String(r.name || "").trim();
+  const cat = String(r.category || "").trim();
+  const on = PERMS.filter(k=>r.permissions && r.permissions[k] === true);
+  const cell = (k,v,sub)=>`<div class="summary-cell"><div class="k">${k}</div>
+    <div class="v">${v}</div>${sub?`<div class="muted small">${sub}</div>`:""}</div>`;
+  box.innerHTML = `<div class="card">
+    <div class="row" style="justify-content:space-between;align-items:flex-start">
+      <h2 style="margin:0"><b id="sub-${r.user_id}-titleName">${esc(nm || r.email)}</b>
+      ${subCatReady ? `<span id="sub-${r.user_id}-tagBadge" class="badge pink${cat ? "" : " hide"}">🏷️ ${esc(cat)}</span>` : ""}
+      <span class="badge ${r.status==="active"?"yellow":"red"}">${r.status==="active"?t("subActive"):t("subBlocked")}</span></h2>
+      <button class="ghost" onclick="closeSubAdminDetail()">${t("subCloseDetail")}</button>
+    </div>
+    <div class="summary-strip">
+      ${cell(t("subDetailStatus"), r.status==="active"?t("subActive"):t("subBlocked"))}
+      ${cell(t("subDetailPerms"), t("subPermCount",{n:on.length,total:PERMS.length}),
+        on.length ? on.map(k=>t("perm_"+k)).join(", ") : t("subPermNone"))}
+      ${cell(t("subDetailCreated"), dt(r.created_at))}
+      ${cell(t("subDetailLastLogin"), dt(r.last_sign_in_at))}
+    </div>
+    <table>
+      <tr><td>${t("subNameL")}</td><td>${esc(nm || "—")}</td></tr>
+      <tr><td>${t("subCatL")}</td><td>${cat ? "🏷️ " + esc(cat) : "—"}</td></tr>
+      <tr><td>Email</td><td>${esc(r.email)}</td></tr>
+      <tr><td>${t("subCreatedAt")}</td><td>${dt(r.created_at)}</td></tr>
+      <tr><td>${t("lastLoginWord")}</td><td>${dt(r.last_sign_in_at)}</td></tr>
+    </table>
+
+    <div id="subAdminEdit">
+    <h3>${t("subEditH")}</h3>
+    <p class="muted small">${t("subEditNote")}</p>
+    ${subNameReady || subCatReady ? `<div class="row" style="align-items:flex-end">
+      ${subNameReady ? `<div style="flex:1;min-width:180px"><label class="small muted">${t("subNameL")}</label>
+        <input id="sub-${r.user_id}-name" maxlength="60" autocomplete="off"
+          data-saved="${esc(nm)}"
+          oninput="queueSubNameSave('${r.user_id}')" onblur="saveSubName('${r.user_id}', true)"
+          placeholder="${esc(t("subNamePh"))}" value="${esc(nm)}">
+        <div id="sub-${r.user_id}-nameStatus" class="small muted"></div></div>` : ""}
+      ${subCatReady ? catControls("sub-"+r.user_id, r.category, r.user_id) : ""}
+    </div>` : ""}
+    <div class="row" style="align-items:flex-end">
+      <div style="flex:2;min-width:220px"><label class="small muted">${t("subEmailEditL")}</label>
+        <input id="sub-${r.user_id}-email" type="email" maxlength="254"
+          autocomplete="off" placeholder="sub-admin email"
+          value="${esc(r.email)}"></div>
+      <button class="ghost" style="margin:6px 0"
+        onclick="saveSubEmail('${r.user_id}','${esc(r.email)}')">${t("subEmailSaveBtn")}</button>
+    </div>
+    <p class="muted small">${t("subEmailNote")}</p>
+    <p class="muted small">${t("subPermsL")}</p>
+    ${permChecks("sub-"+r.user_id, r.permissions)}
+    <div class="row">
+      <button class="yellow" onclick="saveSubPerms('${r.user_id}')">${t("subPermsSaveBtn")}</button>
+      ${r.status==="active"
+        ? `<button class="red" onclick="setSubStatus('${r.user_id}','blocked')">${t("subBlockBtn")}</button>`
+        : `<button class="green" onclick="setSubStatus('${r.user_id}','active')">${t("subUnblockBtn")}</button>`}
+    </div>
+    </div>
+
+    <h3 id="sub-${r.user_id}-actionsH">${t("subActionsH",{n:"…"})}</h3>
+    <p class="muted small">${t("subActionsNote")}</p>
+    <div id="sub-${r.user_id}-actions"><p class="muted small">…</p></div>
+  </div>`;
+  if(scroll) box.scrollIntoView({behavior:"smooth"});
+  loadSubAdminActions(r);
+}
+// This sub-admin's actions from the Admin Log. The log joins the
+// current name/tag/email, so matching by email also catches actions
+// from before an email change.
+async function loadSubAdminActions(r){
+  const box = $("sub-"+r.user_id+"-actions");
+  const head = $("sub-"+r.user_id+"-actionsH");
+  if(!box) return;
+  let rows;
+  try{ rows = await rpc("admin_action_log",{p_limit:500}); }
+  catch(e){ box.innerHTML = `<p class="muted small">⚠️ ${t("subActionsFail")}</p>`; return; }
+  if(openSubId !== r.user_id) return; // detail closed/changed meanwhile
+  const mine = (rows||[]).filter(x=>
+    String(x.admin_email||"").trim().toLowerCase() ===
+    String(r.email||"").trim().toLowerCase());
+  if(head) head.textContent = t("subActionsH",{n:mine.length});
+  const detailText = x => esc(String(x.detail||"")
+    .replace(/wajah\s*:/gi,"reason:").replace(/· naam: /g,"· name: ")
+    .replace(/\(koi nahi\)/g,"(none)").replace(/, asal ₹/g,", actual ₹")
+    .replace(/keemat ₹/g,"price ₹").replace(/premium din/g,"premium days"));
+  box.innerHTML = mine.length
+    ? `<table><tr><th>${t("colWhen")}</th><th>${t("colAction")}</th>
+         <th>${t("colTarget")}</th><th>${t("colDetail")}</th></tr>` +
+      mine.map(x=>`<tr><td class="small">${dt(x.created_at)}</td>
+        <td>${esc(x.action)}</td><td class="small">${esc(x.target_id||"")}</td>
+        <td class="small">${detailText(x)}</td></tr>`).join("") + "</table>"
+    : `<p class="muted small">${t("subActionsEmpty")}</p>`;
+}
 async function loadSubAdmins(){
   let rows = null;
   try{ rows = await rpc("admin_list_sub_admins"); }catch(e){ rows = null; }
@@ -2360,6 +2498,7 @@ async function loadSubAdmins(){
   // createSubAdmin).
   const nameReady = !rows.length || rows.some(r=>r && "name" in r);
   const catReady = !rows.length || rows.some(r=>r && "category" in r);
+  subAdminRows = rows; subNameReady = nameReady; subCatReady = catReady;
   $("tab-subadmins").innerHTML = `
   <div class="card"><h2>${t("subAdminsH")}</h2>
     <p class="muted small">${t("subAdminsNote")}</p>
@@ -2383,42 +2522,32 @@ async function loadSubAdmins(){
     <p class="muted small">${t("subCreateNote")}</p>
   </div>
   <div class="card"><h2>${t("subListH",{n:rows.length})}</h2>
-    ${rows.length ? rows.map(r=>{
-      const nm = String(r.name || "").trim();
-      const cat = String(r.category || "").trim();
-      return `<div class="card" style="margin:8px 0">
-      <div style="font-size:18px"><b>${esc(nm || r.email)}</b>
-      ${catReady && cat ? `<span class="badge pink">🏷️ ${esc(cat)}</span>` : ""}
-      <span class="badge ${r.status==="active"?"yellow":"red"}">${r.status==="active"?t("subActive"):t("subBlocked")}</span></div>
-      ${nm ? `<div class="muted small">${esc(r.email)}</div>` : ""}
-      <div class="muted small">${t("subCreatedAt")}: ${dt(r.created_at)} · ${t("lastLoginWord")}: ${dt(r.last_sign_in_at)}</div>
-      <div class="row" style="align-items:flex-end">
-        <div style="flex:2;min-width:220px"><label class="small muted">${t("subEmailEditL")}</label>
-          <input id="sub-${r.user_id}-email" type="email" maxlength="254"
-            autocomplete="off" placeholder="sub-admin email"
-            value="${esc(r.email)}"></div>
-        <button class="ghost" style="margin:6px 0"
-          onclick="saveSubEmail('${r.user_id}','${esc(r.email)}')">${t("subEmailSaveBtn")}</button>
-      </div>
-      <p class="muted small">${t("subEmailNote")}</p>
-      ${nameReady || catReady ? `<div class="row" style="align-items:flex-end">
-        ${nameReady ? `<div style="flex:1;min-width:180px"><label class="small muted">${t("subNameL")}</label>
-          <input id="sub-${r.user_id}-name" maxlength="60" autocomplete="off"
-            placeholder="${esc(t("subNamePh"))}" value="${esc(nm)}"></div>
-        <button class="ghost" style="margin:6px 0" onclick="saveSubName('${r.user_id}')">${t("subNameSaveBtn")}</button>` : ""}
-        ${catReady ? `${catControls("sub-"+r.user_id, r.category)}
-        <button class="ghost" style="margin:6px 0" onclick="saveSubCategory('${r.user_id}')">${t("subCatSaveBtn")}</button>` : ""}
-      </div>` : ""}
-      ${permChecks("sub-"+r.user_id, r.permissions)}
-      <div class="row">
-        <button class="yellow" onclick="saveSubPerms('${r.user_id}')">${t("subPermsSaveBtn")}</button>
-        ${r.status==="active"
-          ? `<button class="red" onclick="setSubStatus('${r.user_id}','blocked')">${t("subBlockBtn")}</button>`
-          : `<button class="green" onclick="setSubStatus('${r.user_id}','active')">${t("subUnblockBtn")}</button>`}
-      </div></div>`;
-    }).join("")
+    <p class="muted small">${t("subListNote")}</p>
+    ${rows.length ? `<table><tr><th>${t("subThName")}</th><th>${t("subThEmail")}</th>
+      <th>${t("subThPerms")}</th><th>${t("subThStatus")}</th><th>${t("lastLoginWord")}</th>
+      <th>${t("subThEdit")}</th></tr>` +
+      rows.map(r=>{
+        const nm = String(r.name || "").trim();
+        const cat = String(r.category || "").trim();
+        const on = PERMS.filter(k=>r.permissions && r.permissions[k] === true);
+        return `<tr class="click" onclick="openSubAdmin('${r.user_id}')">
+        <td><b id="sub-${r.user_id}-listName">${esc(nm || r.email)}</b>
+          ${catReady ? `<span id="sub-${r.user_id}-listTag" class="badge pink${cat ? "" : " hide"}">🏷️ ${esc(cat)}</span>` : ""}</td>
+        <td class="small">${esc(r.email)}</td>
+        <td class="small"><b>${t("subPermCount",{n:on.length,total:PERMS.length})}</b>
+          <div class="muted small">${on.length ? on.map(k=>t("perm_"+k)).join(", ") : t("subPermNone")}</div></td>
+        <td><span class="badge ${r.status==="active"?"yellow":"red"}">${r.status==="active"?t("subActive"):t("subBlocked")}</span></td>
+        <td class="small">${dt(r.last_sign_in_at)}</td>
+        <td><button class="ghost" onclick="event.stopPropagation();openSubAdmin('${r.user_id}', true)">${t("subEditBtn")}</button></td>
+        </tr>`;
+      }).join("") + "</table>"
     : "<p class='muted'>"+t("subListEmpty")+"</p>"}
-  </div>`;
+  </div>
+  <div id="subAdminDetail"></div>`;
+  // Keep the open detail (if any) in step after a reload, e.g. after
+  // saving permissions, email or status.
+  if(openSubId && rows.some(r=>r.user_id===openSubId)) renderSubAdminDetail(openSubId, false);
+  else openSubId = null;
 }
 async function createSubAdmin(){
   const email = $("subEmail").value.trim(), pass = $("subPass").value;
@@ -2476,16 +2605,55 @@ async function saveSubPerms(id){
   }
   msg(t("subPermsSaved"));
 }
-async function saveSubName(id){
+// Name and tag auto-save on edit: typing pauses for a moment (or the
+// box loses focus / a tag is chosen) and the change saves by itself,
+// with a small "Saved ✓" note. No Save buttons. On any error the old
+// saved value comes back, so the card never shows an unsaved value.
+const subAutoTimers = {};
+function subAutoStatus(id, kind, text, isError){
+  const el = $("sub-"+id+"-"+kind+"Status");
+  if(!el) return;
+  el.textContent = text || "";
+  el.style.color = isError ? "#ff7b7b" : "";
+}
+function queueSubNameSave(id){
+  clearTimeout(subAutoTimers["name-"+id]);
+  subAutoTimers["name-"+id] = setTimeout(()=>saveSubName(id, false), 800);
+}
+function queueSubCategorySave(id){
+  clearTimeout(subAutoTimers["cat-"+id]);
+  subAutoTimers["cat-"+id] = setTimeout(()=>saveSubCategory(id), 800);
+}
+async function saveSubName(id, fromBlur){
+  clearTimeout(subAutoTimers["name-"+id]);
   const el = $("sub-"+id+"-name");
+  if(!el) return;
+  const saved = el.dataset.saved || "";
   const name = el.value.trim().replace(/\s+/g," ");
-  if(!name){ msg(t("subNameEmpty")); el.focus(); return; }
+  if(!name){
+    // An empty name is never saved. While typing just warn; on blur
+    // put the old name back.
+    subAutoStatus(id, "name", "⚠️ " + t("subNameEmpty"), true);
+    if(fromBlur) el.value = saved;
+    return;
+  }
+  if(name === saved){ subAutoStatus(id, "name", t("subAutoSaved")); return; }
+  subAutoStatus(id, "name", t("subAutoSaving"));
   try{
     await rpc("admin_set_sub_admin_name",{p_user_id:id, p_name:name});
   }catch(e){
+    el.value = saved;
+    subAutoStatus(id, "name", "⚠️ " + t("subNameFail"), true);
     msg(t("errorPrefix") + e.message + "\n\n" + t("subNameFail")); return;
   }
-  await loadSubAdmins(); msg(t("subNameSaved"));
+  el.dataset.saved = name;
+  const title = $("sub-"+id+"-titleName");
+  if(title) title.textContent = name;
+  const listName = $("sub-"+id+"-listName");
+  if(listName) listName.textContent = name;
+  const cached = subAdminRows.find(x=>x.user_id===id);
+  if(cached) cached.name = name;
+  subAutoStatus(id, "name", t("subAutoSaved"));
 }
 // Change a sub-admin's login email. This tab is Main Admin only, and
 // the backend checks is_main_admin() again — a sub-admin cannot change
@@ -2507,16 +2675,50 @@ async function saveSubEmail(id, oldEmail){
   }
   await loadSubAdmins(); msg(t("subEmailSaved"));
 }
-async function saveSubCategory(id){
+function restoreSubCategory(id, saved){
+  const sel = $("sub-"+id+"-cat");
+  if(!sel) return;
+  sel.value = !saved ? "" : SUB_CATS.includes(saved) ? saved : "__custom";
+  const custom = $("sub-"+id+"-catCustom");
+  if(custom) custom.value = sel.value === "__custom" ? saved : "";
+  $("sub-"+id+"-catCustomWrap").classList.toggle("hide", sel.value !== "__custom");
+}
+async function saveSubCategory(id, fromBlur){
+  clearTimeout(subAutoTimers["cat-"+id]);
+  const sel = $("sub-"+id+"-cat");
+  if(!sel) return;
+  const saved = sel.dataset.saved || "";
   const cat = readCategory("sub-"+id);
-  if(cat === undefined){ msg(t("subCatEmptyCustom")); return; }
+  if(cat === undefined){
+    // "Write your own tag" chosen but the box is still empty: warn
+    // under the dropdown and wait for typing; nothing is saved yet.
+    subAutoStatus(id, "cat", "⚠️ " + t("subCatEmptyCustom"), true);
+    if(fromBlur) restoreSubCategory(id, saved);
+    return;
+  }
+  if((cat || "") === saved){ subAutoStatus(id, "cat", t("subAutoSaved")); return; }
+  subAutoStatus(id, "cat", t("subAutoSaving"));
   try{
     await rpc("admin_set_sub_admin_category",{p_user_id:id, p_category:cat});
   }catch(e){
+    restoreSubCategory(id, saved);
+    subAutoStatus(id, "cat", "⚠️ " + t("subCatFail"), true);
     msg(t("errorPrefix") + e.message + "\n\n" + t("subCatFail")); return;
   }
-  await loadSubAdmins();
-  msg(cat ? t("subCatSaved") : t("subCatRemoved"));
+  sel.dataset.saved = cat || "";
+  const badge = $("sub-"+id+"-tagBadge");
+  if(badge){
+    badge.textContent = cat ? "🏷️ " + cat : "";
+    badge.classList.toggle("hide", !cat);
+  }
+  const listTag = $("sub-"+id+"-listTag");
+  if(listTag){
+    listTag.textContent = cat ? "🏷️ " + cat : "";
+    listTag.classList.toggle("hide", !cat);
+  }
+  const cached = subAdminRows.find(x=>x.user_id===id);
+  if(cached) cached.category = cat;
+  subAutoStatus(id, "cat", t("subAutoSaved"));
 }
 async function setSubStatus(id, status){
   if(!confirm(status==="blocked" ? t("subBlockConfirm") : t("subUnblockConfirm"))) return;
