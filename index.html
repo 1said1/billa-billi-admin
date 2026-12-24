@@ -23,6 +23,7 @@ tr.click{cursor:pointer}tr.click:hover{background:#2a1845}
 .badge.pink{background:#ff3e8a}.badge.yellow{background:#ffd23e;color:#24103d}.badge.red{background:#e5484d}
 img.ph{width:110px;height:138px;object-fit:cover;border-radius:14px;background:#2a1845}
 img.selfie{width:130px;height:130px;object-fit:cover;border-radius:14px;background:#2a1845}
+img.maindp{width:200px;height:250px;object-fit:cover;border-radius:14px;background:#2a1845;border:2px solid #ffd23e}
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start}
 #msg{white-space:pre-wrap;background:#2a1845;border-radius:12px;padding:12px;display:none;margin:12px 0}
 .switch{font-size:20px;padding:16px 22px}
@@ -392,6 +393,7 @@ const T = {
  photoRejectDefault:"The photo is not clear, please add another photo",
  pendingVerifyH:"🛡️ Pending Verification ({n})",
  selfieNote:"Selfies are for review only. Do not download or share them anywhere.",
+ mainDpLabel:"★ Main DP — compare with the selfies", noMainDp:"No Main DP on this profile.", mainDpPending:"Main DP is still pending photo approval.",
  noPendingVerify:"No pending verification. 🎉",
  verifyRejectDefault:"The selfie is not clear, please try again",
  reportsInboxH:"🚩 Reports Inbox ({n})", lookFirst:"⚠️ Look first",
@@ -1102,9 +1104,12 @@ async function loadVerify(){
   for(const r of rows){
     const steps=Object.entries(r.selfie_paths||{});
     const urls=await signed("verification-selfies", steps.map(s=>s[1]));
+    const dpUrls=r.main_dp_path?await signed("profile-photos",[r.main_dp_path]):{};
     html += `<div class="card"><b>${esc(r.display_name)}</b> · ${r.gender==="billi"?"Female":"Male"} · ${esc(r.city)}
       <span class="muted small">${dt(r.created_at)}</span>
-      <div class="row">${steps.map(([step,path])=>`<div>${urls[path]?`<img class="selfie" src="${esc(urls[path])}">`:""}
+      <div class="row"><div>${dpUrls[r.main_dp_path]?`<img class="maindp" src="${esc(dpUrls[r.main_dp_path])}">`:`<p class="muted">${t("noMainDp")}</p>`}
+        <div class="small"><b>${t("mainDpLabel")}</b>${r.main_dp_status&&r.main_dp_status!=="approved"?`<br><span class="muted">${t("mainDpPending")}</span>`:""}</div></div>
+      ${steps.map(([step,path])=>`<div>${urls[path]?`<img class="selfie" src="${esc(urls[path])}">`:""}
         <div class="small">${esc(step)}</div></div>`).join("")}</div>
       <div class="row"><button class="green" onclick="reviewVerify('${r.request_id}',true)">Approve ✓</button>
       <button class="red" onclick="reviewVerify('${r.request_id}',false)">Reject</button></div></div>`;
