@@ -216,7 +216,7 @@ let currentTab = "dash", whoEmail = "";
 // only has the ones the Main Admin switched ON. The backend checks the
 // same in every function; here we only hide sections without permission.
 const PERMS = ["verification","premium","push","offer","photos","users","reports",
-  "messages","vip","official","ban"];
+  "messages","vip","official","ban","device_ban"];
 let myRole = "main";
 let myPerms = Object.fromEntries(PERMS.map(k=>[k,true]));
 const can = p => myRole === "main" || myPerms[p] === true;
@@ -227,8 +227,9 @@ function tabAllowed(tab){
   // Offer tab: "offer" for Launching/plans/referral, "official" for
   // Official, "vip" for VIP — the tab shows if any one of the three is on.
   if(tab === "offer") return can("offer") || can("official") || can("vip");
-  // Users tab: "users" or just "ban" — a ban-only admin picks a user to ban/unban.
-  if(tab === "users") return can("users") || can("ban");
+  // Users tab: "users", account "ban", or device "device_ban" — a
+  // ban-only admin picks a user to ban/unban an account or a device.
+  if(tab === "users") return can("users") || can("ban") || can("device_ban");
   return !TAB_PERM[tab] || can(TAB_PERM[tab]);
 }
 function applyTabVisibility(){
@@ -362,7 +363,7 @@ const T = {
  devicesH:"📱 Devices of this user ({n})",
  devicesNote:"Every login records which account used which device. Ban a device and the app will not open on it — no login, no new account. A reason is required every time and goes to the Admin Log with your name.",
  devicesEmpty:"No device recorded yet. Devices appear here after the user logs in with the new app version.",
- devicesSqlMissing:"Run backend-device-ban.sql in the Supabase SQL Editor, then the device list and device ban will work here.",
+ devicesSqlMissing:"Run backend-device-ban.sql, then backend-device-ban-permission.sql, in the Supabase SQL Editor. Then the device list and device ban will work here.",
  deviceUnknown:"Unknown device", deviceFirstSeen:"First seen", deviceLastSeen:"Last seen",
  deviceLogins:"{n} login(s)", deviceBannedBadge:"Device banned",
  deviceBanReasonL:"Device ban reason: ",
@@ -586,6 +587,7 @@ const T = {
  perm_verification:"Verification", perm_premium:"Premium", perm_push:"Push Notification",
  perm_offer:"Offer", perm_photos:"Photos", perm_users:"Users details (show)", perm_reports:"Reports",
  perm_messages:"Messages", perm_vip:"VIP Offers", perm_official:"Official Offer", perm_ban:"Ban / Unban",
+ perm_device_ban:"Device Ban / Unban",
  subAdminsH:"👥 Sub-Admins", subAdminsNote:"Only the Main Admin can create sub-admins, change a sub-admin's login email, block/suspend them and turn each sub-admin's permissions on or off at any time. A section whose permission is OFF will not show to the sub-admin, and the backend will block it too. The sub-admin panel opens in dark black.",
  newSubH:"➕ Create a new sub-admin", subEmailL:"Sub-admin email", subPassL:"Password (at least 8 characters)",
  subPermsL:"Choose permissions (you can change them any time later)",
@@ -601,7 +603,7 @@ const T = {
  subBlockedDone:"Sub-admin blocked. Access has stopped at once.",
  subUnblockedDone:"Sub-admin reactivated.",
  subPermsSaveBtn:"Save permissions", subPermsSaved:"Permissions changed ✅ They apply the next time the panel opens.",
- subPermsNotSaved:"⚠️ Some permissions did not save: {list}. That switch has not reached the backend yet — first run backend-ban-permission-fix.sql in the Supabase SQL Editor, then tick and Save again.",
+ subPermsNotSaved:"⚠️ Some permissions did not save: {list}. That switch has not reached the backend yet — first run backend-device-ban-permission.sql in the Supabase SQL Editor, then tick and Save again.",
  subSqlMissing:"For the sub-admin system, first run backend-sub-admins.sql in the Supabase SQL Editor. Then this tab will work.",
  subCatL:"Category / Tag (for identification only)", subCatNone:"No tag",
  subCatCustom:"Write your own tag…", subCatCustomL:"Your own tag",
@@ -864,7 +866,7 @@ async function openUser(id){
   const u = await rpc("admin_user_detail",{p_user_id:id});
   currentUser=u;
   let devices=null, devicesSqlMissing=false;
-  if(can("ban")){
+  if(can("device_ban")){
     try{ devices = await rpc("admin_user_devices",{p_user_id:id}); }
     catch(e){ devicesSqlMissing=true; }
   }
@@ -876,7 +878,7 @@ async function openUser(id){
     ? Math.max(0,Math.ceil((new Date(activePurchase.expires_at)-Date.now())/86400000)) : null;
   const accountDays=u.account_created_at
     ? Math.max(0,Math.floor((Date.now()-new Date(u.account_created_at))/86400000)) : null;
-  const devicesHtml = !can("ban") ? "" : devicesSqlMissing
+  const devicesHtml = !can("device_ban") ? "" : devicesSqlMissing
     ? `<h3>${t("devicesH",{n:0})}</h3><p class="muted small">⚠️ ${t("devicesSqlMissing")}</p>`
     : `<h3>${t("devicesH",{n:(devices||[]).length})}</h3>
     <p class="muted small">${t("devicesNote")}</p>
@@ -1040,7 +1042,7 @@ function deviceReason(){
   return reason;
 }
 async function setDeviceBan(hash, ban){
-  if(!can("ban")) return;
+  if(!can("device_ban")) return;
   const reason = deviceReason(); if(!reason) return;
   if(!confirm(ban?t("deviceBanConfirm"):t("deviceUnbanConfirm"))) return;
   try{
@@ -1050,7 +1052,7 @@ async function setDeviceBan(hash, ban){
   if(currentUser) openUser(currentUser.user_id);
 }
 async function setAllDevicesBan(id, ban){
-  if(!can("ban")) return;
+  if(!can("device_ban")) return;
   const reason = deviceReason(); if(!reason) return;
   if(!confirm(ban?t("allDevicesBanConfirm"):t("allDevicesUnbanConfirm"))) return;
   let r;
@@ -1061,7 +1063,7 @@ async function setAllDevicesBan(id, ban){
   openUser(id);
 }
 async function setDeviceUsersBan(hash, ban){
-  if(!can("ban")) return;
+  if(!can("device_ban")) return;
   const reason = deviceReason(); if(!reason) return;
   if(!confirm(ban?t("deviceUsersBanConfirm"):t("deviceUsersUnbanConfirm"))) return;
   let r;
