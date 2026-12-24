@@ -99,6 +99,17 @@ nav button.on .msg-unread{background:#fff;color:#d81b6a}
 body.sub .chat-msg{background:#111116;border-color:#2a2a34}
 body.sub .chat-msg.unread{border-left-color:#ffd23e}
 body.sub .chat-msg.sensitive{background:#2b0d14;border-color:#e5484d}
+/* Dashboard big sections: minimalist, closed until the title is clicked */
+.dash-section{padding:0;overflow:hidden}
+.dash-section-head{display:flex;width:100%;align-items:center;gap:12px;text-align:left;background:transparent;color:#fff;padding:16px;border-radius:18px}
+.dash-section-head:hover,.dash-section-head:focus{background:#2a1845}
+body.sub .dash-section-head:hover,body.sub .dash-section-head:focus{background:#16161d}
+.dash-section-title{font-size:20px;font-weight:800;line-height:1.25}
+.dash-section-summary{margin-left:auto;color:#c9b8e8;font-size:13px;font-weight:700;text-align:right;white-space:nowrap}
+body.sub .dash-section-summary{color:#c2c2cf}
+.dash-section-arrow{flex:none;font-size:15px;color:#ffd23e}
+.dash-section-body{padding:0 16px 16px}
+@media (max-width:640px){.dash-section-head{flex-wrap:wrap}.dash-section-summary{order:3;width:100%;margin-left:0;text-align:left;white-space:normal}.dash-section-arrow{margin-left:auto}}
 /* Dashboard VIP record: label/value rows inside one card */
 .vip-record{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:10px}
 .vip-stat{background:#2a1845;border:1px solid #3d2266;border-radius:14px;padding:12px}
@@ -112,8 +123,16 @@ body.sub .vip-stat .sub{color:#c2c2cf}
 .chart-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
 .chart-card{background:#22113f;border:1px solid #3d2266;border-radius:18px;padding:16px}
 body.sub .chart-card{background:#0c0c10;border-color:#26262f}
-.chart-card h3{margin:0 0 4px}
+.chart-card{padding:0;overflow:hidden}
+.chart-card .dash-section-head{padding:14px 16px}
+.chart-card .dash-section-title{font-size:17px}
+.chart-card .dash-section-body{padding:0 16px 16px}
 .chart-card svg{width:100%;height:auto;display:block;margin-top:8px}
+.chart-range{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px}
+.chart-range button{border-radius:999px;padding:7px 16px;font-weight:700;background:#2a1845;color:#c9b8e8;border:1px solid #3d2266}
+body.sub .chart-range button{background:#111116;color:#c2c2cf;border-color:#2a2a34}
+.chart-range button.on{background:#ff3e8a;color:#fff;border-color:#ff3e8a}
+.chart-range button:disabled{opacity:.55}
 .chart-axis{stroke:#4a2d7a;stroke-width:1}
 body.sub .chart-axis{stroke:#33333f}
 .chart-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:#c9b8e8;margin-top:6px}
@@ -586,26 +605,33 @@ const T = {
  vipDashGifts:"VIP gifted by admin", vipDashRevokes:"VIP revoked by admin",
  vipDashRevenue:"VIP revenue", vipDashPaidClaims:"{n} paid claims",
  vipDashSqlMissing:"Run backend-admin-badges-vip-dashboard.sql in the Supabase SQL Editor to see the VIP record here.",
- chartsH:"📈 Graphs & Tables — last 30 days",
- chartsNote:"Real counts from the backend, India time, last 30 days including today. Daily active users are recorded from the day backend-dashboard-charts.sql is run, so earlier days can show 0 — that means not recorded, not nobody came.",
- chartsSqlMissing:"Run backend-dashboard-charts.sql in the Supabase SQL Editor to see the graphs and tables here.",
- chartNewUsers:"New users per day", chartActiveUsers:"Active users per day",
- chartMatchChat:"Matches & chats started per day",
- chartRevenue:"Revenue per day — Premium + VIP",
+ chartsH:"📈 Graphs & Tables",
+ chartsNote:"Real counts from the backend, India time. {range}. Active users are recorded from the day backend-dashboard-charts.sql is run, so earlier time can show 0 — that means not recorded, not nobody came.",
+ chartsRangeWeek:"Week", chartsRangeMonth:"Month",
+ chartsRangeYear:"Year", chartsRangeTotal:"Total",
+ chartsRangeNoteWeek:"Last 7 days including today, one point per day",
+ chartsRangeNoteMonth:"Last 30 days including today, one point per day",
+ chartsRangeNoteYear:"Last 12 months including this month, one point per month",
+ chartsRangeNoteTotal:"From the first record until today",
+ chartsRangeSqlMissing:"Run backend-dashboard-charts-ranges.sql in the Supabase SQL Editor, then Week / Year / Total will work here. Showing last 30 days for now.",
+ chartsSqlMissing:"Run backend-dashboard-charts.sql and backend-dashboard-charts-ranges.sql in the Supabase SQL Editor to see the graphs and tables here.",
+ chartNewUsers:"New users", chartActiveUsers:"Active users",
+ chartMatchChat:"Matches & chats started",
+ chartRevenue:"Revenue — Premium + VIP",
  chartGender:"Male / Female", chartVerification:"Verification",
  chartCities:"Top cities", chartSafety:"Bans & reports",
  chartMatches:"Matches", chartChats:"Chats started",
  chartPremiumRev:"Premium", chartVipRev:"VIP",
  chartMale:"Male", chartFemale:"Female", chartUsersWord:"users",
- chartTotal30:"Total (30 days)", chartTodayWord:"today",
+ chartTotal30:"Total", chartTodayWord:"latest",
  verVerified:"Verified users", verUnverified:"Unverified users",
- verPending:"Pending requests", verApproved30:"Approved (30 days)",
- verRejected30:"Rejected (30 days)",
+ verPending:"Pending requests now", verApproved30:"Approved (selected time)",
+ verRejected30:"Rejected (selected time)",
  cityThCity:"City", cityThUsers:"Users", cityEmpty:"No city data yet.",
- safetyBannedNow:"Banned users now", safetyBans30:"Bans (30 days)",
- safetyUnbans30:"Unbans (30 days)", safetyReports30:"Reports (30 days)",
- safetyOpenNow:"Open reports now", safetyActioned30:"Actioned (30 days)",
- safetyDismissed30:"Dismissed (30 days)",
+ safetyBannedNow:"Banned users now", safetyBans30:"Bans (selected time)",
+ safetyUnbans30:"Unbans (selected time)", safetyReports30:"Reports (selected time)",
+ safetyOpenNow:"Open reports now", safetyActioned30:"Actioned (selected time)",
+ safetyDismissed30:"Dismissed (selected time)",
  appPriceNote:"As soon as you change a price, the new price shows on the app paywall (when it is opened again). For this, the new app version (APK) must be installed once.",
  playNote:"Note: this is the price shown in the app. Real money is charged by Google Play — the same product/price must also be created in Play Console; the price there does not change on its own.",
  lifetimeWord:"Lifetime", daysWord:"days",
@@ -867,6 +893,33 @@ function toggleGiftList(){
   const arrow = $("giftArrow");
   if(arrow) arrow.textContent = open ? "▲" : "▼";
 }
+/* Dashboard sections start closed (minimalist). Clicking the title
+   opens/closes that section; the open state survives a dashboard
+   re-render in the same visit. Counts stay visible in the header. */
+const dashOpenSections = new Set();
+function toggleDashSection(id){
+  const body = $("dash-body-" + id);
+  if(!body) return;
+  const open = body.classList.toggle("hide") === false;
+  if(open) dashOpenSections.add(id); else dashOpenSections.delete(id);
+  const head = $("dash-head-" + id);
+  if(head) head.setAttribute("aria-expanded", open ? "true" : "false");
+  const arrow = $("dash-arrow-" + id);
+  if(arrow) arrow.textContent = open ? "▲" : "▼";
+}
+function dashSection(id, title, summary, body, cardClass){
+  const open = dashOpenSections.has(id);
+  return `<div id="dash-section-${id}" class="${cardClass || "card"} dash-section">
+    <button type="button" id="dash-head-${id}" class="dash-section-head"
+      aria-expanded="${open ? "true" : "false"}" aria-controls="dash-body-${id}"
+      onclick="toggleDashSection('${id}')">
+      <span class="dash-section-title">${title}</span>
+      ${summary ? `<span class="dash-section-summary">${summary}</span>` : ""}
+      <span class="dash-section-arrow" id="dash-arrow-${id}">${open ? "▲" : "▼"}</span>
+    </button>
+    <div id="dash-body-${id}" class="dash-section-body${open ? "" : " hide"}">${body}</div>
+  </div>`;
+}
 /* Dashboard graphs/tables (last section). Plain SVG from real backend
    counts (admin_dashboard_charts); no chart library, no invented data. */
 const chartDate = d => {
@@ -874,21 +927,22 @@ const chartDate = d => {
   return Number.isNaN(dt.getTime()) ? String(d)
     : dt.toLocaleDateString("en-IN", {day:"numeric", month:"short"});
 };
+const chartLabel = d => d?.label || chartDate(d?.date);
 const chartVal = (v, money) => money
   ? "₹" + Number(v || 0).toLocaleString("en-IN")
   : Number(v || 0).toLocaleString("en-IN");
 function chartFrame(days, max, money, inner){
-  const first = days[0]?.date, mid = days[Math.floor(days.length / 2)]?.date,
-        last = days[days.length - 1]?.date;
+  const first = days[0], mid = days[Math.floor(days.length / 2)],
+        last = days[days.length - 1];
   return `<svg viewBox="0 0 320 150" role="img">
     <line class="chart-axis" x1="34" y1="8" x2="34" y2="122"/>
     <line class="chart-axis" x1="34" y1="122" x2="312" y2="122"/>
     <text x="30" y="14" text-anchor="end" font-size="9" fill="#c9b8e8">${esc(chartVal(max, money))}</text>
     <text x="30" y="124" text-anchor="end" font-size="9" fill="#c9b8e8">0</text>
     ${inner}
-    <text x="34" y="138" font-size="9" fill="#c9b8e8">${esc(chartDate(first))}</text>
-    <text x="173" y="138" text-anchor="middle" font-size="9" fill="#c9b8e8">${esc(chartDate(mid))}</text>
-    <text x="312" y="138" text-anchor="end" font-size="9" fill="#c9b8e8">${esc(chartDate(last))}</text>
+    <text x="34" y="138" font-size="9" fill="#c9b8e8">${esc(chartLabel(first))}</text>
+    <text x="173" y="138" text-anchor="middle" font-size="9" fill="#c9b8e8">${esc(chartLabel(mid))}</text>
+    <text x="312" y="138" text-anchor="end" font-size="9" fill="#c9b8e8">${esc(chartLabel(last))}</text>
   </svg>`;
 }
 function chartLine(days, key, color, money){
@@ -898,7 +952,7 @@ function chartLine(days, key, color, money){
   const y = v => 122 - (v / max) * 110;
   const pts = vals.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
   const dots = vals.map((v, i) =>
-    `<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="2.4" fill="${color}"><title>${esc(chartDate(days[i].date))}: ${esc(chartVal(v, money))}</title></circle>`).join("");
+    `<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="2.4" fill="${color}"><title>${esc(chartLabel(days[i]))}: ${esc(chartVal(v, money))}</title></circle>`).join("");
   return chartFrame(days, max, money,
     `<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>${dots}`);
 }
@@ -910,25 +964,72 @@ function chartBars(days, series, money){
     const v = Number(d[s.key] || 0);
     const h = (v / max) * 110;
     const bx = 34 + i * slot + j * (bw + 1.2);
-    return `<rect x="${bx.toFixed(1)}" y="${(122 - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(h, v > 0 ? 1.5 : 0).toFixed(1)}" rx="1" fill="${s.color}"><title>${esc(chartDate(d.date))} · ${esc(s.label)}: ${esc(chartVal(v, money))}</title></rect>`;
+    return `<rect x="${bx.toFixed(1)}" y="${(122 - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(h, v > 0 ? 1.5 : 0).toFixed(1)}" rx="1" fill="${s.color}"><title>${esc(chartLabel(d))} · ${esc(s.label)}: ${esc(chartVal(v, money))}</title></rect>`;
   }).join("")).join("");
   return chartFrame(days, max, money, bars);
 }
+let chartCardSeq = 0;
 function chartCard(title, sub, body){
-  return `<div class="chart-card"><h3>${esc(title)}</h3>
-    <div class="muted small">${esc(sub)}</div>${body}</div>`;
+  chartCardSeq += 1;
+  return dashSection("chart-" + chartCardSeq, esc(title), esc(sub), body, "chart-card");
 }
 function chartLegend(items){
   return `<div class="chart-legend">${items.map(i =>
     `<span><span class="chart-dot" style="background:${i.color}"></span>${esc(i.label)}</span>`).join("")}</div>`;
 }
+/* Graphs & Tables time range: Week / Month / Year / Total. The whole
+   section follows the selected range; the section stays closed until
+   its title is clicked, same minimalist style as before. */
+let chartsRange = "month";
+let chartsRangeBusy = false;
+const CHART_RANGES = ["week", "month", "year", "total"];
+async function fetchDashboardCharts(range){
+  try{
+    return await rpc("admin_dashboard_charts_by_range", {p_range: range});
+  }catch(e){
+    /* Ranges SQL not run yet: keep showing the old last-30-days data
+       with a clear note instead of an empty section. */
+    try{
+      const legacy = await rpc("admin_dashboard_charts");
+      if(legacy) legacy._legacyRange = true;
+      return legacy;
+    }catch(e2){ return null; }
+  }
+}
+async function setChartsRange(range){
+  if(!CHART_RANGES.includes(range) || chartsRangeBusy) return;
+  chartsRange = range;
+  chartsRangeBusy = true;
+  document.querySelectorAll(".chart-range button")
+    .forEach(b => { b.disabled = true; });
+  try{
+    const data = await fetchDashboardCharts(range);
+    const el = $("dash-section-charts");
+    if(el) el.outerHTML = dashboardChartsHtml(data);
+  }finally{ chartsRangeBusy = false; }
+}
+function chartsRangeHtml(active){
+  return `<div class="chart-range" role="group" aria-label="Time range">` +
+    CHART_RANGES.map(r =>
+      `<button type="button" class="${r === active ? "on" : ""}"
+        aria-pressed="${r === active ? "true" : "false"}"
+        onclick="setChartsRange('${r}')">${esc(t(
+          "chartsRange" + r[0].toUpperCase() + r.slice(1)))}</button>`
+    ).join("") + `</div>`;
+}
 function dashboardChartsHtml(c){
   if(!c || !Array.isArray(c.days) || c.days.length === 0){
-    return `<div class="card"><h2>${t("chartsH")}</h2>
-      <p class="muted small">⚠️ ${t("chartsSqlMissing")}</p></div>`;
+    return dashSection("charts", t("chartsH"), "⚠️",
+      chartsRangeHtml(chartsRange) +
+      `<p class="muted small">⚠️ ${t("chartsSqlMissing")}</p>`);
   }
+  chartCardSeq = 0;
   const days = c.days;
-  const sum = key => days.reduce((a, d) => a + Number(d[key] || 0), 0);
+  const activeRange = c._legacyRange ? "month"
+    : (CHART_RANGES.includes(c.range) ? c.range : chartsRange);
+  const sum = key => c.totals && c.totals[key] != null
+    ? Number(c.totals[key] || 0)
+    : days.reduce((a, d) => a + Number(d[key] || 0), 0);
   const today = key => Number(days[days.length - 1]?.[key] || 0);
   const sub = (key, money) =>
     `${t("chartTotal30")}: ${chartVal(sum(key), money)} · ${t("chartTodayWord")}: ${chartVal(today(key), money)}`;
@@ -973,36 +1074,45 @@ function dashboardChartsHtml(c){
     `<tr><td>${esc(k)}</td><td><b>${esc(v)}</b></td></tr>`).join("")}</table>`;
   if(c.verification){
     const v = c.verification;
-    cards.push(chartCard(t("chartVerification"), "", kvTable([
+    cards.push(chartCard(t("chartVerification"),
+      `${t("verVerified")}: ${v.verified_users ?? 0} · ${t("verPending")}: ${v.pending_requests ?? 0}`, kvTable([
       [t("verVerified"), v.verified_users ?? 0],
       [t("verUnverified"), v.unverified_users ?? 0],
       [t("verPending"), v.pending_requests ?? 0],
-      [t("verApproved30"), v.approved_requests_30d ?? 0],
-      [t("verRejected30"), v.rejected_requests_30d ?? 0],
+      [t("verApproved30"), v.approved_requests ?? v.approved_requests_30d ?? 0],
+      [t("verRejected30"), v.rejected_requests ?? v.rejected_requests_30d ?? 0],
     ])));
   }
   const cityRows = (c.top_cities || []).map(r =>
     `<tr><td><b>${esc(r.city)}</b></td><td>${esc(r.users)}</td>
      <td>${esc(r.male)}</td><td>${esc(r.female)}</td></tr>`).join("");
-  cards.push(chartCard(t("chartCities"), "", cityRows
+  cards.push(chartCard(t("chartCities"),
+    (c.top_cities || []).length ? `${esc(c.top_cities[0].city)}: ${esc(c.top_cities[0].users)}` : "", cityRows
     ? `<table><tr><th>${t("cityThCity")}</th><th>${t("cityThUsers")}</th>
        <th>${t("chartMale")}</th><th>${t("chartFemale")}</th></tr>${cityRows}</table>`
     : `<p class="muted small">${t("cityEmpty")}</p>`));
   if(c.safety){
     const sf = c.safety;
-    cards.push(chartCard(t("chartSafety"), "", kvTable([
+    cards.push(chartCard(t("chartSafety"),
+      `${t("safetyBannedNow")}: ${sf.banned_users_now ?? 0} · ${t("safetyOpenNow")}: ${sf.open_reports_now ?? 0}`, kvTable([
       [t("safetyBannedNow"), sf.banned_users_now ?? 0],
-      [t("safetyBans30"), sf.bans_30d ?? 0],
-      [t("safetyUnbans30"), sf.unbans_30d ?? 0],
-      [t("safetyReports30"), sf.reports_30d ?? 0],
+      [t("safetyBans30"), sf.bans ?? sf.bans_30d ?? 0],
+      [t("safetyUnbans30"), sf.unbans ?? sf.unbans_30d ?? 0],
+      [t("safetyReports30"), sf.reports ?? sf.reports_30d ?? 0],
       [t("safetyOpenNow"), sf.open_reports_now ?? 0],
-      [t("safetyActioned30"), sf.actioned_reports_30d ?? 0],
-      [t("safetyDismissed30"), sf.dismissed_reports_30d ?? 0],
+      [t("safetyActioned30"), sf.actioned_reports ?? sf.actioned_reports_30d ?? 0],
+      [t("safetyDismissed30"), sf.dismissed_reports ?? sf.dismissed_reports_30d ?? 0],
     ])));
   }
-  return `<div class="card"><h2>${t("chartsH")}</h2>
-    <p class="muted small">${t("chartsNote")}</p>
-    <div class="chart-grid">${cards.join("")}</div></div>`;
+  const rangeNote = t("chartsRangeNote" +
+    activeRange[0].toUpperCase() + activeRange.slice(1));
+  return dashSection("charts", t("chartsH"),
+    `${t("chartNewUsers")}: ${sum("new_users")} · ${t("chartMatches")}: ${sum("matches")}`,
+    chartsRangeHtml(activeRange) +
+    (c._legacyRange
+      ? `<p class="muted small">⚠️ ${t("chartsRangeSqlMissing")}</p>` : "") +
+    `<p class="muted small">${esc(t("chartsNote", {range: rangeNote}))}</p>
+    <div class="chart-grid">${cards.join("")}</div>`);
 }
 async function loadDash(){
   const s = await rpc("admin_dashboard_stats");
@@ -1027,8 +1137,9 @@ async function loadDash(){
     try{ v = await rpc("admin_vip_dashboard_record"); }catch(e){ v = null; }
     if(v){
       const stat=(label,val,sub)=>`<div class="vip-stat"><div class="k">${label}</div><div class="v">${esc(val)}</div><div class="sub">${esc(sub||"")}</div></div>`;
-      vipHtml = `<div class="card"><h2>${t("vipDashH")}</h2>
-        <p class="muted small">${t("vipDashNote")}</p>
+      vipHtml = dashSection("vip-record", t("vipDashH"),
+        `${t("vipDashUsers")}: ${esc(v.vip_users_active ?? 0)} · ${t("vipDashRevenue")}: ₹${Number(v.vip_revenue_total_inr||0).toLocaleString("en-IN")}`,
+        `<p class="muted small">${t("vipDashNote")}</p>
         <div class="vip-record">
         ${stat(t("vipDashUsers"), v.vip_users_active ?? 0, t("vipDashLifetime",{n:v.vip_users_lifetime ?? 0}))}
         ${stat(t("vipDashOffers"), v.vip_offers_total ?? 0, t("vipDashLive",{n:v.vip_offers_live ?? 0}))}
@@ -1038,15 +1149,14 @@ async function loadDash(){
         ${stat(t("vipDashRevokes"), v.vip_revokes_total ?? 0, t("vipDashToday",{n:v.vip_revokes_today ?? 0}))}
         ${stat(t("vipDashRevenue"), "₹"+Number(v.vip_revenue_total_inr||0).toLocaleString("en-IN"),
           t("vipDashPaidClaims",{n:v.vip_paid_claims_total ?? 0}) + " · " + t("vipDashToday",{n:"₹"+Number(v.vip_revenue_today_inr||0).toLocaleString("en-IN")}))}
-        </div></div>`;
+        </div>`);
     }else{
-      vipHtml = `<div class="card"><h2>${t("vipDashH")}</h2>
-        <p class="muted small">⚠️ ${t("vipDashSqlMissing")}</p></div>`;
+      vipHtml = dashSection("vip-record", t("vipDashH"), "⚠️",
+        `<p class="muted small">⚠️ ${t("vipDashSqlMissing")}</p>`);
     }
   }
   let chartsHtml = "";
-  try{ chartsHtml = dashboardChartsHtml(await rpc("admin_dashboard_charts")); }
-  catch(e){ chartsHtml = dashboardChartsHtml(null); }
+  chartsHtml = dashboardChartsHtml(await fetchDashboardCharts(chartsRange));
   let offersHtml = "";
   if(can("offer")){
     const inr = n => "₹"+Number(n||0).toLocaleString("en-IN");
@@ -1057,8 +1167,11 @@ async function loadDash(){
         ? ` <span class="muted small"><s>${inr(o.actual_price_inr)}</s></span>` : ""}</td>
       <td>${esc(o.purchases ?? 0)}</td><td>${esc(o.buyers ?? 0)}</td>
       <td>${inr(o.revenue_inr)}</td></tr>`).join("");
-    offersHtml = `<div class="card"><h2>${t("offersSummaryH")}</h2>
-      <p class="muted small">${t("offersSummaryNote")}</p>
+    const offersRevenue = (s.offers_summary || []).reduce(
+      (a, o) => a + Number(o.revenue_inr || 0), 0);
+    offersHtml = dashSection("all-offers", t("offersSummaryH"),
+      `${t("thBuyers")}: ${esc(s.buyers_total ?? 0)} · ${t("thRevenue")}: ${inr(offersRevenue)}`,
+      `<p class="muted small">${t("offersSummaryNote")}</p>
       <table><tr><th>${t("thOffer")}</th><th>${t("thPrice")}</th>
         <th>${t("thPurchases")}</th><th>${t("thBuyers")}</th><th>${t("thRevenue")}</th></tr>
       ${rows}
@@ -1080,7 +1193,7 @@ async function loadDash(){
       <p class="muted small">${myRole === "main" ? t("giftListNote") : t("giftListMineNote")}</p>
       <div id="giftList"><p class="muted small">…</p></div>
       </div>
-      <h3>${t("refListH")}</h3><div id="refList"><p class="muted small">…</p></div></div>`;
+      <h3>${t("refListH")}</h3><div id="refList"><p class="muted small">…</p></div>`);
   }
   $("tab-dash").innerHTML = `<div class="grid">${cards.join("")}</div>` + vipHtml + offersHtml + chartsHtml;
   if(can("offer")){
