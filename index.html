@@ -90,6 +90,7 @@ body.sub .offer-menu button.on{background:#ff3e8a;color:#fff}
 /* Messages tab: unread-count badge + chat thread (read-only) */
 .msg-unread{display:inline-block;min-width:22px;padding:1px 7px;margin-left:4px;border-radius:99px;background:#e5484d;color:#fff;font-size:12px;font-weight:800;text-align:center;vertical-align:middle}
 nav button.on .msg-unread{background:#fff;color:#d81b6a}
+.msg-unread.hide{display:none}
 .msg-preview{white-space:pre-wrap;word-break:break-word;max-width:520px}
 .chat-msg{background:#2a1845;border:1px solid #3d2266;border-radius:14px;padding:12px;margin:10px 0}
 .chat-msg.unread{border-left:5px solid #ffd23e}
@@ -98,6 +99,32 @@ nav button.on .msg-unread{background:#fff;color:#d81b6a}
 body.sub .chat-msg{background:#111116;border-color:#2a2a34}
 body.sub .chat-msg.unread{border-left-color:#ffd23e}
 body.sub .chat-msg.sensitive{background:#2b0d14;border-color:#e5484d}
+/* Dashboard VIP record: label/value rows inside one card */
+.vip-record{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:10px}
+.vip-stat{background:#2a1845;border:1px solid #3d2266;border-radius:14px;padding:12px}
+body.sub .vip-stat{background:#111116;border-color:#2a2a34}
+.vip-stat .k{font-size:12px;color:#c9b8e8;text-transform:uppercase;letter-spacing:.04em}
+body.sub .vip-stat .k{color:#c2c2cf}
+.vip-stat .v{font-size:24px;font-weight:800;margin-top:2px}
+.vip-stat .sub{font-size:12px;color:#c9b8e8}
+body.sub .vip-stat .sub{color:#c2c2cf}
+/* Dashboard graphs/tables (last section): plain SVG, no chart library */
+.chart-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.chart-card{background:#22113f;border:1px solid #3d2266;border-radius:18px;padding:16px}
+body.sub .chart-card{background:#0c0c10;border-color:#26262f}
+.chart-card h3{margin:0 0 4px}
+.chart-card svg{width:100%;height:auto;display:block;margin-top:8px}
+.chart-axis{stroke:#4a2d7a;stroke-width:1}
+body.sub .chart-axis{stroke:#33333f}
+.chart-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:#c9b8e8;margin-top:6px}
+body.sub .chart-legend{color:#c2c2cf}
+.chart-dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.donut-wrap{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.donut{width:150px;height:150px;border-radius:50%;flex:none;position:relative}
+.donut::after{content:"";position:absolute;inset:34px;border-radius:50%;background:#22113f}
+body.sub .donut::after{background:#0c0c10}
+.donut-total{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:1;font-weight:800;font-size:22px}
+.donut-total small{font-size:11px;color:#c9b8e8;font-weight:600}
 /* Section below the Messages thread for sending an offer to this user */
 .msg-offer{margin-top:18px;padding-top:6px;border-top:2px solid #ffd23e}
 body.sub .msg-offer{border-top-color:#ffd23e}
@@ -163,11 +190,11 @@ body.sub .summary-cell .k{color:#c2c2cf}
 <nav id="tabs">
 <button data-t="dash" class="on" onclick="show('dash')">Dashboard</button>
 <button data-t="users" onclick="show('users')">Users</button>
-<button data-t="photos" onclick="show('photos')">📷 Photos</button>
-<button data-t="verify" onclick="show('verify')">🛡️ Verification</button>
-<button data-t="reports" onclick="show('reports')">🚩 Reports Inbox</button>
+<button data-t="photos" onclick="show('photos')">📷 Photos<span id="photosPendingBadge" class="msg-unread hide">0</span></button>
+<button data-t="verify" onclick="show('verify')">🛡️ Verification<span id="verifyPendingBadge" class="msg-unread hide">0</span></button>
+<button data-t="reports" onclick="show('reports')">🚩 Reports Inbox<span id="reportsPendingBadge" class="msg-unread hide">0</span></button>
 <button data-t="messages" onclick="show('messages')">💬 <span id="messagesTabLabel">Messages</span><span id="messagesUnreadBadge" class="msg-unread hide">0</span></button>
-<button data-t="deletes" onclick="show('deletes')">🗑️ Delete Requests</button>
+<button data-t="deletes" onclick="show('deletes')">🗑️ Delete Requests<span id="deletesPendingBadge" class="msg-unread hide">0</span></button>
 <span class="offer-menu-wrap" id="offerMenuWrap">
 <button id="offerTabBtn" data-t="offer" aria-haspopup="menu" aria-expanded="false" aria-controls="offerMenu" onclick="toggleOfferMenu(event)">🎉 Offer ▾</button>
 <div id="offerMenu" class="offer-menu hide" role="menu"></div>
@@ -550,6 +577,35 @@ const T = {
  vipThUser:"User", vipThCity:"City", vipThUntil:"VIP until", vipThSince:"Since", vipThAction:"Action",
  vipSqlMissing:"The VIP Offers backend SQL has not been run yet. Run that SQL in the Supabase SQL Editor, then this section will work.",
  vipDaysLine:"{n} days",
+ vipDashH:"👑 VIP Record",
+ vipDashNote:"Active VIP users, VIP offers, claims, gifts, revokes and VIP revenue — counted live from the backend. Revenue counts only real VIP payments; free claims are ₹0, so it stays ₹0 until paid VIP claim starts with Play Billing.",
+ vipDashUsers:"Active VIP users", vipDashLifetime:"{n} lifetime",
+ vipDashOffers:"VIP offers sent", vipDashLive:"{n} live right now",
+ vipDashRecipients:"Offer recipients", vipDashPendingClaims:"{n} can still claim",
+ vipDashClaims:"VIP claims", vipDashToday:"{n} today",
+ vipDashGifts:"VIP gifted by admin", vipDashRevokes:"VIP revoked by admin",
+ vipDashRevenue:"VIP revenue", vipDashPaidClaims:"{n} paid claims",
+ vipDashSqlMissing:"Run backend-admin-badges-vip-dashboard.sql in the Supabase SQL Editor to see the VIP record here.",
+ chartsH:"📈 Graphs & Tables — last 30 days",
+ chartsNote:"Real counts from the backend, India time, last 30 days including today. Daily active users are recorded from the day backend-dashboard-charts.sql is run, so earlier days can show 0 — that means not recorded, not nobody came.",
+ chartsSqlMissing:"Run backend-dashboard-charts.sql in the Supabase SQL Editor to see the graphs and tables here.",
+ chartNewUsers:"New users per day", chartActiveUsers:"Active users per day",
+ chartMatchChat:"Matches & chats started per day",
+ chartRevenue:"Revenue per day — Premium + VIP",
+ chartGender:"Male / Female", chartVerification:"Verification",
+ chartCities:"Top cities", chartSafety:"Bans & reports",
+ chartMatches:"Matches", chartChats:"Chats started",
+ chartPremiumRev:"Premium", chartVipRev:"VIP",
+ chartMale:"Male", chartFemale:"Female", chartUsersWord:"users",
+ chartTotal30:"Total (30 days)", chartTodayWord:"today",
+ verVerified:"Verified users", verUnverified:"Unverified users",
+ verPending:"Pending requests", verApproved30:"Approved (30 days)",
+ verRejected30:"Rejected (30 days)",
+ cityThCity:"City", cityThUsers:"Users", cityEmpty:"No city data yet.",
+ safetyBannedNow:"Banned users now", safetyBans30:"Bans (30 days)",
+ safetyUnbans30:"Unbans (30 days)", safetyReports30:"Reports (30 days)",
+ safetyOpenNow:"Open reports now", safetyActioned30:"Actioned (30 days)",
+ safetyDismissed30:"Dismissed (30 days)",
  appPriceNote:"As soon as you change a price, the new price shows on the app paywall (when it is opened again). For this, the new app version (APK) must be installed once.",
  playNote:"Note: this is the price shown in the app. Real money is charged by Google Play — the same product/price must also be created in Play Console; the price there does not change on its own.",
  lifetimeWord:"Lifetime", daysWord:"days",
@@ -724,7 +780,70 @@ async function enter(){
   applyTabVisibility();
   refreshMessagesBadge();
   refreshSecurityBadge();
+  refreshPendingBadges();
+  startBadgeAutoRefresh();
   show("dash");
+}
+// Red pending-count badges (Photos / Verification / Reports / Delete
+// Requests), same style as the Messages badge. Counts come from
+// admin_pending_counts(); a sub-admin only gets counts for sections
+// they have permission for (the backend returns null for the rest).
+// Before that SQL is run, fall back to the dashboard stats + the
+// Delete Requests list so the badges still show real numbers.
+let badgeTimer = null;
+function setCountBadge(id, count){
+  const badge = $(id);
+  if(!badge) return;
+  if(count === null || count === undefined || Number.isNaN(Number(count))){
+    badge.classList.add("hide"); return;
+  }
+  const n = Number(count);
+  badge.textContent = n > 99 ? "99+" : String(n);
+  badge.classList.remove("hide");
+}
+async function refreshPendingBadges(){
+  const allowed = {photos:can("photos"), verification:can("verification"),
+    reports:can("reports"), delete_requests:can("reports")};
+  if(!allowed.photos) setCountBadge("photosPendingBadge", null);
+  if(!allowed.verification) setCountBadge("verifyPendingBadge", null);
+  if(!allowed.reports){
+    setCountBadge("reportsPendingBadge", null);
+    setCountBadge("deletesPendingBadge", null);
+  }
+  if(!Object.values(allowed).some(Boolean)) return;
+  try{
+    const c = await rpc("admin_pending_counts");
+    if(allowed.photos) setCountBadge("photosPendingBadge", c?.photos);
+    if(allowed.verification) setCountBadge("verifyPendingBadge", c?.verification);
+    if(allowed.reports){
+      setCountBadge("reportsPendingBadge", c?.reports);
+      setCountBadge("deletesPendingBadge", c?.delete_requests);
+    }
+    return;
+  }catch(e){ /* SQL not run yet: use the fallback below */ }
+  try{
+    const s = await rpc("admin_dashboard_stats");
+    if(allowed.photos) setCountBadge("photosPendingBadge", s.pending_photos);
+    if(allowed.verification) setCountBadge("verifyPendingBadge", s.pending_verifications);
+    if(allowed.reports) setCountBadge("reportsPendingBadge", s.open_reports);
+  }catch(e){ /* keep whatever is shown */ }
+  if(allowed.reports){
+    try{
+      const rows = await rpc("admin_data_delete_requests");
+      const n = (rows || []).filter(r =>
+        (r.data_delete_requested_at && !r.data_delete_reviewed_at) || r.purge_due).length;
+      setCountBadge("deletesPendingBadge", n);
+    }catch(e){ setCountBadge("deletesPendingBadge", null); }
+  }
+}
+function startBadgeAutoRefresh(){
+  if(badgeTimer) return;
+  badgeTimer = setInterval(() => {
+    if(document.visibilityState !== "visible") return;
+    refreshPendingBadges();
+    refreshMessagesBadge();
+    refreshSecurityBadge();
+  }, 30000);
 }
 function show(t){
   if(!tabAllowed(t)) t = "dash";
@@ -748,6 +867,143 @@ function toggleGiftList(){
   const arrow = $("giftArrow");
   if(arrow) arrow.textContent = open ? "▲" : "▼";
 }
+/* Dashboard graphs/tables (last section). Plain SVG from real backend
+   counts (admin_dashboard_charts); no chart library, no invented data. */
+const chartDate = d => {
+  const dt = new Date(String(d) + "T00:00:00");
+  return Number.isNaN(dt.getTime()) ? String(d)
+    : dt.toLocaleDateString("en-IN", {day:"numeric", month:"short"});
+};
+const chartVal = (v, money) => money
+  ? "₹" + Number(v || 0).toLocaleString("en-IN")
+  : Number(v || 0).toLocaleString("en-IN");
+function chartFrame(days, max, money, inner){
+  const first = days[0]?.date, mid = days[Math.floor(days.length / 2)]?.date,
+        last = days[days.length - 1]?.date;
+  return `<svg viewBox="0 0 320 150" role="img">
+    <line class="chart-axis" x1="34" y1="8" x2="34" y2="122"/>
+    <line class="chart-axis" x1="34" y1="122" x2="312" y2="122"/>
+    <text x="30" y="14" text-anchor="end" font-size="9" fill="#c9b8e8">${esc(chartVal(max, money))}</text>
+    <text x="30" y="124" text-anchor="end" font-size="9" fill="#c9b8e8">0</text>
+    ${inner}
+    <text x="34" y="138" font-size="9" fill="#c9b8e8">${esc(chartDate(first))}</text>
+    <text x="173" y="138" text-anchor="middle" font-size="9" fill="#c9b8e8">${esc(chartDate(mid))}</text>
+    <text x="312" y="138" text-anchor="end" font-size="9" fill="#c9b8e8">${esc(chartDate(last))}</text>
+  </svg>`;
+}
+function chartLine(days, key, color, money){
+  const vals = days.map(d => Number(d[key] || 0));
+  const max = Math.max(1, ...vals);
+  const x = i => 34 + (days.length > 1 ? i * 278 / (days.length - 1) : 139);
+  const y = v => 122 - (v / max) * 110;
+  const pts = vals.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+  const dots = vals.map((v, i) =>
+    `<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="2.4" fill="${color}"><title>${esc(chartDate(days[i].date))}: ${esc(chartVal(v, money))}</title></circle>`).join("");
+  return chartFrame(days, max, money,
+    `<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>${dots}`);
+}
+function chartBars(days, series, money){
+  const max = Math.max(1, ...days.flatMap(d => series.map(s => Number(d[s.key] || 0))));
+  const slot = 278 / Math.max(1, days.length);
+  const bw = Math.max(1.6, slot / series.length - 1.2);
+  const bars = days.map((d, i) => series.map((s, j) => {
+    const v = Number(d[s.key] || 0);
+    const h = (v / max) * 110;
+    const bx = 34 + i * slot + j * (bw + 1.2);
+    return `<rect x="${bx.toFixed(1)}" y="${(122 - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(h, v > 0 ? 1.5 : 0).toFixed(1)}" rx="1" fill="${s.color}"><title>${esc(chartDate(d.date))} · ${esc(s.label)}: ${esc(chartVal(v, money))}</title></rect>`;
+  }).join("")).join("");
+  return chartFrame(days, max, money, bars);
+}
+function chartCard(title, sub, body){
+  return `<div class="chart-card"><h3>${esc(title)}</h3>
+    <div class="muted small">${esc(sub)}</div>${body}</div>`;
+}
+function chartLegend(items){
+  return `<div class="chart-legend">${items.map(i =>
+    `<span><span class="chart-dot" style="background:${i.color}"></span>${esc(i.label)}</span>`).join("")}</div>`;
+}
+function dashboardChartsHtml(c){
+  if(!c || !Array.isArray(c.days) || c.days.length === 0){
+    return `<div class="card"><h2>${t("chartsH")}</h2>
+      <p class="muted small">⚠️ ${t("chartsSqlMissing")}</p></div>`;
+  }
+  const days = c.days;
+  const sum = key => days.reduce((a, d) => a + Number(d[key] || 0), 0);
+  const today = key => Number(days[days.length - 1]?.[key] || 0);
+  const sub = (key, money) =>
+    `${t("chartTotal30")}: ${chartVal(sum(key), money)} · ${t("chartTodayWord")}: ${chartVal(today(key), money)}`;
+  const cards = [];
+  cards.push(chartCard(t("chartNewUsers"), sub("new_users"),
+    chartLine(days, "new_users", "#ff3e8a")));
+  cards.push(chartCard(t("chartActiveUsers"), sub("active_users"),
+    chartLine(days, "active_users", "#ffd23e")));
+  const matchSeries = [
+    {key:"matches", color:"#ff3e8a", label:t("chartMatches")},
+    {key:"chats_started", color:"#4cc9f0", label:t("chartChats")},
+  ];
+  cards.push(chartCard(t("chartMatchChat"),
+    `${t("chartMatches")}: ${sum("matches")} · ${t("chartChats")}: ${sum("chats_started")}`,
+    chartBars(days, matchSeries) + chartLegend(matchSeries)));
+  if(can("premium") || can("vip")){
+    const revSeries = [];
+    if(can("premium")) revSeries.push(
+      {key:"premium_revenue_inr", color:"#ffd23e", label:t("chartPremiumRev")});
+    if(can("vip")) revSeries.push(
+      {key:"vip_revenue_inr", color:"#c77dff", label:t("chartVipRev")});
+    const totalRev = revSeries.reduce((a, s) => a + sum(s.key), 0);
+    cards.push(chartCard(t("chartRevenue"),
+      `${t("chartTotal30")}: ${chartVal(totalRev, true)}`,
+      chartBars(days, revSeries, true) + chartLegend(revSeries)));
+  }
+  const male = Number(c.gender?.male || 0), female = Number(c.gender?.female || 0);
+  const gTotal = male + female;
+  const malePct = gTotal ? Math.round(male * 100 / gTotal) : 0;
+  const femalePct = gTotal ? 100 - malePct : 0;
+  cards.push(chartCard(t("chartGender"), `${gTotal} ${t("chartUsersWord")}`,
+    `<div class="donut-wrap">
+      <div class="donut" style="background:conic-gradient(#4cc9f0 0 ${malePct}%, #ff3e8a ${malePct}% 100%)">
+        <div class="donut-total">${gTotal}<small>${esc(t("chartUsersWord"))}</small></div>
+      </div>
+      <div>
+        <div><span class="chart-dot" style="background:#4cc9f0"></span>${esc(t("chartMale"))}: <b>${male}</b> (${malePct}%)</div>
+        <div style="margin-top:8px"><span class="chart-dot" style="background:#ff3e8a"></span>${esc(t("chartFemale"))}: <b>${female}</b> (${femalePct}%)</div>
+      </div>
+    </div>`));
+  const kvTable = rows => `<table>${rows.map(([k, v]) =>
+    `<tr><td>${esc(k)}</td><td><b>${esc(v)}</b></td></tr>`).join("")}</table>`;
+  if(c.verification){
+    const v = c.verification;
+    cards.push(chartCard(t("chartVerification"), "", kvTable([
+      [t("verVerified"), v.verified_users ?? 0],
+      [t("verUnverified"), v.unverified_users ?? 0],
+      [t("verPending"), v.pending_requests ?? 0],
+      [t("verApproved30"), v.approved_requests_30d ?? 0],
+      [t("verRejected30"), v.rejected_requests_30d ?? 0],
+    ])));
+  }
+  const cityRows = (c.top_cities || []).map(r =>
+    `<tr><td><b>${esc(r.city)}</b></td><td>${esc(r.users)}</td>
+     <td>${esc(r.male)}</td><td>${esc(r.female)}</td></tr>`).join("");
+  cards.push(chartCard(t("chartCities"), "", cityRows
+    ? `<table><tr><th>${t("cityThCity")}</th><th>${t("cityThUsers")}</th>
+       <th>${t("chartMale")}</th><th>${t("chartFemale")}</th></tr>${cityRows}</table>`
+    : `<p class="muted small">${t("cityEmpty")}</p>`));
+  if(c.safety){
+    const sf = c.safety;
+    cards.push(chartCard(t("chartSafety"), "", kvTable([
+      [t("safetyBannedNow"), sf.banned_users_now ?? 0],
+      [t("safetyBans30"), sf.bans_30d ?? 0],
+      [t("safetyUnbans30"), sf.unbans_30d ?? 0],
+      [t("safetyReports30"), sf.reports_30d ?? 0],
+      [t("safetyOpenNow"), sf.open_reports_now ?? 0],
+      [t("safetyActioned30"), sf.actioned_reports_30d ?? 0],
+      [t("safetyDismissed30"), sf.dismissed_reports_30d ?? 0],
+    ])));
+  }
+  return `<div class="card"><h2>${t("chartsH")}</h2>
+    <p class="muted small">${t("chartsNote")}</p>
+    <div class="chart-grid">${cards.join("")}</div></div>`;
+}
 async function loadDash(){
   const s = await rpc("admin_dashboard_stats");
   const card=(label,val,sub)=>`<div class="card"><div class="muted">${label}</div><div class="num">${esc(val)}</div><div class="muted small">${esc(sub||"")}</div></div>`;
@@ -765,6 +1021,32 @@ async function loadDash(){
       t("referralClaimsSub",{a:s.referral_claims_today ?? 0,
         p:s.referral_pending_claims ?? 0, r:s.referral_rewarded_claims ?? 0})) : ""
   ];
+  let vipHtml = "";
+  if(can("vip")){
+    let v = null;
+    try{ v = await rpc("admin_vip_dashboard_record"); }catch(e){ v = null; }
+    if(v){
+      const stat=(label,val,sub)=>`<div class="vip-stat"><div class="k">${label}</div><div class="v">${esc(val)}</div><div class="sub">${esc(sub||"")}</div></div>`;
+      vipHtml = `<div class="card"><h2>${t("vipDashH")}</h2>
+        <p class="muted small">${t("vipDashNote")}</p>
+        <div class="vip-record">
+        ${stat(t("vipDashUsers"), v.vip_users_active ?? 0, t("vipDashLifetime",{n:v.vip_users_lifetime ?? 0}))}
+        ${stat(t("vipDashOffers"), v.vip_offers_total ?? 0, t("vipDashLive",{n:v.vip_offers_live ?? 0}))}
+        ${stat(t("vipDashRecipients"), v.vip_offer_recipients_total ?? 0, t("vipDashPendingClaims",{n:v.vip_claims_pending ?? 0}))}
+        ${stat(t("vipDashClaims"), v.vip_claims_total ?? 0, t("vipDashToday",{n:v.vip_claims_today ?? 0}))}
+        ${stat(t("vipDashGifts"), v.vip_gifts_total ?? 0, t("vipDashToday",{n:v.vip_gifts_today ?? 0}))}
+        ${stat(t("vipDashRevokes"), v.vip_revokes_total ?? 0, t("vipDashToday",{n:v.vip_revokes_today ?? 0}))}
+        ${stat(t("vipDashRevenue"), "₹"+Number(v.vip_revenue_total_inr||0).toLocaleString("en-IN"),
+          t("vipDashPaidClaims",{n:v.vip_paid_claims_total ?? 0}) + " · " + t("vipDashToday",{n:"₹"+Number(v.vip_revenue_today_inr||0).toLocaleString("en-IN")}))}
+        </div></div>`;
+    }else{
+      vipHtml = `<div class="card"><h2>${t("vipDashH")}</h2>
+        <p class="muted small">⚠️ ${t("vipDashSqlMissing")}</p></div>`;
+    }
+  }
+  let chartsHtml = "";
+  try{ chartsHtml = dashboardChartsHtml(await rpc("admin_dashboard_charts")); }
+  catch(e){ chartsHtml = dashboardChartsHtml(null); }
   let offersHtml = "";
   if(can("offer")){
     const inr = n => "₹"+Number(n||0).toLocaleString("en-IN");
@@ -800,7 +1082,7 @@ async function loadDash(){
       </div>
       <h3>${t("refListH")}</h3><div id="refList"><p class="muted small">…</p></div></div>`;
   }
-  $("tab-dash").innerHTML = `<div class="grid">${cards.join("")}</div>` + offersHtml;
+  $("tab-dash").innerHTML = `<div class="grid">${cards.join("")}</div>` + vipHtml + offersHtml + chartsHtml;
   if(can("offer")){
     const person = p => `<b>${esc(p?.name || "—")}</b> <span class="badge">${esc(code(p?.code))}</span>
       <div class="muted small">${esc(p?.email_masked || "—")} ·
@@ -847,7 +1129,7 @@ async function loadDash(){
     }
     return;
   }
-  $("tab-dash").innerHTML = `<div class="grid">${cards.join("")}</div>` + offersHtml;
+  $("tab-dash").innerHTML = `<div class="grid">${cards.join("")}</div>` + vipHtml + offersHtml + chartsHtml;
 }
 async function loadUsers(){
   const rows = await rpc("admin_users_list",{p_search:$("q").value,p_gender:$("qGender").value,p_filter:$("qFilter").value});
@@ -1088,6 +1370,7 @@ async function loadPhotos(){
       <div class="row"><button class="green" onclick="reviewPhoto('${r.photo_id}',true)">Approve</button>
       <button class="red" onclick="reviewPhoto('${r.photo_id}',false)">Reject</button></div></div>`).join("")+"</div>"
     :"<p class='muted'>"+t("noPendingPhotos")+"</p>")+"</div>";
+  refreshPendingBadges();
 }
 async function reviewPhoto(id, approve){
   const reason = approve ? null : prompt(t("photoRejectPrompt"),t("photoRejectDefault"));
@@ -1115,6 +1398,7 @@ async function loadVerify(){
       <button class="red" onclick="reviewVerify('${r.request_id}',false)">Reject</button></div></div>`;
   }
   $("tab-verify").innerHTML = html + "</div>";
+  refreshPendingBadges();
 }
 // Delete selfies after approve/reject (backend-safety-distance.sql):
 // remove paths from the cleanup list, mark done only if it succeeds.
@@ -1162,6 +1446,7 @@ async function loadReports(){
     ${sensitive.length?sensitive.map(item).join(""):"<p class='muted'>"+t("noSensitive")+"</p>"}
     <h3>${t("restH",{n:rest.length})}</h3>
     ${rest.length?rest.map(item).join(""):"<p class='muted'>"+t("noRest")+"</p>"}</div>`;
+  refreshPendingBadges();
 }
 async function reviewReport(id, ban, actioned){
   if(ban && !can("ban")) return;
@@ -1202,7 +1487,7 @@ async function refreshMessagesBadge(){
   try{
     const count = Number(await rpc("admin_official_messages_unread")) || 0;
     badge.textContent = count > 99 ? "99+" : String(count);
-    badge.classList.toggle("hide", count <= 0);
+    badge.classList.remove("hide");
   }catch(e){ badge.classList.add("hide"); /* if the SQL has not been run, hide the badge */ }
 }
 function messagesSqlCard(e, back){
@@ -1435,6 +1720,7 @@ async function loadDeletes(){
     <p class="muted small">${t("deletesNote")}</p>
     ${isMain&&deleteRows.some(r=>r.purge_due)?`<button class="red" onclick="purgeDue()">${t("purgeDueBtn")}</button>`:""}
     ${deleteRows.length?deleteRows.map(item).join(""):"<p class='muted'>"+t("noDeletes")+"</p>"}</div>`;
+  refreshPendingBadges();
 }
 async function purgeUser(id){
   if(!confirm(t("purgeConfirm"))) return;
@@ -2848,7 +3134,7 @@ async function refreshSecurityBadge(){
   try{
     const count = Number(await rpc("admin_security_unread")) || 0;
     badge.textContent = count > 99 ? "99+" : String(count);
-    badge.classList.toggle("hide", count <= 0);
+    badge.classList.remove("hide");
   }catch(e){ badge.classList.add("hide"); /* SQL not run yet: hide badge */ }
 }
 async function loadSecurity(){
