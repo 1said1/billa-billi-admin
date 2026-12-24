@@ -1018,7 +1018,9 @@ async function giftPremium(id){
   const plan=$("giftPlan").value, days=parseInt($("giftDays").value)||null;
   if(plan==="custom" && !days){ msg(t("customDays")); return; }
   if(!confirm(t("giftConfirm"))) return;
-  await rpc("admin_gift_premium",{p_user_id:id,p_plan:plan,p_days:days,p_reason:$("giftReason").value||null});
+  try{
+    await rpc("admin_gift_premium",{p_user_id:id,p_plan:plan,p_days:days,p_reason:$("giftReason").value||null});
+  }catch(e){ msg(t("errorPrefix") + e.message); return; }
   msg(t("giftDone")); openUser(id);
 }
 async function revokePremium(subId){
