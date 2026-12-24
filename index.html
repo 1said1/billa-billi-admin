@@ -181,7 +181,7 @@ body.sub .summary-cell .k{color:#c2c2cf}
 <div class="card"><h2>Users</h2>
 <div class="row">
 <div style="flex:2;min-width:200px"><input id="q" placeholder="Search name, BBM-1042, email or city"></div>
-<div style="flex:1;min-width:140px"><select id="qGender"><option value="">Billa + Billi</option><option value="billa">Billa</option><option value="billi">Billi</option></select></div>
+<div style="flex:1;min-width:140px"><select id="qGender"><option value="">Male + Female</option><option value="billa">Male</option><option value="billi">Female</option></select></div>
 <div style="flex:1;min-width:140px"><select id="qFilter"><option value="">All</option><option value="verified">Verified</option><option value="unverified">Unverified</option><option value="premium">Premium</option><option value="banned">Banned</option></select></div>
 <button id="searchBtn" onclick="loadUsers()">Search</button>
 </div><div id="usersList"></div></div>
@@ -359,6 +359,33 @@ const T = {
  revokeConfirm:"Revoke the premium?", revokeDone:"Premium revoked.",
  banConfirm:"Ban this user?", unbanConfirm:"Unban this user?",
  banDone:"Banned.", unbanDone:"Unbanned.",
+ devicesH:"📱 Devices of this user ({n})",
+ devicesNote:"Every login records which account used which device. Ban a device and the app will not open on it — no login, no new account. A reason is required every time and goes to the Admin Log with your name.",
+ devicesEmpty:"No device recorded yet. Devices appear here after the user logs in with the new app version.",
+ devicesSqlMissing:"Run backend-device-ban.sql in the Supabase SQL Editor, then the device list and device ban will work here.",
+ deviceUnknown:"Unknown device", deviceFirstSeen:"First seen", deviceLastSeen:"Last seen",
+ deviceLogins:"{n} login(s)", deviceBannedBadge:"Device banned",
+ deviceBanReasonL:"Device ban reason: ",
+ deviceBanBtn:"Ban device", deviceUnbanBtn:"Unban device",
+ deviceBanConfirm:"Ban this device? The app will not open on it — no login, no new account.",
+ deviceUnbanConfirm:"Unban this device? The app will work on it again.",
+ deviceBanDone:"Device banned. It has been written to the Admin Log.",
+ deviceUnbanDone:"Device unbanned. It has been written to the Admin Log.",
+ deviceReasonPh:"Reason for device ban/unban (required)",
+ deviceReasonRequired:"Write the reason first — device ban/unban will not happen without a reason.",
+ allDevicesBanBtn:"Ban all devices of this user", allDevicesUnbanBtn:"Unban all devices of this user",
+ allDevicesBanConfirm:"Ban all devices of this user? The app will not open on any of them.",
+ allDevicesUnbanConfirm:"Unban all devices of this user?",
+ allDevicesBanDone:"{n} device(s) banned. Written to the Admin Log.",
+ allDevicesUnbanDone:"{n} device(s) unbanned. Written to the Admin Log.",
+ deviceOtherUsers:"Other accounts on this device ({n}):",
+ deviceNoOtherUsers:"No other account has logged in on this device.",
+ deviceUsersBanBtn:"Ban all accounts on this device",
+ deviceUsersUnbanBtn:"Unban all accounts on this device",
+ deviceUsersBanConfirm:"Ban every account that has logged in on this device? The device will also be banned. Admin accounts are skipped.",
+ deviceUsersUnbanConfirm:"Unban every account that has logged in on this device? The device ban stays as it is.",
+ deviceUsersBanDone:"{n} account(s) banned and the device is banned. Written to the Admin Log.",
+ deviceUsersUnbanDone:"{n} account(s) unbanned. Written to the Admin Log.",
  pendingPhotosH:"📷 Pending Photos ({n})", noPendingPhotos:"No pending photos. 🎉",
  photoRejectPrompt:"Reason for rejection (the user will see it):",
  photoRejectDefault:"The photo is not clear, please add another photo",
@@ -484,7 +511,7 @@ const T = {
  vipDaysL:"Premium days", vipDaysPh:"Days, for example 30",
  vipStartsL:"Start date-time", vipEndsL:"End date-time (claims stop after this)",
  vipAudienceH:"👥 Who should get it (bulk filter)",
- vipGenderL:"Gender", vipGenderAll:"All (Billa + Billi)",
+ vipGenderL:"Gender", vipGenderAll:"All (Male + Female)",
  vipCityL:"City (empty = all cities)", vipCityPh:"For example: Gurugram",
  vipPremiumL:"Premium or not", vipPremiumAll:"All", vipPremiumYes:"Only premium users", vipPremiumNo:"Only non-premium (free) users",
  vipSegmentL:"Segment", vipSegmentAll:"All (no segment)",
@@ -538,7 +565,7 @@ const T = {
  pushBodyL:"Message (max 240 characters)", pushBodyPh:"For example: Someone gave you a Deal, open the app and see!",
  pushAudienceL:"Who should get it",
  audAll:"All users", audFree:"Free users", audPremium:"Premium users",
- audVerified:"Verified users", audBilla:"Only Billa", audBilli:"Only Billi", audCity:"One city",
+ audVerified:"Verified users", audBilla:"Only Male", audBilli:"Only Female", audCity:"One city",
  pushCityL:"City (only for the city option)", pushCityPh:"For example: Gurugram",
  pushScreenL:"What opens on tap",
  scrPaywall:"Paywall (Premium/Offer)", scrChats:"Chats", scrSwipe:"Swipe (home)", scrMe:"Me page",
@@ -722,7 +749,7 @@ async function loadDash(){
   const card=(label,val,sub)=>`<div class="card"><div class="muted">${label}</div><div class="num">${esc(val)}</div><div class="muted small">${esc(sub||"")}</div></div>`;
   const cards = [
     card(t("totalUsers"),s.total_users,t("newLine",{a:s.new_today,b:s.new_7d})),
-    card("Billa / Billi",s.billa+" / "+s.billi,t("verifiedLine",{n:s.verified})),
+    card("Male / Female",s.billa+" / "+s.billi,t("verifiedLine",{n:s.verified})),
     can("photos") ? card(t("pendingPhotos"),s.pending_photos,t("photosDecide")) : "",
     can("verification") ? card(t("pendingVerification"),s.pending_verifications,t("verifySee")) : "",
     can("reports") ? card(t("openReports"),s.open_reports,t("reportsToday",{n:s.reports_today})) : "",
@@ -825,7 +852,7 @@ async function loadUsers(){
     rows.map(r=>`<tr class="click" onclick="openUser('${r.user_id}')">
       <td>${urls[r.main_photo_path]?`<img class="ph" style="width:54px;height:68px" src="${esc(urls[r.main_photo_path])}">`:"—"}</td>
       <td><b>${esc(r.display_name)}</b>, ${esc(r.age)}<br><span class="badge">${code(r.admin_code)}</span>
-      <span class="badge">${r.gender==="billi"?"Billi":"Billa"}</span>${r.is_verified?'<span class="badge yellow">✓ Verified</span>':""}${r.is_premium?'<span class="badge pink">👑 Premium</span>':""}${r.is_banned?'<span class="badge red">Banned</span>':""}</td>
+      <span class="badge">${r.gender==="billi"?"Female":"Male"}</span>${r.is_verified?'<span class="badge yellow">✓ Verified</span>':""}${r.is_premium?'<span class="badge pink">👑 Premium</span>':""}${r.is_banned?'<span class="badge red">Banned</span>':""}</td>
       <td>${esc(r.area?r.area+", ":"")}${esc(r.city)}</td>
       <td class="small">${t("lastLogin")}:<br>${dt(r.last_sign_in_at)}</td>
       <td>${esc(r.reports_count)}</td><td class="small">${dt(r.created_at)}</td></tr>`).join("") + "</table>"
@@ -836,6 +863,11 @@ async function openUser(id){
   show("users");
   const u = await rpc("admin_user_detail",{p_user_id:id});
   currentUser=u;
+  let devices=null, devicesSqlMissing=false;
+  if(can("ban")){
+    try{ devices = await rpc("admin_user_devices",{p_user_id:id}); }
+    catch(e){ devicesSqlMissing=true; }
+  }
   const urls = await signed("profile-photos", (u.photos||[]).map(p=>p.storage_path));
   const list=(arr,fn)=>arr&&arr.length?arr.map(fn).join(""):"<p class='muted'>"+t("nothing")+"</p>";
   const activePurchase=(u.purchases||[]).find(x=>["active","cancelled"].includes(x.status)
@@ -844,6 +876,37 @@ async function openUser(id){
     ? Math.max(0,Math.ceil((new Date(activePurchase.expires_at)-Date.now())/86400000)) : null;
   const accountDays=u.account_created_at
     ? Math.max(0,Math.floor((Date.now()-new Date(u.account_created_at))/86400000)) : null;
+  const devicesHtml = !can("ban") ? "" : devicesSqlMissing
+    ? `<h3>${t("devicesH",{n:0})}</h3><p class="muted small">⚠️ ${t("devicesSqlMissing")}</p>`
+    : `<h3>${t("devicesH",{n:(devices||[]).length})}</h3>
+    <p class="muted small">${t("devicesNote")}</p>
+    ${(devices||[]).length ? `
+    <div class="row"><div style="flex:2;min-width:200px">
+      <input id="deviceReason" maxlength="300" placeholder="${t("deviceReasonPh")}"></div>
+      <button class="red" onclick="setAllDevicesBan('${u.user_id}',true)">${t("allDevicesBanBtn")}</button>
+      <button class="green" onclick="setAllDevicesBan('${u.user_id}',false)">${t("allDevicesUnbanBtn")}</button>
+    </div>
+    ${devices.map(d=>`<div class="card" style="margin:8px 0">
+      <b>📱 ${esc(d.device_label||t("deviceUnknown"))}</b>
+      ${d.platform?`<span class="badge">${esc(d.platform)}</span>`:""}
+      ${d.is_banned?`<span class="badge red">${t("deviceBannedBadge")}</span>`:""}
+      <div class="small muted">${t("deviceFirstSeen")}: ${dt(d.first_seen_at)} ·
+        ${t("deviceLastSeen")}: ${dt(d.last_seen_at)} ·
+        ${t("deviceLogins",{n:d.login_count||1})}</div>
+      ${d.is_banned&&d.ban_reason?`<div class="small">${t("deviceBanReasonL")}${esc(d.ban_reason)}</div>`:""}
+      <div class="small">${(d.other_users||[]).length
+        ? t("deviceOtherUsers",{n:d.other_users.length})+" "+
+          d.other_users.map(o=>`<a href="#" onclick="openUser('${o.user_id}');return false">${esc(o.display_name)} (${code(o.admin_code)})</a>${o.is_banned?' <span class="badge red">Banned</span>':""}`).join(", ")
+        : `<span class="muted">${t("deviceNoOtherUsers")}</span>`}</div>
+      <div class="row">
+        ${d.is_banned
+          ? `<button class="green" onclick="setDeviceBan('${d.device_hash}',false)">${t("deviceUnbanBtn")}</button>`
+          : `<button class="red" onclick="setDeviceBan('${d.device_hash}',true)">${t("deviceBanBtn")}</button>`}
+        <button class="red" onclick="setDeviceUsersBan('${d.device_hash}',true)">${t("deviceUsersBanBtn")}</button>
+        <button class="green" onclick="setDeviceUsersBan('${d.device_hash}',false)">${t("deviceUsersUnbanBtn")}</button>
+      </div>
+    </div>`).join("")}`
+    : `<p class="muted">${t("devicesEmpty")}</p>`}`;
   const summaryStrip=`<div class="summary-strip">
     <div class="summary-cell"><div class="k">${t("sumVerified")}</div>
       <div class="v">${u.is_verified?"✓ Verified":"Not verified"}</div>
@@ -862,7 +925,7 @@ async function openUser(id){
   </div>`;
   $("userDetail").innerHTML = `<div class="card">
     <h2>${esc(u.display_name)}, ${esc(u.age)} <span class="badge">${code(u.admin_code)}</span>
-    <span class="badge">${u.gender==="billi"?"Billi":"Billa"}</span>
+    <span class="badge">${u.gender==="billi"?"Female":"Male"}</span>
     ${u.is_verified?'<span class="badge yellow">✓ Verified</span>':""}
     ${u.is_banned?'<span class="badge red">Banned</span>':""}</h2>
     <p>${esc(u.bio||"")}</p>
@@ -879,7 +942,7 @@ async function openUser(id){
       ${u.email_masked && can("users")?`<button class="ghost" onclick="revealEmail('${u.user_id}')">${t("revealBtn")}</button>`:""}
       <span class="muted small">${u.email_confirmed?t("emailConfirmYes"):t("emailConfirmNo")}</span></td></tr>
     <tr><td>${t("lastLogin")}</td><td>${dt(u.last_sign_in_at)}</td></tr>
-    <tr><td>${t("preference")}</td><td>${u.settings?esc((u.settings.preferred_gender==="billi"?"Billi":"Billa")+" · Age "+u.settings.min_age+"–"+u.settings.max_age+" · "+u.settings.max_distance_km+" km · Language: "+u.settings.language_mode):"—"}</td></tr>
+    <tr><td>${t("preference")}</td><td>${u.settings?esc((u.settings.preferred_gender==="billi"?"Female":"Male")+" · Age "+u.settings.min_age+"–"+u.settings.max_age+" · "+u.settings.max_distance_km+" km · Language: "+u.settings.language_mode):"—"}</td></tr>
     </table>
 
     <h3>Verification</h3>
@@ -926,6 +989,8 @@ async function openUser(id){
          <button class="green" onclick="setBan('${u.user_id}',false)">${t("unbanBtn")}</button></div>`
       : `<div class="row"><div style="flex:2;min-width:200px"><input id="banReason" placeholder="${t("banReasonPh")}"></div>
          <button class="red" onclick="setBan('${u.user_id}',true)">${t("banBtn")}</button></div>`}`:""}
+
+    ${devicesHtml}
   </div>`;
   $("userDetail").scrollIntoView({behavior:"smooth"});
 }
@@ -969,13 +1034,50 @@ async function setBan(id, ban){
   }catch(e){ msg(t("errorPrefix") + e.message); return; }
   msg(ban?t("banDone"):t("unbanDone")); openUser(id);
 }
+function deviceReason(){
+  const reason = ($("deviceReason")?.value||"").trim();
+  if(!reason){ msg(t("deviceReasonRequired")); $("deviceReason")?.focus(); return null; }
+  return reason;
+}
+async function setDeviceBan(hash, ban){
+  if(!can("ban")) return;
+  const reason = deviceReason(); if(!reason) return;
+  if(!confirm(ban?t("deviceBanConfirm"):t("deviceUnbanConfirm"))) return;
+  try{
+    await rpc("admin_set_device_ban",{p_device_hash:hash,p_ban:ban,p_reason:reason});
+  }catch(e){ msg(t("errorPrefix") + e.message); return; }
+  msg(ban?t("deviceBanDone"):t("deviceUnbanDone"));
+  if(currentUser) openUser(currentUser.user_id);
+}
+async function setAllDevicesBan(id, ban){
+  if(!can("ban")) return;
+  const reason = deviceReason(); if(!reason) return;
+  if(!confirm(ban?t("allDevicesBanConfirm"):t("allDevicesUnbanConfirm"))) return;
+  let r;
+  try{
+    r = await rpc("admin_set_all_user_devices_ban",{p_user_id:id,p_ban:ban,p_reason:reason});
+  }catch(e){ msg(t("errorPrefix") + e.message); return; }
+  msg(t(ban?"allDevicesBanDone":"allDevicesUnbanDone",{n:(r&&r.devices)||0}));
+  openUser(id);
+}
+async function setDeviceUsersBan(hash, ban){
+  if(!can("ban")) return;
+  const reason = deviceReason(); if(!reason) return;
+  if(!confirm(ban?t("deviceUsersBanConfirm"):t("deviceUsersUnbanConfirm"))) return;
+  let r;
+  try{
+    r = await rpc("admin_set_device_users_ban",{p_device_hash:hash,p_ban:ban,p_reason:reason});
+  }catch(e){ msg(t("errorPrefix") + e.message); return; }
+  msg(t(ban?"deviceUsersBanDone":"deviceUsersUnbanDone",{n:(r&&r.accounts)||0}));
+  if(currentUser) openUser(currentUser.user_id);
+}
 async function loadPhotos(){
   const rows = await rpc("admin_pending_photos");
   const urls = await signed("profile-photos", rows.map(r=>r.storage_path));
   $("tab-photos").innerHTML = `<div class="card"><h2>${t("pendingPhotosH",{n:rows.length})}</h2>` +
     (rows.length?`<div class="row">`+rows.map(r=>`<div class="card" style="margin:0">
       ${urls[r.storage_path]?`<img class="ph" src="${esc(urls[r.storage_path])}">`:""}
-      <div><b>${esc(r.display_name)}</b> · ${r.gender==="billi"?"Billi":"Billa"} · ${esc(r.city)}${r.is_main?" · ★ Main":""}</div>
+      <div><b>${esc(r.display_name)}</b> · ${r.gender==="billi"?"Female":"Male"} · ${esc(r.city)}${r.is_main?" · ★ Main":""}</div>
       <div class="muted small">${dt(r.created_at)}</div>
       <div class="row"><button class="green" onclick="reviewPhoto('${r.photo_id}',true)">Approve</button>
       <button class="red" onclick="reviewPhoto('${r.photo_id}',false)">Reject</button></div></div>`).join("")+"</div>"
@@ -996,7 +1098,7 @@ async function loadVerify(){
   for(const r of rows){
     const steps=Object.entries(r.selfie_paths||{});
     const urls=await signed("verification-selfies", steps.map(s=>s[1]));
-    html += `<div class="card"><b>${esc(r.display_name)}</b> · ${r.gender==="billi"?"Billi":"Billa"} · ${esc(r.city)}
+    html += `<div class="card"><b>${esc(r.display_name)}</b> · ${r.gender==="billi"?"Female":"Male"} · ${esc(r.city)}
       <span class="muted small">${dt(r.created_at)}</span>
       <div class="row">${steps.map(([step,path])=>`<div>${urls[path]?`<img class="selfie" src="${esc(urls[path])}">`:""}
         <div class="small">${esc(step)}</div></div>`).join("")}</div>
@@ -1309,7 +1411,7 @@ async function loadDeletes(){
     ${r.data_delete_requested_at&&!r.data_delete_reviewed_at?'<span class="badge red">'+t("kindDataDelete")+"</span>":""}
     ${r.purge_due?'<span class="badge yellow">'+t("purgeDueBadge")+"</span>":""}
     <b>${esc(r.display_name)}</b> <span class="badge">${code(r.admin_code)}</span>
-    <span class="badge">${r.gender==="billi"?"Billi":"Billa"}</span> ${esc(r.city||"")}<br>
+    <span class="badge">${r.gender==="billi"?"Female":"Male"}</span> ${esc(r.city||"")}<br>
     <span class="muted small">${t("deletedOn")} ${dt(r.deleted_at)} · ${t("purgeOn")} ${dt(r.data_purge_after)}</span><br>
     ${t("deleteReasonL")} ${esc(r.delete_reason||"—")}
     ${r.data_delete_requested_at?`<br>${t("dataReqOn")} ${dt(r.data_delete_requested_at)} · ${t("reviewDue")} <b>${dt(r.data_delete_review_due_at)}</b>`:""}
@@ -1784,7 +1886,7 @@ const vipCode = u => (u.admin_code !== undefined && u.admin_code !== null)
   ? code(u.admin_code) : ooCode(u);
 function vipUserLine(u){
   return `<b>${esc(ooName(u))}</b> <span class="badge">${esc(vipCode(u))}</span>
-    <span class="badge">${u.gender==="billi"?"Billi":"Billa"}</span>${u.is_premium?'<span class="badge pink">👑 Premium</span>':""}
+    <span class="badge">${u.gender==="billi"?"Female":"Male"}</span>${u.is_premium?'<span class="badge pink">👑 Premium</span>':""}
     <span class="muted small">${esc(u.area?u.area+", ":"")}${esc(u.city||"")}</span>`;
 }
 function vipSpecialListHtml(){
@@ -1894,8 +1996,8 @@ async function vipSection(){
       <div style="flex:1;min-width:150px"><label class="small muted">${t("vipGenderL")}</label>
         <select id="vip-gender">
           <option value="all">${t("vipGenderAll")}</option>
-          <option value="billa">Billa</option>
-          <option value="billi">Billi</option>
+          <option value="billa">Male</option>
+          <option value="billi">Female</option>
         </select></div>
       <div style="flex:1;min-width:150px"><label class="small muted">${t("vipCityL")}</label>
         <input id="vip-city" placeholder="${esc(t("vipCityPh"))}"></div>
