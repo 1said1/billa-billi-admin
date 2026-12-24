@@ -100,6 +100,14 @@ body.sub .chat-msg.sensitive{background:#2b0d14;border-color:#e5484d}
 /* Section below the Messages thread for sending an offer to this user */
 .msg-offer{margin-top:18px;padding-top:6px;border-top:2px solid #ffd23e}
 body.sub .msg-offer{border-top-color:#ffd23e}
+/* User detail summary strip: verified / premium / reports / account age at a glance */
+.summary-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.summary-cell{background:#2a1845;border:1px solid #3d2266;border-radius:14px;padding:12px}
+body.sub .summary-cell{background:#111116;border-color:#2a2a34}
+.summary-cell .k{font-size:12px;color:#c9b8e8;text-transform:uppercase;letter-spacing:.04em}
+body.sub .summary-cell .k{color:#c2c2cf}
+.summary-cell .v{font-size:17px;font-weight:800;margin-top:4px;word-break:break-word}
+@media (max-width:640px){table{font-size:13px}td,th{padding:7px 6px;word-break:break-word}.num{font-size:24px}}
 </style>
 </head>
 <body>
@@ -164,6 +172,7 @@ body.sub .msg-offer{border-top-color:#ffd23e}
 <div id="offerMenu" class="offer-menu hide" role="menu"></div>
 </span>
 <button data-t="push" onclick="show('push')">🔔 Push</button>
+<button data-t="security" onclick="show('security')">🛡️ Security Alerts<span id="securityUnreadBadge" class="msg-unread hide">0</span></button>
 </nav>
 
 <div id="tab-dash"></div>
@@ -186,6 +195,7 @@ body.sub .msg-offer{border-top-color:#ffd23e}
 <div id="tab-deletes" class="hide"></div>
 <div id="tab-offer" class="hide"></div>
 <div id="tab-push" class="hide"></div>
+<div id="tab-security" class="hide"></div>
 <div id="tab-log" class="hide"></div>
 <div id="tab-subadmins" class="hide"></div>
 <div id="tab-settings" class="hide"></div>
@@ -213,7 +223,7 @@ const can = p => myRole === "main" || myPerms[p] === true;
 const TAB_PERM = {users:"users", photos:"photos", verify:"verification",
   reports:"reports", messages:"messages", deletes:"reports", push:"push"};
 function tabAllowed(tab){
-  if(tab === "log" || tab === "subadmins") return myRole === "main";
+  if(tab === "log" || tab === "subadmins" || tab === "security") return myRole === "main";
   // Offer tab: "offer" for Launching/plans/referral, "official" for
   // Official, "vip" for VIP — the tab shows if any one of the three is on.
   if(tab === "offer") return can("offer") || can("official") || can("vip");
@@ -318,6 +328,9 @@ const T = {
  thPhoto:"Photo", thUser:"User", thCity:"City", thStatus:"Status", thReports:"Reports", thAccount:"Account",
  lastLogin:"Last login", noUser:"No user found.", nothing:"Nothing here.",
  exactLoc:"Exact location is not shown even to the admin.", noPhoto:"No photo.",
+ sumVerified:"Verification", sumPremium:"Premium", sumReports:"Reports on this ID", sumAccount:"Account age",
+ sumPremiumTill:"Active till {d}", sumPremiumLifetime:"Active — Lifetime", sumPremiumNone:"Not premium",
+ sumDaysLeft:"{n} days left", sumAccountDays:"{n} days", sumBanned:"Banned",
  accountLogin:"Account and login", accountMade:"Account created", loginMethod:"Login method",
  anonymous:" (anonymous/guest)", revealBtn:"Show full (will be logged)",
  emailConfirmYes:"Confirmed", emailConfirmNo:"Not confirmed", preference:"Preference",
@@ -658,6 +671,7 @@ async function enter(){
   whoEmail = session.user.email || ""; $("who").textContent = whoText();
   applyTabVisibility();
   refreshMessagesBadge();
+  refreshSecurityBadge();
   show("dash");
 }
 function show(t){
@@ -668,11 +682,11 @@ function show(t){
   $("settingsMenuBtn").classList.toggle("on", ["log","subadmins","settings"].includes(t));
   $("burgerBtn").classList.toggle("on", ["log","subadmins","settings"].includes(t));
   document.querySelectorAll("#settingsMenu button").forEach(b=>b.classList.toggle("on", b.dataset.settingsT===t));
-  ["dash","users","photos","verify","reports","messages","deletes","offer","push","log","subadmins","settings"].forEach(x=>$("tab-"+x).classList.toggle("hide", x!==t));
+  ["dash","users","photos","verify","reports","messages","deletes","offer","push","security","log","subadmins","settings"].forEach(x=>$("tab-"+x).classList.toggle("hide", x!==t));
   clearMsg();
   ({dash:loadDash, users:loadUsers, photos:loadPhotos, verify:loadVerify,
     reports:loadReports, messages:loadMessages, deletes:loadDeletes, offer:loadOffer, push:loadPush, log:loadLog,
-    subadmins:loadSubAdmins, settings:loadSettings}[t] || (()=>{}))()
+    subadmins:loadSubAdmins, settings:loadSettings, security:loadSecurity}[t] || (()=>{}))()
     .catch(e=>msg(t("errorPrefix") + e.message + t("fnMissing")));
 }
 function toggleGiftList(){
@@ -803,6 +817,28 @@ async function openUser(id){
   currentUser=u;
   const urls = await signed("profile-photos", (u.photos||[]).map(p=>p.storage_path));
   const list=(arr,fn)=>arr&&arr.length?arr.map(fn).join(""):"<p class='muted'>"+t("nothing")+"</p>";
+  const activePurchase=(u.purchases||[]).find(x=>["active","cancelled"].includes(x.status)
+    && (!x.expires_at || new Date(x.expires_at)>new Date()));
+  const premiumDaysLeft=activePurchase&&activePurchase.expires_at
+    ? Math.max(0,Math.ceil((new Date(activePurchase.expires_at)-Date.now())/86400000)) : null;
+  const accountDays=u.account_created_at
+    ? Math.max(0,Math.floor((Date.now()-new Date(u.account_created_at))/86400000)) : null;
+  const summaryStrip=`<div class="summary-strip">
+    <div class="summary-cell"><div class="k">${t("sumVerified")}</div>
+      <div class="v">${u.is_verified?"✓ Verified":"Not verified"}</div>
+      ${u.is_verified&&u.verified_at?`<div class="muted small">${dt(u.verified_at)}</div>`:""}</div>
+    <div class="summary-cell"><div class="k">${t("sumPremium")}</div>
+      <div class="v">${activePurchase
+        ? (activePurchase.expires_at?t("sumPremiumTill",{d:dt(activePurchase.expires_at)}):t("sumPremiumLifetime"))
+        : t("sumPremiumNone")}</div>
+      ${premiumDaysLeft!=null?`<div class="muted small">${t("sumDaysLeft",{n:premiumDaysLeft})} · ₹${Number(activePurchase.price_inr||0).toLocaleString("en-IN")}</div>`:""}</div>
+    <div class="summary-cell"><div class="k">${t("sumReports")}</div>
+      <div class="v">${(u.reports_received||[]).length}</div>
+      <div class="muted small">${t("blockedLine",{a:esc(u.blocked_count),b:esc(u.blocked_by_count)})}</div></div>
+    <div class="summary-cell"><div class="k">${t("sumAccount")}</div>
+      <div class="v">${accountDays!=null?t("sumAccountDays",{n:accountDays}):"—"}</div>
+      <div class="muted small">${dt(u.account_created_at)}${u.is_banned?" · "+t("sumBanned"):""}</div></div>
+  </div>`;
   $("userDetail").innerHTML = `<div class="card">
     <h2>${esc(u.display_name)}, ${esc(u.age)} <span class="badge">${code(u.admin_code)}</span>
     <span class="badge">${u.gender==="billi"?"Billi":"Billa"}</span>
@@ -810,6 +846,7 @@ async function openUser(id){
     ${u.is_banned?'<span class="badge red">Banned</span>':""}</h2>
     <p>${esc(u.bio||"")}</p>
     <p class="muted">${esc(u.area?u.area+", ":"")}${esc(u.city)} · ${t("exactLoc")}</p>
+    ${summaryStrip}
     ${can("photos")?`<div class="row">${(u.photos||[]).map(p=>`<div>${urls[p.storage_path]?`<img class="ph" src="${esc(urls[p.storage_path])}">`:"<div class='ph'></div>"}
       <div class="small">${p.is_main?"★ Main · ":""}${esc(st(p.status))}${p.reason?"<br>"+esc(p.reason):""}</div></div>`).join("") || "<p class='muted'>"+t("noPhoto")+"</p>"}</div>`:""}
 
@@ -846,7 +883,7 @@ async function openUser(id){
     <p class="muted">${t("activityLine",{a:u.activity.deal_given,b:u.activity.pass_given,c:u.activity.deal_received,d:u.activity.matches,e:u.activity.messages_sent})}</p>
 
     ${can("premium")?`<h3>${t("purchaseH3")}</h3>
-    ${list(u.purchases,p=>`<div class="small">${dt(p.created_at)} — <b>${esc(planLabel(p.plan))}</b> · ₹${esc(p.price_inr)} · ${esc(st(p.status))} · ${t("source")}${esc(p.source)}
+    ${list(u.purchases,p=>`<div class="small">${dt(p.created_at)} — <b>${esc(planLabel(p.plan))}</b> · ₹${Number(p.price_inr||0).toLocaleString("en-IN")} · ${esc(st(p.status))} · ${t("source")}${esc(p.source)}
       · ${t("ends")}${p.expires_at?dt(p.expires_at):t("lifetime")}
       ${["active","cancelled"].includes(p.status)?`<button class="red" onclick="revokePremium('${p.subscription_id}')">${t("revokeBtn")}</button>`:""}</div>`)}`:""}
 
@@ -2449,6 +2486,94 @@ async function setSubStatus(id, status){
   await rpc("admin_set_sub_admin_status",{p_user_id:id, p_status:status});
   await loadSubAdmins();
   msg(status==="blocked" ? t("subBlockedDone") : t("subUnblockedDone"));
+}
+
+// Security Alerts (Main Admin only): honeypot trap hits and bot-like
+// rate spikes recorded by the backend. The real app never touches the
+// fake doors, so an alert here means someone probed the API directly.
+async function refreshSecurityBadge(){
+  const badge = $("securityUnreadBadge");
+  if(!badge) return;
+  if(myRole !== "main"){ badge.classList.add("hide"); return; }
+  try{
+    const count = Number(await rpc("admin_security_unread")) || 0;
+    badge.textContent = count > 99 ? "99+" : String(count);
+    badge.classList.toggle("hide", count <= 0);
+  }catch(e){ badge.classList.add("hide"); /* SQL not run yet: hide badge */ }
+}
+async function loadSecurity(){
+  if(myRole !== "main"){ $("tab-security").innerHTML = ""; return; }
+  $("tab-security").innerHTML =
+    `<div class="card"><h2>🛡️ Security Alerts</h2>
+     <p class="muted">Loading…</p></div>`;
+  let rows;
+  try{ rows = await rpc("admin_security_alerts",{p_limit:100}); }
+  catch(e){
+    $("tab-security").innerHTML = `<div class="card">
+      <h2>🛡️ Security Alerts</h2>
+      <p>⚠️ First run backend-final-fix.sql in the Supabase SQL Editor, then this section will work.</p>
+      <p class="muted small">${esc(e.message||"")}</p></div>`;
+    return;
+  }
+  rows = Array.isArray(rows) ? rows : [];
+  refreshSecurityBadge();
+  const kindLabel = k => ({
+    honeypot_function:"Honeypot door touched",
+    honeypot_challenge:"Honeypot challenge attempted",
+    honeypot_table:"Honeypot table read attempt",
+    rate_spike:"Bot-like rate spike"}[k] || k);
+  const who = r => {
+    if(!r.user_id) return "No login (guest key only)";
+    const name = r.display_name ? esc(r.display_name) : "—";
+    const code = r.admin_code ? " (BBM-" + esc(r.admin_code) + ")" : "";
+    const mail = r.email ? `<div class="muted">${esc(r.email)}</div>` : "";
+    const guest = r.is_anonymous ? ` <span class="badge pink">guest account</span>` : "";
+    const banned = r.is_banned ? ` <span class="badge pink">banned</span>` : "";
+    return name + code + guest + banned + mail;
+  };
+  $("tab-security").innerHTML = `<div class="card">
+    <h2>🛡️ Security Alerts (${rows.length})</h2>
+    <p class="muted small">Fake admin doors (honeypot) that the real app never uses.
+    Touching one records an alert here with who, when and what was tried.
+    No real data is kept in the trap. Ban needs a reason, same as everywhere.</p>
+    <div class="row">
+      <div style="flex:2;min-width:220px">
+        <input id="securityBanReason" maxlength="300"
+          placeholder="Ban reason (required)"></div>
+      <button class="ghost" onclick="markSecuritySeen()">Mark all as seen</button>
+    </div>` +
+    (rows.length
+      ? `<table><tr><th>When</th><th>Alert</th><th>Who</th><th>Detail</th><th>Hits</th><th></th></tr>` +
+        rows.map(r=>`<tr${r.seen_at?"":' style="background:rgba(229,72,77,.08)"'}>
+          <td class="small">${dt(r.last_at)}</td>
+          <td>${esc(kindLabel(r.kind))}${r.seen_at?"":' <span class="badge pink">new</span>'}</td>
+          <td class="small">${who(r)}</td>
+          <td class="small">${esc(r.detail||"")}</td>
+          <td>${esc(r.hits)}</td>
+          <td>${r.user_id && !r.is_banned
+            ? `<button class="red" onclick="banFromAlert('${esc(r.user_id)}')">Ban account</button>`
+            : ""}</td></tr>`).join("") + "</table>"
+      : "<p class='muted'>No security alerts. The trap has not been touched.</p>") +
+    "</div>";
+}
+async function markSecuritySeen(){
+  await rpc("admin_mark_security_seen");
+  refreshSecurityBadge();
+  loadSecurity();
+}
+async function banFromAlert(userId){
+  const reason = ($("securityBanReason")?.value || "").trim();
+  if(!reason){
+    msg("Write the ban reason first — no ban without a reason.");
+    $("securityBanReason")?.focus();
+    return;
+  }
+  if(!confirm("Ban this account? Reason: " + reason)) return;
+  try{
+    await rpc("admin_set_ban",{p_user_id:userId, p_ban:true, p_reason:reason});
+    msg("Account banned. It has been written to the Admin Log.");
+    loadSecurity();
+  }catch(e){ msg("Error: " + e.message); }
 }
 async function loadLog(){
   const rows = await rpc("admin_action_log",{p_limit:100});
