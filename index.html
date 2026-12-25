@@ -656,6 +656,18 @@ const T = {
  reportBanReasonRequired:"A reason for the ban is required — it will not happen without one.",
  reportBanNote:"Banned on report (admin website)", reportDismissNote:"Report dismissed (admin website)",
  reportDoneBtn:"Done ✓", reportDoneNote:"Help report handled (admin website)",
+ voiceEvidenceBtn:"Voice evidence", voiceEvidenceH:"🎙️ Voice evidence",
+ voiceEvidenceNote:"Play in this panel only — there is no download. Every play is written to the Admin Log with your name.",
+ voiceEvidenceNoPerm:"Voice evidence needs both the Reports and Chat evidence permissions. Ask the Main Admin to turn on both ticks for you. The backend blocks it too, so there is no Play button here.",
+ voiceEvidenceLoading:"Loading voice evidence…",
+ voiceEvidenceEmpty:"No voice evidence on this report.",
+ voiceEvidencePlay:"▶ Play", voiceEvidencePlaying:"Loading the 60-second play link…",
+ voiceEvidenceReady:"Ready", voiceEvidenceAwaiting:"Awaiting upload",
+ voiceEvidenceDeleted:"Deleted",
+ voiceEvidenceAwaitingNote:"The reporter's phone has not uploaded the playable copy yet, so it cannot be played right now.",
+ voiceEvidenceDeletedNote:"This evidence copy has been deleted, so it cannot be played.",
+ voiceEvidenceSeconds:"{n} seconds",
+ voiceEvidenceLinkNote:"The play link works for 60 seconds. If it stops, press Play again for a new link.",
  kindHelp:"🆘 App Problem", kindDelete:"🗑️ Delete Account", kindDataDelete:"⚠️ Data Delete Request",
  deletesH:"🗑️ Delete Requests ({n})", deletesNote:"Deleted accounts appear here. Data is retained for 45 days (for accountability / helping government agencies). Review a data-delete request manually within 24 hours — those come first. Only the Main Admin can actually delete data.",
  noDeletes:"No deleted accounts. 🎉", deletedOn:"Deleted on:", purgeOn:"45 days complete / data purge date:",
@@ -686,6 +698,22 @@ const T = {
  offerUpdated:"Price changed ✅ The new price will show on the app paywall.",
  offerInvalid:"Keep the name at least 2 characters, offer price at least ₹1, actual price not below the offer price, and days between 0 and 3650.",
  offerSqlMissing:"To add/edit offers, first run backend-admin-offers.sql in the Supabase SQL Editor. Until then only ON/OFF will work.",
+ welcomeMenu:"🎁 Welcome Offer — 90 days free Premium for verified girls",
+ welcomeH:"🎁 Welcome Offer — 90 days free Premium for verified girls",
+ welcomeNowOn:"The Welcome Offer is <b>ON</b> right now.",
+ welcomeNowOff:"The Welcome Offer is <b>OFF</b> right now.",
+ welcomeDesc:"ON: a verified girl (18+, verification approved) gets 90 days of free Premium automatically on approval. One claim per device. OFF: no new grants start; girls who already got the 90 days keep them until they finish. Referral or paid Premium stacks after it.",
+ welcomeOnConfirm:"Turn the Welcome Offer ON? Verified girls will start getting 90 days of free Premium on approval.",
+ welcomeOffConfirm:"Turn the Welcome Offer OFF? No new grants will start. Girls who already got the 90 days will keep them until they finish. Sure?",
+ welcomeOnDone:"Welcome Offer turned ON 🎉 Verified girls will get 90 days of free Premium.",
+ welcomeOffDone:"Welcome Offer turned OFF. Already-granted 90 days will run to completion.",
+ welcomeStatsH:"Welcome Premium — counts",
+ welcomeGranted:"Girls who got it (granted total)", welcomeActiveNow:"Active right now",
+ welcomePausedNow:"Paused right now", welcomeEnded:"Ended (total)",
+ welcomeRevenue:"Revenue from this offer",
+ welcomeRevenueNote:"₹0 gift — this is free Premium, not earnings. It is not added to real revenue.",
+ welcomeStatsMissing:"Counts are not available yet. Run backend-eight-features-2026-12-25.sql in the Supabase SQL Editor, then this section will work.",
+ welcomeSqlMissing:"The Welcome Offer backend SQL has not been run yet. Run backend-eight-features-2026-12-25.sql in the Supabase SQL Editor, then this switch will work.",
  refH:"🎁 Referral — invite a friend, get premium", refMenu:"🎁 Referral offer",
  refDesc:"Every user's invite code is their BBM code. When a friend joins with the code and their selfie verification is approved, the inviter gets premium right away. One claim per device. Turning it OFF stops new claims; an already-pending friend who verifies will still earn the reward. Turning it back ON shows the Me-page card again for one month.",
  refNowOn:"Referral is <b>ON</b> right now.", refNowOff:"Referral is <b>OFF</b> right now.",
@@ -2299,6 +2327,89 @@ async function toggleReportEvidence(id){
         </div>`).join("")
       : `<p class="muted small">No chat message found for this report.</p>`);
 }
+// Voice evidence on a report: only a reported voice note can be heard
+// here — normal voice notes are encrypted and the admin cannot open
+// them, so there is no voice list or search anywhere in this panel.
+// A sub-admin needs BOTH the Reports and Chat evidence ticks; the
+// backend (admin_voice_evidence_list / admin_voice_evidence_play)
+// checks the same and writes every play to the Admin Log. Play happens
+// in this panel through a 60-second signed URL. No download button.
+const canVoiceEvidence = () => can("reports") && can("chat_evidence");
+async function toggleVoiceEvidence(id){
+  const box = $("voice-evidence-" + id);
+  if(!box) return;
+  if(!box.classList.contains("hide")){ box.classList.add("hide"); return; }
+  box.classList.remove("hide");
+  if(!canVoiceEvidence()){
+    box.innerHTML = `<h3>${t("voiceEvidenceH")}</h3>
+      <p class="muted small">⚠️ ${t("voiceEvidenceNoPerm")}</p>`;
+    return;
+  }
+  box.innerHTML = `<p class="muted small">${t("voiceEvidenceLoading")}</p>`;
+  let res;
+  try{ res = await rpc("admin_voice_evidence_list", {p_report_id:id}); }
+  catch(e){
+    box.innerHTML = `<h3>${t("voiceEvidenceH")}</h3>
+      <p class="muted small">⚠️ ${esc(e.message)}</p>`;
+    return;
+  }
+  const rows = Array.isArray(res) ? res
+    : (res?.evidence || res?.rows || res?.items || []);
+  const statusLabel = s => s === "ready" ? t("voiceEvidenceReady")
+    : s === "awaiting_upload" ? t("voiceEvidenceAwaiting")
+    : s === "deleted" ? t("voiceEvidenceDeleted") : (s || "—");
+  box.innerHTML = `<h3>${t("voiceEvidenceH")}</h3>
+    <p class="muted small">${t("voiceEvidenceNote")}</p>`
+    + (rows.length ? rows.map(e => {
+        const eid = e.evidence_id || e.id || "";
+        const status = e.status || "ready";
+        const who = [e.reporter_name, e.reported_name].filter(Boolean)
+          .map(esc).join(" → ");
+        return `<div class="chat-msg">
+          <span class="badge ${status === "ready" ? "yellow" : "red"}">${esc(statusLabel(status))}</span>
+          ${e.duration_seconds ? `<span class="muted small">${t("voiceEvidenceSeconds",{n:esc(e.duration_seconds)})}</span>` : ""}
+          ${e.created_at ? `<span class="muted small">${dt(e.created_at)}</span>` : ""}
+          ${who ? `<div class="small">${who}</div>` : ""}
+          ${status === "ready" && eid
+            ? `<div class="row" style="margin-top:8px">
+                 <button class="ghost" onclick="playVoiceEvidence('${esc(eid)}', this)">${t("voiceEvidencePlay")}</button>
+               </div>
+               <audio id="voice-audio-${esc(eid)}" class="hide" controls
+                 controlsList="nodownload" preload="none"
+                 style="width:100%;margin-top:8px"></audio>
+               <div id="voice-note-${esc(eid)}" class="muted small"></div>`
+            : `<div class="muted small" style="margin-top:8px">${status === "deleted"
+                ? t("voiceEvidenceDeletedNote") : t("voiceEvidenceAwaitingNote")}</div>`}
+        </div>`;
+      }).join("")
+      : `<p class="muted small">${t("voiceEvidenceEmpty")}</p>`);
+}
+async function playVoiceEvidence(evidenceId, btn){
+  if(!canVoiceEvidence()) return;
+  const audio = $("voice-audio-" + evidenceId);
+  const note = $("voice-note-" + evidenceId);
+  if(btn) btn.disabled = true;
+  if(note) note.textContent = t("voiceEvidencePlaying");
+  try{
+    const res = await rpc("admin_voice_evidence_play",
+      {p_evidence_id:evidenceId});
+    const {data, error} = await sb.storage
+      .from(res.bucket || "voice-evidence")
+      .createSignedUrl(res.storage_path, res.signed_url_seconds || 60);
+    if(error || !data?.signedUrl)
+      throw new Error(error?.message || "Could not create the play link.");
+    if(audio){
+      audio.src = data.signedUrl;
+      audio.classList.remove("hide");
+      await audio.play().catch(()=>{});
+    }
+    if(note) note.textContent = t("voiceEvidenceLinkNote");
+  }catch(e){
+    if(note) note.textContent = "⚠️ " + e.message;
+    msg(t("errorPrefix") + e.message);
+  }
+  if(btn) btn.disabled = false;
+}
 async function loadReports(){
   const rows = await rpc("admin_reports_inbox");
   const sensitive=rows.filter(r=>r.is_sensitive), rest=rows.filter(r=>!r.is_sensitive);
@@ -2314,6 +2425,8 @@ async function loadReports(){
     <div class="row" style="margin-top:8px">
       ${can("chat_evidence") && r.reported_id
         ? `<button class="ghost" onclick="toggleReportEvidence('${r.report_id}')">Chat evidence</button>` : ""}
+      ${r.reported_id
+        ? `<button class="ghost" onclick="toggleVoiceEvidence('${r.report_id}')">${t("voiceEvidenceBtn")}</button>` : ""}
       ${["open","reviewing"].includes(r.status) ? `
         ${r.reported_id ? `<button class="yellow" onclick="reportAction('${r.report_id}','warn')">Warning</button>` : ""}
         ${r.reported_id && can("ban") ? `<button class="red" onclick="reportAction('${r.report_id}','ban')">Ban</button>` : ""}
@@ -2321,6 +2434,7 @@ async function loadReports(){
         <button class="green" onclick="reportAction('${r.report_id}','actioned')">${t("reportDoneBtn")}</button>` : ""}
     </div>
     <div id="evidence-${r.report_id}" class="evidence-box hide"></div>
+    <div id="voice-evidence-${r.report_id}" class="evidence-box hide"></div>
   </div>`;
   $("tab-reports").innerHTML = `<div class="card"><h2>${t("reportsInboxH",{n:rows.length})}</h2>
     <h3>${t("sensitiveH",{n:sensitive.length})}</h3>
@@ -2675,6 +2789,8 @@ let offerMenuItems = [];
 let selectOfferName = null;
 let offersById = {};
 let referralState = null;
+let welcomeOfferState = null;
+let welcomeStatsState = null;
 // Big clear ON/OFF switch — changes as soon as it is pressed, no Save needed.
 function onOffSwitch(active, onclick, id){
   return `<button type="button" class="onoff" role="switch" ${id?`id="${id}"`:""}
@@ -2706,6 +2822,7 @@ async function toggleOfferMenu(event){
     offerMenuItems = [...(can("official") ? [{key:"official", label:esc(t("ooMenu"))}] : []),
                       ...(can("vip") ? [{key:"vip", label:esc(t("vipMenu"))}] : []),
                       ...(can("offer") ? [{key:"launching", label:"🎉 " + esc(t("offerCard"))},
+                                          {key:"welcome", label:esc(t("welcomeMenu"))},
                                           {key:"referral", label:esc(t("refMenu"))}] : [])];
   renderOfferMenu();
   menu.classList.remove("hide");
@@ -2715,11 +2832,18 @@ async function toggleOfferMenu(event){
     const data = await rpc("admin_list_offers");
     let ref = referralState;
     try{ ref = await rpc("admin_get_referral"); referralState = ref; }catch(e){}
-    offerMenuItems = buildOfferMenuItems(data, ref);
+    let welcome = welcomeOfferState;
+    try{ welcome = await rpc("admin_get_welcome_offer");
+         welcomeOfferState = welcome; }catch(e){}
+    offerMenuItems = buildOfferMenuItems(data, ref, welcome);
     renderOfferMenu();
   }catch(e){ /* if the SQL has not run, only Launching + Referral remain */ }
 }
-function buildOfferMenuItems(data, ref){
+function welcomeOfferActive(welcome){
+  const o = welcome?.offer || welcome;
+  return o ? o.active === true : null;
+}
+function buildOfferMenuItems(data, ref, welcome){
   // The new-offer option at the very top, the other offers below it.
   const items = [...(can("offer") ? [{key:"new", label:esc(t("newOfferH"))}] : []),
     // Official Offer only with "official", VIP Offers only with "vip".
@@ -2732,6 +2856,9 @@ function buildOfferMenuItems(data, ref){
       key:"off-" + o.id, label:esc(o.name),
       meta: inr(o.offer_price_inr) + (offPct(o) ? " · " + offPct(o) : "") +
             " · " + (o.is_active ? "ON" : "OFF")}));
+    const welcomeOn = welcomeOfferActive(welcome);
+    items.push({key:"welcome", label:esc(t("welcomeMenu")),
+                meta: welcomeOn === null ? "" : (welcomeOn ? "ON" : "OFF")});
     items.push({key:"referral", label:esc(t("refMenu")),
                 meta: ref ? (ref.active ? "ON" : "OFF") : ""});
   }
@@ -2742,6 +2869,46 @@ function pickOffer(key){
   selectedOfferKey = key;
   closeOfferMenu();
   show("offer");
+}
+// Welcome Offer card: 90 days free Premium for verified girls.
+// Only with the "offer" permission (Main Admin always); the backend
+// admin_get_welcome_offer / admin_set_welcome_offer /
+// admin_welcome_premium_stats check the same tick. Revenue is a ₹0
+// gift and is never added to real earnings.
+function welcomeCard(welcome, stats){
+  if(!can("offer")) return "";
+  welcomeOfferState = welcome;
+  welcomeStatsState = stats;
+  if(!welcome) return offerSection(t("welcomeH"),
+    `<p class="muted">⚠️ ${t("welcomeSqlMissing")}</p>`);
+  const active = welcomeOfferActive(welcome) === true;
+  const statsHtml = stats ? `
+    <h3>${t("welcomeStatsH")}</h3>
+    <table>
+      <tr><td>${t("welcomeGranted")}</td><td><b>${esc(stats.granted_total ?? 0)}</b></td></tr>
+      <tr><td>${t("welcomeActiveNow")}</td><td><b>${esc(stats.active_now ?? 0)}</b></td></tr>
+      <tr><td>${t("welcomePausedNow")}</td><td><b>${esc(stats.paused_now ?? 0)}</b></td></tr>
+      <tr><td>${t("welcomeEnded")}</td><td><b>${esc(stats.ended_total ?? 0)}</b></td></tr>
+      <tr><td>${t("welcomeRevenue")}</td><td><b>${inr(stats.revenue_inr ?? 0)}</b></td></tr>
+    </table>
+    <p class="muted small">${t("welcomeRevenueNote")}</p>`
+    : `<p class="muted small">⚠️ ${t("welcomeStatsMissing")}</p>`;
+  return offerSection(
+    `${t("welcomeH")} ${active?`<span class="badge yellow">ON</span>`:`<span class="badge red">OFF</span>`}`, `
+    <p>${active?t("welcomeNowOn"):t("welcomeNowOff")}</p>
+    <p class="muted">${t("welcomeDesc")}</p>
+    ${onOffSwitch(active, `toggleWelcomeOffer(${!active})`, "welcome-active")}
+    ${statsHtml}`);
+}
+async function toggleWelcomeOffer(active){
+  if(!can("offer")) return;
+  if(!confirm(active ? t("welcomeOnConfirm") : t("welcomeOffConfirm")))
+    return;
+  try{
+    await rpc("admin_set_welcome_offer", {p_active:active, p_days:90});
+  }catch(e){ msg(t("errorPrefix") + e.message); return; }
+  await loadOffer();
+  msg(active ? t("welcomeOnDone") : t("welcomeOffDone"));
 }
 // Referral card (backend-referral.sql): ON/OFF + days + max claims.
 function referralCard(ref){
@@ -3364,10 +3531,13 @@ async function loadOffer(){
   if(!tabAllowed("offer")){ $("tab-offer").innerHTML = ""; return; }
   // Plans/referral data is only requested with the "offer" permission;
   // someone with only "official"/"vip" gets only that section.
-  let data = null, ref = null;
+  let data = null, ref = null, welcome = null, welcomeStats = null;
   if(can("offer")){
     try{ data = await rpc("admin_list_offers"); }catch(e){ data = null; }
     try{ ref = await rpc("admin_get_referral"); }catch(e){ ref = null; }
+    try{ welcome = await rpc("admin_get_welcome_offer"); }catch(e){ welcome = null; }
+    try{ welcomeStats = await rpc("admin_welcome_premium_stats"); }
+    catch(e){ welcomeStats = null; }
   }
   if(!data){
     // backend-admin-offers.sql not run yet — show only the old ON/OFF.
@@ -3377,16 +3547,21 @@ async function loadOffer(){
       ...(can("vip") ? [{key:"vip", label:esc(t("vipMenu"))}] : []),
       ...(can("offer") ? [{key:"launching", label:"🎉 " + esc(t("offerCard")),
        meta: s.offer_active ? "ON" : "OFF"},
+      {key:"welcome", label:esc(t("welcomeMenu")),
+       meta: welcomeOfferActive(welcome) === null ? ""
+         : (welcomeOfferActive(welcome) ? "ON" : "OFF")},
       {key:"referral", label:esc(t("refMenu")),
        meta: ref ? (ref.active ? "ON" : "OFF") : ""}] : [])];
     if(!offerKeyAllowed(selectedOfferKey) ||
-       !["launching","referral","official","vip"].includes(selectedOfferKey))
+       !["launching","welcome","referral","official","vip"].includes(selectedOfferKey))
       selectedOfferKey = defaultOfferKey();
     renderOfferMenu();
     $("tab-offer").innerHTML = selectedOfferKey === "official"
       ? await officialSection()
       : selectedOfferKey === "vip"
       ? await vipSection()
+      : selectedOfferKey === "welcome"
+      ? welcomeCard(welcome, welcomeStats)
       : selectedOfferKey === "referral"
       ? referralCard(ref)
       : offerSection(
@@ -3434,6 +3609,7 @@ async function loadOffer(){
       `<p class="muted small">${t("newOfferNote")}</p>
       ${offerFields("new", null)}
       <button class="green" onclick="createOffer()">${t("createBtn")}</button>`);
+    sections.welcome = welcomeCard(welcome, welcomeStats);
     sections.referral = referralCard(ref);
   }
   if(can("official")) sections.official = await officialSection();
@@ -3441,7 +3617,7 @@ async function loadOffer(){
   if(!sections[selectedOfferKey])
     selectedOfferKey = sections[defaultOfferKey()]
       ? defaultOfferKey() : Object.keys(sections)[0];
-  offerMenuItems = buildOfferMenuItems(data, ref);
+  offerMenuItems = buildOfferMenuItems(data, ref, welcome);
   renderOfferMenu();
   $("tab-offer").innerHTML = sections[selectedOfferKey];
 }
