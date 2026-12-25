@@ -38,63 +38,111 @@
       border-radius: 12px;
       background: rgba(255,210,63,.1);
     }
+  
+    .langbar { display: flex; justify-content: flex-end; gap: 6px; margin: 0 0 18px; flex-wrap: wrap; }
+    .langbar button {
+      font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+      color: #eadff5; background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.28); border-radius: 999px; padding: 5px 12px;
+    }
+    .langbar button.on { background: #ff4fa3; color: #fff; border-color: #ff4fa3; }
   </style>
 </head>
 <body>
   <main>
-    <h1>Terms of Service — Billa Billi <span>Match</span></h1>
-    <p class="updated">Last updated: 24 December 2026</p>
+    <div class="langbar" role="group" aria-label="Language"><button type="button" data-lang="en" class="on">English</button><button type="button" data-lang="hinglish">Hinglish</button><button type="button" data-lang="hi">हिन्दी</button></div>
+    <h1 data-k="k0">Terms of Service — Billa Billi <span>Match</span></h1>
+    <p class="updated" data-k="k1">Last updated: 24 December 2026</p>
 
-    <p>By creating an account or using Billa Billi Match, you agree to these Terms, our <a href="privacy.html">Privacy Policy</a>, and our <a href="banning-policy.html">Banning Policy</a>.</p>
+    <p data-k="k2">By creating an account or using Billa Billi Match, you agree to these Terms, our <a href="privacy.html">Privacy Policy</a>, and our <a href="banning-policy.html">Banning Policy</a>.</p>
 
-    <h2>1. Adults only</h2>
-    <p>You must be at least 18 years old to use Billa Billi Match. Do not create an account for another person or use someone else’s account.</p>
+    <h2 data-k="k3">1. Adults only</h2>
+    <p data-k="k4">You must be at least 18 years old to use Billa Billi Match. Do not create an account for another person or use someone else’s account.</p>
 
-    <h2>2. Your profile</h2>
+    <h2 data-k="k5">2. Your profile</h2>
     <ul>
-      <li>Use truthful profile information and photos of yourself.</li>
-      <li>You may add up to five profile photos, with one selected as your main photo.</li>
-      <li>Photos may be reviewed before becoming visible to other users.</li>
-      <li>Do not upload illegal, abusive, misleading, or non-consensual content.</li>
+      <li data-k="k6">Use truthful profile information and photos of yourself.</li>
+      <li data-k="k7">You may add up to five profile photos, with one selected as your main photo.</li>
+      <li data-k="k8">Photos may be reviewed before becoming visible to other users.</li>
+      <li data-k="k9">Do not upload illegal, abusive, misleading, or non-consensual content.</li>
     </ul>
 
-    <h2>3. Selfie verification</h2>
-    <p>Verification is optional unless a feature requires it. It uses a short sequence of live camera selfies and manual review. Verification selfies are not shown publicly. Approval is not guaranteed, and verified status may be removed if your main profile photo changes or if we believe verification was misused.</p>
+    <h2 data-k="k10">3. Selfie verification</h2>
+    <p data-k="k11">Verification is optional unless a feature requires it. It uses a short sequence of live camera selfies and manual review. Verification selfies are not shown publicly. Approval is not guaranteed, and verified status may be removed if your main profile photo changes or if we believe verification was misused.</p>
 
-    <h2>4. Respectful and safe behaviour</h2>
-    <p>You must not:</p>
+    <h2 data-k="k12">4. Respectful and safe behaviour</h2>
+    <p data-k="k13">You must not:</p>
     <ul>
-      <li>Harass, threaten, stalk, blackmail, or abuse another person.</li>
-      <li>Use fake profiles, impersonate someone, or misrepresent your age or identity.</li>
-      <li>Ask other users for money, passwords, one-time codes, bank details, or gifts.</li>
-      <li>Send spam, scams, malware, or unsolicited advertising.</li>
-      <li>Share another person’s private information or images without permission.</li>
-      <li>Use the app for illegal activity or to arrange harm to any person.</li>
+      <li data-k="k14">Harass, threaten, stalk, blackmail, or abuse another person.</li>
+      <li data-k="k15">Use fake profiles, impersonate someone, or misrepresent your age or identity.</li>
+      <li data-k="k16">Ask other users for money, passwords, one-time codes, bank details, or gifts.</li>
+      <li data-k="k17">Send spam, scams, malware, or unsolicited advertising.</li>
+      <li data-k="k18">Share another person’s private information or images without permission.</li>
+      <li data-k="k19">Use the app for illegal activity or to arrange harm to any person.</li>
     </ul>
-    <p>Use the in-app report and block tools if another user makes you uncomfortable. If you are in immediate danger, contact local emergency services.</p>
+    <p data-k="k20">Use the in-app report and block tools if another user makes you uncomfortable. If you are in immediate danger, contact local emergency services.</p>
 
-    <h2>5. Chat and meetings</h2>
-    <p>You are responsible for your conversations and for decisions you make about meeting other users. We do not guarantee that any profile is genuine, that a match will occur, or that another user will behave safely. Take sensible precautions and never send money to someone you met through the app.</p>
+    <h2 data-k="k21">5. Chat and meetings</h2>
+    <p data-k="k22">You are responsible for your conversations and for decisions you make about meeting other users. We do not guarantee that any profile is genuine, that a match will occur, or that another user will behave safely. Take sensible precautions and never send money to someone you met through the app.</p>
 
-    <h2>6. Premium</h2>
-    <p>Premium features, prices, offers, and durations are shown in the app before purchase. Payments and refunds are handled under the rules of the payment platform used for the purchase, including Google Play where applicable. Premium does not guarantee matches, replies, or meetings.</p>
+    <h2 data-k="k23">6. Premium</h2>
+    <p data-k="k24">Premium features, prices, offers, and durations are shown in the app before purchase. Payments and refunds are handled under the rules of the payment platform used for the purchase, including Google Play where applicable. Premium does not guarantee matches, replies, or meetings.</p>
 
-    <h2>7. Moderation and account action</h2>
-    <p>We may review profiles, photos, reports, and reported messages. We may warn, restrict, suspend, or ban an account, ban a device (including every account that has used that device), remove content, or remove verification where these Terms or user safety require it. The reasons for bans, the types of ban, what happens to premium during a ban, and how to appeal are explained in our <a href="banning-policy.html">Banning Policy</a>.</p>
+    <h2 data-k="k25">7. Moderation and account action</h2>
+    <p data-k="k26">We may review profiles, photos, reports, and reported messages. We may warn, restrict, suspend, or ban an account, ban a device (including every account that has used that device), remove content, or remove verification where these Terms or user safety require it. The reasons for bans, the types of ban, what happens to premium during a ban, and how to appeal are explained in our <a href="banning-policy.html">Banning Policy</a>.</p>
 
-    <h2>8. Account deletion</h2>
+    <h2 data-k="k27">8. Account deletion</h2>
     <div class="notice">
-      <p>You may request account deletion through the app’s Help options. After deletion, access to the account is removed. Data may be retained for <strong>45 days</strong> for accountability, safety, fraud prevention, and legal or government-agency requirements.</p>
-      <p>A request to delete retained data is manually reviewed within <strong>24 hours</strong>, subject to legal and safety retention requirements.</p>
+      <p data-k="k28">You may request account deletion through the app’s Help options. After deletion, access to the account is removed. Data may be retained for <strong>45 days</strong> for accountability, safety, fraud prevention, and legal or government-agency requirements.</p>
+      <p data-k="k29">A request to delete retained data is manually reviewed within <strong>24 hours</strong>, subject to legal and safety retention requirements.</p>
     </div>
 
-    <h2>9. Service availability</h2>
-    <p>We work to keep the app available and safe, but features may change, be interrupted, or be withdrawn. We may update these Terms when the app or legal requirements change. Continued use after an update means you accept the updated Terms.</p>
+    <h2 data-k="k30">9. Service availability</h2>
+    <p data-k="k31">We work to keep the app available and safe, but features may change, be interrupted, or be withdrawn. We may update these Terms when the app or legal requirements change. Continued use after an update means you accept the updated Terms.</p>
 
-    <h2>10. Contact</h2>
-    <p>For support or questions about these Terms, email <a href="mailto:mail.Bagadh.billa@proton.me">mail.Bagadh.billa@proton.me</a>.</p>
+    <h2 data-k="k32">10. Contact</h2>
+    <p data-k="k33">For support or questions about these Terms, email <a href="mailto:mail.Bagadh.billa@proton.me">mail.Bagadh.billa@proton.me</a>.</p>
 
-    <p><a href="home.html">Billa Billi Match home</a> · <a href="privacy.html">Privacy Policy</a> · <a href="banning-policy.html">Banning Policy</a></p>
+    <p data-k="k34"><a href="home.html">Billa Billi Match home</a> · <a href="privacy.html">Privacy Policy</a> · <a href="banning-policy.html">Banning Policy</a></p>
   </main>
+
+<script>
+(function () {
+  var T = {"hinglish": ["Shartein (Terms of Service) — Billa Billi <span>Match</span>", "Aakhri update: 24 December 2026", "Account banakar ya Billa Billi Match ka istemal karke aap in Sharton, humari <a href=\"privacy.html\">Gopniyata Neeti (Privacy Policy)</a> aur humari <a href=\"banning-policy.html\">Ban Neeti (Banning Policy)</a> se sahmat hote hain.", "1. Sirf vayaskon ke liye", "Billa Billi Match ka istemal karne ke liye aapki umar kam se kam 18 saal honi chahiye. Kisi aur ke liye account na banayein aur kisi aur ke account ka istemal na karein.", "2. Aapki profile", "Sahi profile jaankari aur apni hi photos ka istemal karein.", "Aap zyada se zyada paanch profile photos laga sakte hain, jinmein se ek aapki main photo chuni jayegi.", "Photos dusre users ko dikhne se pehle unki jaanch ki ja sakti hai.", "Gair-kanooni, apmaanjanak, gumrah karne wali ya bina sahmati wali content upload na karein.", "3. Selfie verification", "Verification vaikalpik hai, jab tak kisi feature ke liye woh zaroori na ho. Ismein live camera se li gayi selfies ki ek chhoti shrinkhala aur manual jaanch hoti hai. Verification selfies sarvajanik roop se nahi dikhayi jaati. Approval ki guarantee nahi hai, aur agar aapki main profile photo badal jaye ya humein lage ki verification ka galat istemal hua hai, toh verified status hataya ja sakta hai.", "4. Sammanjanak aur surakshit vyavhaar", "Aapko ye nahi karna hai:", "Kisi dusre vyakti ko pareshan, dhamki, peecha (stalk), blackmail ya gaali-galauj na karein.", "Fake profile na banayein, kisi aur ka roop na dharein, aur apni umar ya pehchan ke baare mein jhooth na bolen.", "Dusre users se paise, password, one-time code, bank details ya tohfe na maangein.", "Spam, scam, malware ya bina maange vigyapan na bhejein.", "Kisi dusre vyakti ki niji jaankari ya tasveerein bina anumati ke share na karein.", "App ka istemal gair-kanooni gatividhi ke liye ya kisi vyakti ko nuksan pahunchane ki yojana ke liye na karein.", "Agar koi dusra user aapko asahaj mehsoos karaye toh app ke andar wale report aur block tools ka istemal karein. Agar aap turant khatre mein hain toh sthaniya aapatkaaleen sevaon se sampark karein.", "5. Chat aur mulaqaatein", "Aap apni baatcheet aur dusre users se milne ke baare mein liye gaye apne faislon ke liye khud zimmedaar hain. Hum guarantee nahi dete ki koi profile asli hai, ki match hoga, ya ki dusra user surakshit vyavhaar karega. Samajhdari se savdhani bartein aur app ke zariye mile kisi vyakti ko kabhi paise na bhejein.", "6. Premium", "Premium features, keematein, offers aur avadhi kharid se pehle app mein dikhaye jaate hain. Bhugtan aur refund us payment platform ke niyamon ke tahat sambhale jaate hain jiska istemal kharid ke liye hua hai, jismein jahan lagu ho wahan Google Play bhi shamil hai. Premium match, jawab ya mulaqaat ki guarantee nahi deta.", "7. Nigrani aur account par karwai", "Hum profiles, photos, reports aur report kiye gaye messages ki jaanch kar sakte hain. Jahan in Sharton ya user ki suraksha ke liye zaroori ho, wahan hum chetaavni de sakte hain, pratibandh laga sakte hain, account nilambit ya ban kar sakte hain, device ban kar sakte hain (us device ka istemal karne wale har account samet), content hata sakte hain, ya verification hata sakte hain. Ban ki wajah, ban ke prakar, ban ke dauraan Premium ka kya hota hai, aur appeal kaise karein — ye sab humari <a href=\"banning-policy.html\">Ban Neeti (Banning Policy)</a> mein samjhaya gaya hai.", "8. Account delete karna", "Aap app ke Help vikalpon ke zariye account delete karne ka anurodh kar sakte hain. Delete hone ke baad account tak pahunch hata di jaati hai. Jawabdehi, suraksha, dhokhadhadi ki rokthaam, aur kanooni ya sarkari agency ki zarooraton ke liye data <strong>45 din</strong> tak rakha ja sakta hai.", "Rakhe gaye data ko delete karne ke anurodh ki manual jaanch <strong>24 ghante</strong> ke andar ki jaati hai, kanooni aur suraksha sambandhi data rakhne ki zarooraton ke adheen.", "9. Seva ki uplabdhata", "Hum app ko uplabdh aur surakshit rakhne ki koshish karte hain, lekin features badle ja sakte hain, baadhit ho sakte hain ya vaapas liye ja sakte hain. Jab app ya kanooni zarooratein badlein toh hum in Sharton ko update kar sakte hain. Update ke baad istemal jaari rakhne ka matlab hai ki aap updated Sharton ko sweekar karte hain.", "10. Sampark", "Support ya in Sharton ke baare mein sawaalon ke liye <a href=\"mailto:mail.Bagadh.billa@proton.me\">mail.Bagadh.billa@proton.me</a> par email karein.", "<a href=\"home.html\">Billa Billi Match home</a> · <a href=\"privacy.html\">Gopniyata Neeti (Privacy Policy)</a> · <a href=\"banning-policy.html\">Ban Neeti (Banning Policy)</a>"], "hi": ["सेवा की शर्तें — Billa Billi <span>Match</span>", "अंतिम अद्यतन: 24 दिसंबर 2026", "खाता बनाकर या Billa Billi Match का उपयोग करके आप इन शर्तों, हमारी <a href=\"privacy.html\">गोपनीयता नीति</a> और हमारी <a href=\"banning-policy.html\">प्रतिबंध नीति</a> से सहमत होते हैं।", "1. केवल वयस्कों के लिए", "Billa Billi Match का उपयोग करने के लिए आपकी आयु कम से कम 18 वर्ष होनी चाहिए। किसी अन्य व्यक्ति के लिए खाता न बनाएँ और किसी अन्य के खाते का उपयोग न करें।", "2. आपकी प्रोफ़ाइल", "सही प्रोफ़ाइल जानकारी और अपनी ही फ़ोटो का उपयोग करें।", "आप अधिकतम पाँच प्रोफ़ाइल फ़ोटो लगा सकते हैं, जिनमें से एक आपकी मुख्य फ़ोटो चुनी जाएगी।", "फ़ोटो अन्य उपयोगकर्ताओं को दिखने से पहले उनकी जाँच की जा सकती है।", "गैरकानूनी, अपमानजनक, भ्रामक या बिना सहमति वाली सामग्री अपलोड न करें।", "3. सेल्फ़ी सत्यापन", "सत्यापन वैकल्पिक है, जब तक किसी सुविधा के लिए वह आवश्यक न हो। इसमें लाइव कैमरे से ली गई सेल्फ़ी की एक छोटी श्रृंखला और मैनुअल जाँच होती है। सत्यापन सेल्फ़ी सार्वजनिक रूप से नहीं दिखाई जातीं। स्वीकृति की गारंटी नहीं है, और यदि आपकी मुख्य प्रोफ़ाइल फ़ोटो बदल जाए या हमें लगे कि सत्यापन का दुरुपयोग हुआ है, तो सत्यापित स्थिति हटाई जा सकती है।", "4. सम्मानजनक और सुरक्षित व्यवहार", "आपको यह नहीं करना है:", "किसी अन्य व्यक्ति को परेशान, धमकी, पीछा (स्टॉक), ब्लैकमेल या गाली-गलौज न करें।", "फ़ेक प्रोफ़ाइल न बनाएँ, किसी अन्य का रूप न धरें, और अपनी आयु या पहचान के बारे में झूठ न बोलें।", "अन्य उपयोगकर्ताओं से पैसे, पासवर्ड, वन-टाइम कोड, बैंक विवरण या उपहार न माँगें।", "स्पैम, स्कैम, मैलवेयर या बिना माँगे विज्ञापन न भेजें।", "किसी अन्य व्यक्ति की निजी जानकारी या तस्वीरें बिना अनुमति के साझा न करें।", "ऐप का उपयोग गैरकानूनी गतिविधि के लिए या किसी व्यक्ति को नुकसान पहुँचाने की योजना के लिए न करें।", "यदि कोई अन्य उपयोगकर्ता आपको असहज महसूस कराए तो ऐप के अंदर वाले रिपोर्ट और ब्लॉक साधनों का उपयोग करें। यदि आप तत्काल ख़तरे में हैं तो स्थानीय आपातकालीन सेवाओं से संपर्क करें।", "5. चैट और मुलाक़ातें", "आप अपनी बातचीत और अन्य उपयोगकर्ताओं से मिलने के बारे में लिए गए अपने निर्णयों के लिए स्वयं ज़िम्मेदार हैं। हम गारंटी नहीं देते कि कोई प्रोफ़ाइल असली है, कि मैच होगा, या कि अन्य उपयोगकर्ता सुरक्षित व्यवहार करेगा। समझदारी से सावधानी बरतें और ऐप के माध्यम से मिले किसी व्यक्ति को कभी पैसे न भेजें।", "6. प्रीमियम", "प्रीमियम सुविधाएँ, कीमतें, ऑफ़र और अवधि खरीद से पहले ऐप में दिखाए जाते हैं। भुगतान और रिफ़ंड उस भुगतान प्लेटफ़ॉर्म के नियमों के तहत संभाले जाते हैं जिसका उपयोग खरीद के लिए हुआ है, जिसमें जहाँ लागू हो वहाँ Google Play भी शामिल है। प्रीमियम मैच, जवाब या मुलाक़ात की गारंटी नहीं देता।", "7. निगरानी और खाते पर कार्रवाई", "हम प्रोफ़ाइल, फ़ोटो, रिपोर्ट और रिपोर्ट किए गए संदेशों की जाँच कर सकते हैं। जहाँ इन शर्तों या उपयोगकर्ता की सुरक्षा के लिए आवश्यक हो, वहाँ हम चेतावनी दे सकते हैं, प्रतिबंध लगा सकते हैं, खाता निलंबित या प्रतिबंधित कर सकते हैं, डिवाइस प्रतिबंधित कर सकते हैं (उस डिवाइस का उपयोग करने वाले हर खाते समेत), सामग्री हटा सकते हैं, या सत्यापन हटा सकते हैं। प्रतिबंध का कारण, प्रतिबंध के प्रकार, प्रतिबंध के दौरान प्रीमियम का क्या होता है, और अपील कैसे करें — यह सब हमारी <a href=\"banning-policy.html\">प्रतिबंध नीति</a> में समझाया गया है।", "8. खाता हटाना", "आप ऐप के Help विकल्पों के माध्यम से खाता हटाने का अनुरोध कर सकते हैं। हटने के बाद खाते तक पहुँच हटा दी जाती है। जवाबदेही, सुरक्षा, धोखाधड़ी की रोकथाम, और कानूनी या सरकारी एजेंसी की आवश्यकताओं के लिए डेटा <strong>45 दिन</strong> तक रखा जा सकता है।", "रखे गए डेटा को हटाने के अनुरोध की मैनुअल जाँच <strong>24 घंटे</strong> के अंदर की जाती है, कानूनी और सुरक्षा संबंधी डेटा रखने की आवश्यकताओं के अधीन।", "9. सेवा की उपलब्धता", "हम ऐप को उपलब्ध और सुरक्षित रखने का प्रयास करते हैं, लेकिन सुविधाएँ बदली जा सकती हैं, बाधित हो सकती हैं या वापस ली जा सकती हैं। जब ऐप या कानूनी आवश्यकताएँ बदलें तो हम इन शर्तों को अद्यतन कर सकते हैं। अद्यतन के बाद उपयोग जारी रखने का अर्थ है कि आप अद्यतन शर्तों को स्वीकार करते हैं।", "10. संपर्क", "सहायता या इन शर्तों के बारे में प्रश्नों के लिए <a href=\"mailto:mail.Bagadh.billa@proton.me\">mail.Bagadh.billa@proton.me</a> पर ईमेल करें।", "<a href=\"home.html\">Billa Billi Match होम</a> · <a href=\"privacy.html\">गोपनीयता नीति</a> · <a href=\"banning-policy.html\">प्रतिबंध नीति</a>"], "titles": {"hinglish": "Shartein (Terms of Service) — Billa Billi Match", "hi": "सेवा की शर्तें — Billa Billi Match"}};
+  var els = Array.prototype.slice.call(document.querySelectorAll("[data-k]"));
+  var orig = els.map(function (el) { return el.innerHTML; });
+  var origTitle = document.title;
+  var links = Array.prototype.slice.call(document.querySelectorAll("a[href]"));
+  links.forEach(function (a) { a.dataset.href0 = a.getAttribute("href"); });
+  function apply(lang) {
+    if (["en", "hinglish", "hi"].indexOf(lang) < 0) lang = "en";
+    els.forEach(function (el, i) {
+      el.innerHTML = lang === "en" ? orig[i] : T[lang][i];
+    });
+    document.title = lang === "en" ? origTitle : T.titles[lang];
+    document.documentElement.lang = lang === "hi" ? "hi" : (lang === "hinglish" ? "hi-Latn" : "en");
+    links.forEach(function (a) {
+      var h = a.dataset.href0;
+      if (/\.html$/.test(h)) a.setAttribute("href", lang === "en" ? h : h + "?lang=" + lang);
+    });
+    document.querySelectorAll(".langbar button").forEach(function (b) {
+      b.classList.toggle("on", b.dataset.lang === lang);
+    });
+    try { localStorage.setItem("bbm-lang", lang); } catch (e) {}
+    try {
+      var u = new URL(window.location.href);
+      if (lang === "en") u.searchParams.delete("lang"); else u.searchParams.set("lang", lang);
+      history.replaceState(null, "", u.toString());
+    } catch (e) {}
+  }
+  document.querySelectorAll(".langbar button").forEach(function (b) {
+    b.addEventListener("click", function () { apply(b.dataset.lang); });
+  });
+  var start = null;
+  try { start = new URLSearchParams(window.location.search).get("lang"); } catch (e) {}
+  if (!start) { try { start = localStorage.getItem("bbm-lang"); } catch (e) {} }
+  apply(start || "en");
+})();
+</script>
 </body>
 </html>

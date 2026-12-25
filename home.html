@@ -52,21 +52,69 @@
     }
     a:hover, a:focus { background: #ff4fa3; }
     .small { font-size: 14px; color: #cbbbd9; }
+  
+    .langbar { display: flex; justify-content: flex-end; gap: 6px; margin: 0 0 18px; flex-wrap: wrap; }
+    .langbar button {
+      font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+      color: #eadff5; background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.28); border-radius: 999px; padding: 5px 12px;
+    }
+    .langbar button.on { background: #ff4fa3; color: #fff; border-color: #ff4fa3; }
   </style>
 </head>
 <body>
   <main>
-    <div class="badge">18+ only</div>
-    <h1>Billa Billi <span>Match</span></h1>
-    <p>A fun dating app for real people. Create your profile, add your photos, discover nearby profiles, match, and chat.</p>
-    <p>Profiles can complete manual selfie verification. Safety tools such as report and block are available in the app.</p>
+    <div class="langbar" role="group" aria-label="Language"><button type="button" data-lang="en" class="on">English</button><button type="button" data-lang="hinglish">Hinglish</button><button type="button" data-lang="hi">हिन्दी</button></div>
+    <div class="badge" data-k="k0">18+ only</div>
+    <h1 data-k="k1">Billa Billi <span>Match</span></h1>
+    <p data-k="k2">A fun dating app for real people. Create your profile, add your photos, discover nearby profiles, match, and chat.</p>
+    <p data-k="k3">Profiles can complete manual selfie verification. Safety tools such as report and block are available in the app.</p>
     <nav class="links" aria-label="Legal and contact links">
-      <a href="privacy.html">Privacy Policy</a>
-      <a href="terms.html">Terms of Service</a>
-      <a href="banning-policy.html">Banning Policy</a>
-      <a href="mailto:mail.Bagadh.billa@proton.me">Contact us</a>
+      <a href="privacy.html" data-k="k4">Privacy Policy</a>
+      <a href="terms.html" data-k="k5">Terms of Service</a>
+      <a href="banning-policy.html" data-k="k6">Banning Policy</a>
+      <a href="mailto:mail.Bagadh.billa@proton.me" data-k="k7">Contact us</a>
     </nav>
-    <p class="small">Questions? Email mail.Bagadh.billa@proton.me</p>
+    <p class="small" data-k="k8">Questions? Email mail.Bagadh.billa@proton.me</p>
   </main>
+
+<script>
+(function () {
+  var T = {"hinglish": ["Sirf 18+ ke liye", "Billa Billi <span>Match</span>", "Asli logon ke liye ek mazedaar dating app. Apni profile banao, apni photos lagao, aas-paas ki profiles dekho, match karo aur chat karo.", "Profile par manual selfie verification pura kiya ja sakta hai. Report aur block jaise safety tools app mein uplabdh hain.", "Gopniyata Neeti (Privacy Policy)", "Shartein (Terms of Service)", "Ban Neeti (Banning Policy)", "Humse sampark karo", "Sawaal hai? Email karo mail.Bagadh.billa@proton.me"], "hi": ["केवल 18+ के लिए", "Billa Billi <span>Match</span>", "असली लोगों के लिए एक मज़ेदार डेटिंग ऐप। अपनी प्रोफ़ाइल बनाइए, अपनी फ़ोटो लगाइए, आस-पास की प्रोफ़ाइल देखिए, मैच कीजिए और चैट कीजिए।", "प्रोफ़ाइल पर मैनुअल सेल्फ़ी सत्यापन पूरा किया जा सकता है। रिपोर्ट और ब्लॉक जैसे सुरक्षा साधन ऐप में उपलब्ध हैं।", "गोपनीयता नीति", "सेवा की शर्तें", "प्रतिबंध नीति", "हमसे संपर्क करें", "प्रश्न है? ईमेल करें mail.Bagadh.billa@proton.me"], "titles": {"hinglish": "Billa Billi Match", "hi": "Billa Billi Match"}};
+  var els = Array.prototype.slice.call(document.querySelectorAll("[data-k]"));
+  var orig = els.map(function (el) { return el.innerHTML; });
+  var origTitle = document.title;
+  var links = Array.prototype.slice.call(document.querySelectorAll("a[href]"));
+  links.forEach(function (a) { a.dataset.href0 = a.getAttribute("href"); });
+  function apply(lang) {
+    if (["en", "hinglish", "hi"].indexOf(lang) < 0) lang = "en";
+    els.forEach(function (el, i) {
+      el.innerHTML = lang === "en" ? orig[i] : T[lang][i];
+    });
+    document.title = lang === "en" ? origTitle : T.titles[lang];
+    document.documentElement.lang = lang === "hi" ? "hi" : (lang === "hinglish" ? "hi-Latn" : "en");
+    links.forEach(function (a) {
+      var h = a.dataset.href0;
+      if (/\.html$/.test(h)) a.setAttribute("href", lang === "en" ? h : h + "?lang=" + lang);
+    });
+    document.querySelectorAll(".langbar button").forEach(function (b) {
+      b.classList.toggle("on", b.dataset.lang === lang);
+    });
+    try { localStorage.setItem("bbm-lang", lang); } catch (e) {}
+    try {
+      var u = new URL(window.location.href);
+      if (lang === "en") u.searchParams.delete("lang"); else u.searchParams.set("lang", lang);
+      history.replaceState(null, "", u.toString());
+    } catch (e) {}
+  }
+  document.querySelectorAll(".langbar button").forEach(function (b) {
+    b.addEventListener("click", function () { apply(b.dataset.lang); });
+  });
+  var start = null;
+  try { start = new URLSearchParams(window.location.search).get("lang"); } catch (e) {}
+  if (!start) { try { start = localStorage.getItem("bbm-lang"); } catch (e) {} }
+  apply(start || "en");
+})();
+</script>
 </body>
 </html>
