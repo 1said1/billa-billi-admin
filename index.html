@@ -641,7 +641,7 @@ const T = {
  msgOfferTermsL:"Terms & Conditions", msgOfferTermsPh:"For example: One user can claim only once. No claim after the offer ends.",
  msgOfferPriceL:"Price (₹)", msgOfferPricePh:"Price ₹, for example 99 (₹0 = free)",
  msgOfferDaysL:"Premium days", msgOfferDaysPh:"Days, for example 7 (0 on Official = message only)",
- msgOfferStartsL:"Start date-time", msgOfferEndsL:"End date-time (claims stop after this)",
+ msgOfferStartsL:"Start date-time", msgOfferEndsL:"Claim by date-time (last day to claim — full days start on the claim day)",
  msgOfferPayNote:"💰 Price note: At ₹0 the user can claim for free. Above ₹0, Play Billing is not connected yet, so until payment arrives the user will see a “payment coming soon” path on claim — premium will not be given instantly.",
  msgOfferSendBtn:"🎁 Send offer to this user", msgOfferSending:"Sending the offer… wait",
  msgOfferConfirm:"Send for sure? This {kind} offer will go only to {name} ({code}). Price ₹{p} · {d} days Premium.\n\n{title}",
@@ -730,7 +730,7 @@ const T = {
  ooTitleL:"Offer name (title)", ooTitlePh:"For example: New Year Dhamaka — 7 days Premium FREE",
  ooMessageL:"Message (shown to the user in the inbox chat)", ooMessagePh:"For example: Billa Billi Match is giving you 7 days Premium absolutely FREE! Tap Claim below and enjoy 🎉",
  ooTermsL:"Terms & Conditions", ooTermsPh:"For example: One user can claim only once. No claim after the offer ends.",
- ooStartsL:"Start date-time", ooEndsL:"End date-time (claims stop after this)",
+ ooStartsL:"Start date-time", ooEndsL:"Claim by date-time (last day to claim — full days start on the claim day)",
  ooDaysL:"Premium days (0 = message only, no premium)", ooAudienceL:"Who should get it",
  ooSendBtn:"📩 Send offer (from Bagad Billa - Official)",
  ooConfirm:"Send for sure? This offer will go to the selected users' inbox under the name Bagad Billa - Official.",
@@ -754,14 +754,14 @@ const T = {
  ooUploading:"Uploading… please wait", ooUploadFail:"Upload failed, the offer was not sent: ",
  ooHasAnim:"🎞️ Animation: {f}",
  vipMenu:"👑 VIP Offers", vipH:"👑 VIP Offers",
- vipDesc:"A VIP offer goes only to the users you choose — in bulk through the filter (gender, city, premium, segment, limit), and to special users at their own price too. Sending is in your hands: fill the filter below and press send, only then does it go. How many it went to and how many claimed shows in the counts below.",
- vipNewH:"➕ Create and send a new VIP offer",
+ vipDesc:"Two separate paths: (1) ONE person only — give that person's BBM ID in the first box below and the offer goes to that one person and nobody else. (2) Bulk — the filter form below sends to everyone matching the filter, and special users are added on top of that. In both paths the full VIP/Premium days start on the day the user claims, never on the send day, so waiting to claim loses no days.",
+ vipNewH:"👥 Bulk VIP offer (filter — goes to many users)",
  vipTitleL:"VIP offer name (title)", vipTitlePh:"For example: VIP Dhamaka — 30 days Premium for just ₹99",
  vipMessageL:"Message (shown to the user)", vipMessagePh:"For example: You are special 👑 30 days Premium for ₹99, only for you!",
  vipTermsL:"Terms & Conditions", vipTermsPh:"For example: One user can claim only once. No claim after the offer ends.",
  vipPriceL:"Price (₹)", vipPricePh:"Price ₹, for example 99 (0 = free)",
  vipDaysL:"Premium days", vipDaysPh:"Days, for example 30",
- vipStartsL:"Start date-time", vipEndsL:"End date-time (claims stop after this)",
+ vipStartsL:"Start date-time", vipEndsL:"Claim by date-time (last day to claim — full days start on the claim day)",
  vipAudienceH:"👥 Who should get it (bulk filter)",
  vipGenderL:"Gender", vipGenderAll:"All (Male + Female)",
  vipCityL:"City (empty = all cities)", vipCityPh:"For example: Gurugram",
@@ -770,7 +770,7 @@ const T = {
  vipSegPurchased:"Most Purchased", vipSegLoyal:"Loyal", vipSegReferral:"Most Referral",
  vipLimitL:"Up to how many users (limit, empty = all)", vipLimitPh:"For example: 100",
  vipSpecialH:"⭐ A different price for a special user",
- vipSpecialNote:"Search a user by BBM code or email and add them. Set their own price — leave it empty and the normal price applies. Whether or not the special user matches the filter, they will get the offer at their own price.",
+ vipSpecialNote:"⚠️ Bulk only: special users are ADDED to everyone matching the filter above — adding one special user here does NOT make it a one-person offer. For only one person, use the BBM ID box at the top. Their own price: leave it empty and the normal price applies.",
  vipSpecialSearchPh:"Search BBM-1042 or email", vipSearchBtn:"Search",
  vipSearchFirst:"Write a BBM code or email first, then search.",
  vipSpecialEmpty:"No special user added yet.",
@@ -778,13 +778,28 @@ const T = {
  vipAddBtn:"➕ Add", vipRemoveBtn:"✖ Remove", vipAlreadyAdded:"This user is already in the special list.",
  vipNoUserFound:"No user found. Check the BBM code or email again.",
  vipSendBtn:"👑 Send VIP Offer",
- vipConfirm:"Send for sure? This VIP offer will go to the chosen filter and special users. Price ₹{p} · {d} days Premium.",
+ vipConfirm:"Send BULK offer for sure? This will go to EVERYONE matching the filter, plus any special users. It is not a one-person offer. Price ₹{p} · {d} days VIP/Premium, full days from the claim day.",
  vipSent:"VIP offer sent 👑 It went to {n} users.",
  vipInvalid:"Keep the name at least 2 characters, write a message, price ₹0 or more, premium days 1 to 3650, fill both start and end date-time (end after start), limit empty or at least 1, and a special user's price ₹0 or more.",
+ vipOneH:"👤 VIP offer to ONE person only (BBM ID)",
+ vipOneNote:"Type the BBM ID of the one person. This offer goes to that person only — no filter, no segment, nobody else. The full days start on the day they claim.",
+ vipOneBbmL:"BBM ID of the one person", vipOneBbmPh:"For example: BBM-1042",
+ vipOneClaimByL:"Days they have to claim (claim window)", vipOneClaimByPh:"For example: 365",
+ vipOneSendBtn:"👤 Send to this ONE person only",
+ vipOneConfirm:"Send for sure? This VIP offer will go ONLY to {bbm} — one person, nobody else. Price ₹{p} · {d} days VIP/Premium. Their full {d} days start on the day they claim (claim within {w} days).",
+ vipOneSent:"VIP offer sent 👤 It went to 1 user only — {name} ({bbm}). Price ₹{p} · {d} days from their claim day.",
+ vipOneInvalid:"Write a valid BBM ID (for example BBM-1042), keep the name at least 2 characters, write a message, price ₹0 or more, VIP/Premium days 1 to 3650, and claim window 1 to 3650 days.",
+ vipOneSqlMissing:"Run backend-vip-claim-duration-fix-2026-12-26.sql in the Supabase SQL Editor first, then the one-person VIP offer will work.",
+ vipClaimDayNote:"⏳ Full days start on the claim day: a 30-day offer claimed 24 days after sending still gives the full 30 days from the claim day. If VIP/Premium is already running, the new days queue after it.",
+ vipGiftBbmL:"Or gift by BBM ID directly (one person only)",
+ vipGiftBbmBtn:"👑 Gift VIP to this BBM ID only",
+ vipGiftBbmConfirm:"Gift {d} days VIP to {bbm} only? It starts today, stacked after any VIP already running.",
+ vipGiftBbmDone:"VIP gifted 👑 to {name} ({bbm}) — one person only, valid till {date}.",
+ vipGiftBbmInvalid:"Write a valid BBM ID (for example BBM-1042) and keep VIP days between 1 and 3650.",
  vipStatsH:"📬 Sent VIP offers — counts", vipStatsEmpty:"No VIP offer sent yet.",
  vipThOffer:"VIP offer", vipThPrice:"Price", vipThDays:"Premium days", vipThSent:"Sent to", vipThClaimed:"Claimed", vipThWhen:"Start — End",
  vipGiftH:"👑 VIP gift / revoke",
- vipGiftNote:"Search a user (BBM code or email), pick them, then gift VIP or take VIP back (revoke).",
+ vipGiftNote:"Gift goes to ONE picked user only, starting today (stacked after any VIP already running). Search and pick them, or type their BBM ID directly below.",
  vipGiftSearchPh:"Search BBM-1042 or email",
  vipPickBtn:"Pick", vipSelectedUser:"Picked user:", vipNoUserPicked:"First search and pick a user above.",
  vipGiftDaysL:"VIP days (gift)", vipGiftDaysPh:"Days, for example 30",
@@ -3317,6 +3332,28 @@ async function vipSection(){
   const form = offerSection(t("vipH"), `
     <p class="muted">${t("vipDesc")}</p>
     ${sqlMissing ? `<p class="muted">⚠️ ${t("vipSqlMissing")}</p>` : ""}
+    <h3>${t("vipOneH")}</h3>
+    <p class="muted small">${t("vipOneNote")}</p>
+    <div class="row">
+      <div style="flex:1;min-width:170px"><label class="small muted">${t("vipOneBbmL")}</label>
+        <input id="vip-one-bbm" placeholder="${esc(t("vipOneBbmPh"))}"></div>
+      <div style="flex:2;min-width:200px"><label class="small muted">${t("vipTitleL")}</label>
+        <input id="vip-one-title" maxlength="120" placeholder="${esc(t("vipTitlePh"))}"></div>
+    </div>
+    <label class="small muted">${t("vipMessageL")}</label>
+    <textarea id="vip-one-message" rows="3" maxlength="1000" placeholder="${esc(t("vipMessagePh"))}"></textarea>
+    <label class="small muted">${t("vipTermsL")}</label>
+    <textarea id="vip-one-terms" rows="2" maxlength="2000" placeholder="${esc(t("vipTermsPh"))}"></textarea>
+    <div class="row">
+      <div style="flex:1;min-width:140px"><label class="small muted">${t("vipPriceL")}</label>
+        <input id="vip-one-price" type="number" min="0" step="1" placeholder="${esc(t("vipPricePh"))}"></div>
+      <div style="flex:1;min-width:140px"><label class="small muted">${t("vipDaysL")}</label>
+        <input id="vip-one-days" type="number" min="1" max="3650" step="1" placeholder="${esc(t("vipDaysPh"))}"></div>
+      <div style="flex:1;min-width:190px"><label class="small muted">${t("vipOneClaimByL")}</label>
+        <input id="vip-one-claimby" type="number" min="1" max="3650" step="1" value="365" placeholder="${esc(t("vipOneClaimByPh"))}"></div>
+    </div>
+    <p class="muted small">${t("vipClaimDayNote")}</p>
+    <button id="vip-one-send-btn" class="green" onclick="createVipOfferForOne()">${t("vipOneSendBtn")}</button>
     <h3>${t("vipNewH")}</h3>
     <label class="small muted">${t("vipTitleL")}</label>
     <input id="vip-title" maxlength="120" placeholder="${esc(t("vipTitlePh"))}">
@@ -3368,6 +3405,7 @@ async function vipSection(){
     </div>
     <div id="vip-special-results"></div>
     <div id="vip-special-list">${vipSpecialListHtml()}</div>
+    <p class="muted small">${t("vipClaimDayNote")}</p>
     <button id="vip-send-btn" class="green" onclick="createVipOffer()">${t("vipSendBtn")}</button>`);
   const statsCard = offerSection(t("vipStatsH"),
     stats === null ? `<p class="muted">⚠️ ${t("vipSqlMissing")}</p>`
@@ -3402,6 +3440,11 @@ async function vipSection(){
         <input id="vip-gift-days" type="number" min="1" max="3650" step="1" placeholder="${esc(t("vipGiftDaysPh"))}"></div>
       <div style="flex:2;min-width:200px"><label class="small muted">${t("vipReasonL")}</label>
         <input id="vip-gift-reason" maxlength="300" placeholder="${esc(t("vipReasonPh"))}"></div>
+    </div>
+    <label class="small muted">${t("vipGiftBbmL")}</label>
+    <div class="row">
+      <div style="flex:2;min-width:200px"><input id="vip-gift-bbm" placeholder="${esc(t("vipOneBbmPh"))}"></div>
+      <button type="button" class="yellow" onclick="vipGiftByBbm()">${t("vipGiftBbmBtn")}</button>
     </div>
     <div class="row">
       <button class="yellow" onclick="vipGift()">${t("vipGiftBtn")}</button>
@@ -3491,6 +3534,77 @@ async function createVipOffer(){
   selectedOfferKey = "vip";
   await loadOffer();
   msg(t("vipSent",{n:recipients}));
+}
+// ONE person only: dedicated backend function, no filter exists in
+// it, so this offer cannot reach anyone else. Full days start on the
+// claim day (backend claim_vip_offer), the claim window is only the
+// last day to claim.
+async function createVipOfferForOne(){
+  if(!can("vip")) return;
+  const bbm = $("vip-one-bbm").value.trim().toUpperCase();
+  const title = $("vip-one-title").value.trim();
+  const message = $("vip-one-message").value.trim();
+  const terms = $("vip-one-terms").value.trim();
+  const priceRaw = $("vip-one-price").value.trim();
+  const price = Number(priceRaw);
+  const days = parseInt($("vip-one-days").value, 10);
+  const claimByRaw = $("vip-one-claimby").value.trim();
+  const claimBy = claimByRaw === "" ? 365 : parseInt(claimByRaw, 10);
+  if(!/^(BBM-?)?[0-9]+$/.test(bbm) || title.length < 2 || !message ||
+     priceRaw === "" || !Number.isInteger(price) || price < 0 ||
+     !(days >= 1 && days <= 3650) || !(claimBy >= 1 && claimBy <= 3650)){
+    msg(t("vipOneInvalid")); return;
+  }
+  const bbmShown = bbm.startsWith("BBM") ? bbm.replace(/^BBM-?/, "BBM-") : "BBM-" + bbm;
+  if(!confirm(t("vipOneConfirm",{bbm:bbmShown, p:price, d:days, w:claimBy}))) return;
+  const btn = $("vip-one-send-btn");
+  btn.disabled = true;
+  let res;
+  try{
+    res = await rpc("admin_create_vip_offer_for_one",{
+      p_bbm_id:bbmShown, p_title:title, p_message:message,
+      p_terms:terms || null, p_price_rupees:price,
+      p_premium_days:days, p_claim_by_days:claimBy});
+  }catch(e){
+    btn.disabled = false;
+    const missing = /admin_create_vip_offer_for_one|schema cache|function/i.test(e.message);
+    msg(t("errorPrefix") + e.message + (missing ? "\n\n" + t("vipOneSqlMissing") : ""));
+    return;
+  }
+  if(!res || res.ok === false || Number(res.recipients_count) !== 1){
+    btn.disabled = false;
+    msg(t("errorPrefix") + ((res && (res.reason || res.message)) || "recipients_count is not 1"));
+    return;
+  }
+  selectedOfferKey = "vip";
+  await loadOffer();
+  msg(t("vipOneSent",{name:res.display_name || "", bbm:res.bbm_code || bbmShown,
+    p:res.price_rupees ?? price, d:res.premium_days ?? days}));
+}
+async function vipGiftByBbm(){
+  if(!can("vip")) return;
+  const bbm = $("vip-gift-bbm").value.trim().toUpperCase();
+  const days = parseInt($("vip-gift-days").value, 10);
+  if(!/^(BBM-?)?[0-9]+$/.test(bbm) || !(days >= 1 && days <= 3650)){
+    msg(t("vipGiftBbmInvalid")); return;
+  }
+  const bbmShown = bbm.startsWith("BBM") ? bbm.replace(/^BBM-?/, "BBM-") : "BBM-" + bbm;
+  if(!confirm(t("vipGiftBbmConfirm",{bbm:bbmShown, d:days}))) return;
+  let res;
+  try{
+    res = await rpc("admin_gift_vip_by_bbm_id",{p_bbm_id:bbmShown,
+      p_days:days, p_reason:$("vip-gift-reason").value.trim() || null});
+  }catch(e){
+    const missing = /admin_gift_vip_by_bbm_id|schema cache|function/i.test(e.message);
+    msg(t("errorPrefix") + e.message + (missing ? "\n\n" + t("vipOneSqlMissing") : ""));
+    return;
+  }
+  selectedOfferKey = "vip";
+  await loadOffer();
+  msg(res && res.vip_until
+    ? t("vipGiftBbmDone",{name:res.display_name || "", bbm:res.bbm_code || bbmShown,
+        date:dt(res.vip_until)})
+    : t("vipGiftDone"));
 }
 async function vipGift(){
   if(!can("vip")) return;
