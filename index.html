@@ -417,7 +417,7 @@ let currentTab = "dash", whoEmail = "";
 // the backend blocks it too.
 const PERM_GROUPS = [
   ["Overview", ["dashboard","live","graphs","retention"]],
-  ["Users & safety", ["users","deep_search","user_story","verification",
+  ["Users & safety", ["users","deep_search","user_story","verification","grant_verification",
     "photos","reports","chat_evidence","risk_users","fake_alerts","ban",
     "device_ban","delete_requests","security_alerts"]],
   ["Money & growth", ["premium","vip","revenue","refunds","offer",
@@ -564,6 +564,12 @@ const T = {
  revokeVerifyConfirm:"Revoke this user's verification? The ✓ badge will be removed and they will have to verify again.",
  revokeVerifyDone:"Verification revoked. It has been written to the Admin Log.",
  revokeVerifySqlMissing:"First run backend-verification-revoke-permission.sql in the Supabase SQL Editor, then this button will work.",
+ grantVerifyBtn:"Give verification ✓", grantVerifyReasonPh:"Reason for giving verification (required, saved in Admin Log)",
+ grantVerifyReasonRequired:"Write the reason first — verification will not be given without a reason.",
+ grantVerifyNote:"Give verification directly, without the selfie flow. The ✓ badge and all verification benefits apply at once.",
+ grantVerifyConfirm:"Give this user verification without selfies? The ✓ badge and benefits will apply at once.",
+ grantVerifyDone:"Verification given ✓ It has been written to the Admin Log.",
+ grantVerifySqlMissing:"First run backend-admin-grant-verification-2026-12-28.sql in the Supabase SQL Editor, then this button will work.",
  safetyReports:"Safety — reports on this ID ({n})", reportedBy:"Reported by: ",
  adminNote:"Admin note: ", reportsGiven:"Reports made by this user ({n})",
  blockedLine:"Blocked: {a} · Blocked by: {b}", banReason:"Ban reason: ",
@@ -889,7 +895,7 @@ const T = {
  perm_dashboard:"Dashboard", perm_live:"Live status", perm_graphs:"Graphs & Tables",
  perm_retention:"Retention / churn", perm_users:"Users details (show)",
  perm_deep_search:"Deep user search", perm_user_story:"User story",
- perm_verification:"Verification", perm_photos:"Photos", perm_reports:"Reports",
+ perm_verification:"Verification", perm_grant_verification:"Give verification (without selfie)", perm_photos:"Photos", perm_reports:"Reports",
  perm_chat_evidence:"Chat evidence", perm_risk_users:"Risky users",
  perm_fake_alerts:"Fake profile alerts", perm_ban:"Ban / Unban",
  perm_device_ban:"Device Ban / Unban", perm_delete_requests:"Delete Requests",
@@ -2106,6 +2112,11 @@ async function openUser(id){
       <div style="flex:2;min-width:200px"><input id="revokeVerifyReason" maxlength="300" placeholder="${t("revokeVerifyReasonPh")}"></div>
       <button class="red" onclick="revokeVerification('${u.user_id}')">${t("revokeVerifyBtn")}</button>
     </div>`:""}
+    ${!u.is_verified && can("grant_verification")?`<p class="muted small">${t("grantVerifyNote")}</p>
+    <div class="row">
+      <div style="flex:2;min-width:200px"><input id="grantVerifyReason" maxlength="300" placeholder="${t("grantVerifyReasonPh")}"></div>
+      <button class="green" onclick="grantVerification('${u.user_id}')">${t("grantVerifyBtn")}</button>
+    </div>`:""}
     ${can("verification")?list(u.verification_history,v=>`<div class="small">${dt(v.created_at)} — <b>${esc(st(v.status))}</b>${v.reason?" · "+esc(v.reason):""}${v.reviewed_at?" · "+t("decision")+dt(v.reviewed_at):""}</div>`):""}
 
     ${can("reports")?`<h3>${t("safetyReports",{n:(u.reports_received||[]).length})}</h3>`:""}
@@ -2165,6 +2176,20 @@ async function revokeVerification(id){
     return;
   }
   await openUser(id); msg(t("revokeVerifyDone"));
+}
+async function grantVerification(id){
+  if(!can("grant_verification")) return;
+  const reason = ($("grantVerifyReason")?.value||"").trim();
+  if(!reason){ msg(t("grantVerifyReasonRequired")); $("grantVerifyReason")?.focus(); return; }
+  if(!confirm(t("grantVerifyConfirm"))) return;
+  try{
+    await rpc("admin_grant_verification",{p_user_id:id,p_reason:reason});
+  }catch(e){
+    const missing = /admin_grant_verification|schema cache|function/i.test(e.message);
+    msg(t("errorPrefix") + e.message + (missing ? "\n\n" + t("grantVerifySqlMissing") : ""));
+    return;
+  }
+  await openUser(id); msg(t("grantVerifyDone"));
 }
 async function giftPremium(id){
   const plan=$("giftPlan").value, days=parseInt($("giftDays").value)||null;
