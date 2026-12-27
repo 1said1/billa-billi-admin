@@ -431,6 +431,36 @@ const DASH_PERMS = ["dashboard","live","graphs","retention","revenue",
 let myRole = "main";
 let myPerms = Object.fromEntries(PERMS.map(k=>[k,true]));
 const can = p => myRole === "main" || myPerms[p] === true;
+// Login email privacy (Suraj, 2026-12-28): a sub-admin never sees a
+// full login email or phone number — only masked, e.g.
+// mp******bg@gmail.com (first 2 + 6 stars + last 2 of the part before
+// @). The backend masks too; this client-side mask is the second
+// layer, and re-masking an already-masked email gives the same text.
+// The full email/phone is only for the Main Admin, in the user detail
+// behind the "Show full (will be logged)" button.
+function maskEmail(email){
+  const s = String(email ?? "").trim();
+  if(!s || s === "—") return "—";
+  const at = s.lastIndexOf("@");
+  if(at <= 0 || at === s.length - 1) return "******";
+  const local = s.slice(0, at), domain = s.slice(at + 1);
+  if(local.length >= 5)
+    return local.slice(0, 2) + "******" + local.slice(-2) + "@" + domain;
+  if(local.length >= 3)
+    return local.slice(0, 1) + "******" + local.slice(-1) + "@" + domain;
+  if(local.length === 2)
+    return local.slice(0, 1) + "******@" + domain;
+  return "******@" + domain;
+}
+// For lists where the Main Admin sees the full email (e.g. gift
+// giver): sub-admins still only get the masked form.
+const displayEmail = email =>
+  myRole === "main" ? (String(email ?? "").trim() || "—") : maskEmail(email);
+// Free-text fields (log/alert detail) can carry an email inside a
+// sentence; mask any email found there for sub-admins.
+const maskEmailsInText = s => myRole === "main" ? String(s ?? "")
+  : String(s ?? "").replace(/[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+/g,
+      m => maskEmail(m));
 const TAB_PERM = {photos:"photos", verify:"verification",
   reports:"reports", messages:"messages", deletes:"delete_requests",
   push:"push", security:"security_alerts", log:"admin_log"};
@@ -1755,7 +1785,7 @@ function subWorkHtml(w){
   const mins = v => v === null || v === undefined ? "—"
     : Number(v) >= 60 ? Math.round(Number(v) / 60) + " hr" : Math.round(Number(v)) + " min";
   const rows = (w.admins || []).map(a => `<tr>
-    <td><b>${esc(a.name || a.email)}</b>
+    <td><b>${esc(a.name || displayEmail(a.email))}</b>
       <div class="muted small">${esc(a.role)}${a.category ? " · " + esc(a.category) : ""}
       · ${esc(a.status)} · last login ${dt(a.last_sign_in_at)}</div></td>
     <td><b>${numFmt(a.total_actions)}</b>
@@ -1891,13 +1921,13 @@ async function loadDash(){
   $("tab-dash").innerHTML = insightsHtml + vipHtml + offersHtml + chartsHtml;
   if(can("offer") && s){
     const person = p => `<b>${esc(p?.name || "—")}</b> <span class="badge">${esc(code(p?.code))}</span>
-      <div class="muted small">${esc(p?.email_masked || "—")} ·
+      <div class="muted small">${esc(maskEmail(p?.email_masked))} ·
       ${p?.is_verified ? esc(t("verifiedTag")) : esc(t("notVerifiedTag"))}</div>`;
     const giver = g => !g ? `<span class="muted">${t("giftNotRecorded")}</span>`
       : `<b>${esc(g.name || (g.is_main ? t("mainAdminWord") : t("subAdminWord")))}</b>
          ${g.category ? `<span class="badge pink">🏷️ ${esc(g.category)}</span>` : ""}
          ${g.is_main ? `<span class="badge yellow">${t("mainAdminWord")}</span>` : ""}
-         <div class="muted small">${esc(g.email || "—")}</div>`;
+         <div class="muted small">${esc(displayEmail(g.email))}</div>`;
     try{
       const gifts = await rpc("admin_gift_list",{p_limit:200});
       $("giftList").innerHTML = gifts.length
@@ -2098,9 +2128,11 @@ async function openUser(id){
     <table>
     <tr><td>${t("accountMade")}</td><td>${dt(u.account_created_at)}</td></tr>
     <tr><td>${t("loginMethod")}</td><td>${esc((u.providers||[]).join(", ")||"—")}${u.is_anonymous?t("anonymous"):""}</td></tr>
-    <tr><td>Email</td><td><span id="emailBox">${esc(u.email_masked||"—")}</span>
-      ${u.email_masked && can("users")?`<button class="ghost" onclick="revealEmail('${u.user_id}')">${t("revealBtn")}</button>`:""}
+    <tr><td>Email</td><td><span id="emailBox">${esc(maskEmail(u.email_masked))}</span>
+      ${u.email_masked && myRole==="main"?`<button class="ghost" onclick="revealEmail('${u.user_id}')">${t("revealBtn")}</button>`:""}
       <span class="muted small">${u.email_confirmed?t("emailConfirmYes"):t("emailConfirmNo")}</span></td></tr>
+    <tr><td>Phone</td><td><span id="phoneBox">${esc(u.phone_masked||"—")}</span>
+      ${u.phone_masked && myRole==="main"?`<button class="ghost" onclick="revealPhone('${u.user_id}')">${t("revealBtn")}</button>`:""}</td></tr>
     <tr><td>${t("lastLogin")}</td><td>${dt(u.last_sign_in_at)}</td></tr>
     <tr><td>${t("preference")}</td><td>${u.settings?esc((u.settings.preferred_gender==="billi"?"Female":"Male")+" · Age "+u.settings.min_age+"–"+u.settings.max_age+" · "+u.settings.max_distance_km+" km · Language: "+u.settings.language_mode):"—"}</td></tr>
     </table>
@@ -2160,8 +2192,14 @@ async function openUser(id){
   $("userDetail").scrollIntoView({behavior:"smooth"});
 }
 async function revealEmail(id){
+  if(myRole !== "main") return; // full email: Main Admin only, logged
   const email = await rpc("admin_reveal_email",{p_user_id:id});
   $("emailBox").textContent = email || "—";
+}
+async function revealPhone(id){
+  if(myRole !== "main") return; // full phone: Main Admin only, logged
+  const phone = await rpc("admin_reveal_phone",{p_user_id:id});
+  $("phoneBox").textContent = phone || "—";
 }
 async function revokeVerification(id){
   if(!can("verification")) return;
@@ -4371,7 +4409,8 @@ async function loadSecurity(){
     if(!r.user_id) return "No login (guest key only)";
     const name = r.display_name ? esc(r.display_name) : "—";
     const code = r.admin_code ? " (BBM-" + esc(r.admin_code) + ")" : "";
-    const mail = r.email ? `<div class="muted">${esc(r.email)}</div>` : "";
+    const mail = r.email ? `<div class="muted">${esc(displayEmail(r.email))}</div>`
+      : r.email_masked ? `<div class="muted">${esc(maskEmail(r.email_masked))}</div>` : "";
     const guest = r.is_anonymous ? ` <span class="badge pink">guest account</span>` : "";
     const banned = r.is_banned ? ` <span class="badge pink">banned</span>` : "";
     return name + code + guest + banned + mail;
@@ -4393,7 +4432,7 @@ async function loadSecurity(){
           <td class="small">${dt(r.last_at)}</td>
           <td>${esc(kindLabel(r.kind))}${r.seen_at?"":' <span class="badge pink">new</span>'}</td>
           <td class="small">${who(r)}</td>
-          <td class="small">${esc(r.detail||"")}</td>
+          <td class="small">${esc(maskEmailsInText(r.detail||""))}</td>
           <td>${esc(r.hits)}</td>
           <td>${r.user_id && !r.is_banned && can("ban")
             ? `<button class="red" onclick="banFromAlert('${esc(r.user_id)}')">Ban account</button>`
@@ -4428,15 +4467,15 @@ async function loadLog(){
   const whoCell = r=>{
     const nm = String(r.admin_name || "").trim();
     const cat = String(r.admin_category || "").trim();
-    return `<td class="small">${nm ? `<b>${esc(nm)}</b>` : esc(r.admin_email || "—")}` +
+    return `<td class="small">${nm ? `<b>${esc(nm)}</b>` : esc(displayEmail(r.admin_email))}` +
       (cat ? ` <span class="badge pink">🏷️ ${esc(cat)}</span>` : "") +
-      (nm && r.admin_email ? `<div class="muted">${esc(r.admin_email)}</div>` : "") +
+      (nm && r.admin_email ? `<div class="muted">${esc(displayEmail(r.admin_email))}</div>` : "") +
       `</td>`;
   };
   $("tab-log").innerHTML = `<div class="card"><h2>Admin Log</h2>` +
     (rows.length?`<table><tr><th>${t("colWhen")}</th>${whoReady?`<th>${t("colWho")}</th>`:""}<th>${t("colAction")}</th><th>${t("colTarget")}</th><th>${t("colDetail")}</th></tr>`+
       rows.map(r=>`<tr><td class="small">${dt(r.created_at)}</td>${whoReady?whoCell(r):""}<td>${esc(r.action)}</td>
-      <td class="small">${esc(r.target_id||"")}</td><td class="small">${esc(String(r.detail||"").replace(/wajah\s*:/gi,"reason:").replace(/· naam: /g,"· name: ").replace(/\(koi nahi\)/g,"(none)").replace(/, asal ₹/g,", actual ₹").replace(/keemat ₹/g,"price ₹").replace(/premium din/g,"premium days"))}</td></tr>`).join("")+"</table>"
+      <td class="small">${esc(r.target_id||"")}</td><td class="small">${esc(maskEmailsInText(String(r.detail||"").replace(/wajah\s*:/gi,"reason:").replace(/· naam: /g,"· name: ").replace(/\(koi nahi\)/g,"(none)").replace(/, asal ₹/g,", actual ₹").replace(/keemat ₹/g,"price ₹").replace(/premium din/g,"premium days")))}</td></tr>`).join("")+"</table>"
     :"<p class='muted'>"+t("logEmpty")+"</p>")+"</div>";
 }
 // Password: change it from Settings, or by email recovery from the
