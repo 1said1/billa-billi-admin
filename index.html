@@ -1245,6 +1245,10 @@ const T = {
  welcomeRevenue:"Revenue from this offer",
  welcomeRevenueNote:"₹0 gift — this is free Premium, not earnings. It is not added to real revenue.",
  welcomeStatsMissing:"Counts are not available yet. Run backend-eight-features-2026-12-25.sql in the Supabase SQL Editor, then this section will work.",
+ welcomeDaysLabel:"How many days free Premium", welcomeDaysNote:"Change the days and press Save. The new days apply to girls verified after saving; girls who already got it keep their remaining time.",
+ welcomeDaysInvalid:"Keep the Welcome Offer days between 1 and 3650.",
+ welcomeDaysConfirm:"Save the Welcome Offer days? Girls verified after this will get the new number of free Premium days.",
+ welcomeDaysSaved:"Welcome Offer days saved ✅ Girls verified from now will get the new days.",
  welcomeSqlMissing:"The Welcome Offer backend SQL has not been run yet. Run backend-eight-features-2026-12-25.sql in the Supabase SQL Editor, then this switch will work.",
  refH:"🎁 Referral — invite a friend, get premium", refMenu:"🎁 Referral offer",
  refDesc:"Every user's invite code is their BBM code. When a friend joins with the code and their selfie verification is approved, the inviter gets premium right away. One claim per device. Turning it OFF stops new claims; an already-pending friend who verifies will still earn the reward. Turning it back ON shows the Me-page card again for one month.",
@@ -3454,6 +3458,10 @@ function pickOffer(key){
 // admin_get_welcome_offer / admin_set_welcome_offer /
 // admin_welcome_premium_stats check the same tick. Revenue is a ₹0
 // gift and is never added to real earnings.
+function welcomeDaysValue(welcome){
+  const d = parseInt((welcome?.offer || welcome)?.days, 10);
+  return d >= 1 && d <= 3650 ? d : 90;
+}
 function welcomeCard(welcome, stats){
   if(!can("offer")) return "";
   welcomeOfferState = welcome;
@@ -3472,22 +3480,47 @@ function welcomeCard(welcome, stats){
     </table>
     <p class="muted small">${t("welcomeRevenueNote")}</p>`
     : `<p class="muted small">⚠️ ${t("welcomeStatsMissing")}</p>`;
+  const days = welcomeDaysValue(welcome);
   return offerSection(
-    `${t("welcomeH")} ${active?`<span class="badge yellow">ON</span>`:`<span class="badge red">OFF</span>`}`, `
+    `🎁 Welcome Offer — ${days} days free Premium for verified girls ${active?`<span class="badge yellow">ON</span>`:`<span class="badge red">OFF</span>`}`, `
     <p>${active?t("welcomeNowOn"):t("welcomeNowOff")}</p>
-    <p class="muted">${t("welcomeDesc")}</p>
-    ${onOffSwitch(active, `toggleWelcomeOffer(${!active})`, "welcome-active")}
+    <p class="muted">${t("welcomeDesc").replaceAll("90 days", days + " days")}</p>
+    <div class="offer-fields" style="grid-template-columns:minmax(160px,240px)">
+      <div class="offer-field"><label class="small muted">${t("welcomeDaysLabel")}</label>
+        <input id="welcome-days" type="number" min="1" max="3650" step="1" value="${esc(days)}"></div>
+    </div>
+    <p class="muted small">${t("welcomeDaysNote")}</p>
+    <div class="row" style="align-items:center">
+      ${onOffSwitch(active, `toggleWelcomeOffer(${!active})`, "welcome-active")}
+      <button class="yellow" onclick="saveWelcomeDays()">${t("saveBtn")}</button>
+    </div>
     ${statsHtml}`);
 }
 async function toggleWelcomeOffer(active){
   if(!can("offer")) return;
   if(!confirm(active ? t("welcomeOnConfirm") : t("welcomeOffConfirm")))
     return;
+  const typed = parseInt($("welcome-days")?.value, 10);
+  const days = typed >= 1 && typed <= 3650
+    ? typed : welcomeDaysValue(welcomeOfferState);
   try{
-    await rpc("admin_set_welcome_offer", {p_active:active, p_days:90});
+    await rpc("admin_set_welcome_offer", {p_active:active, p_days:days});
   }catch(e){ msg(t("errorPrefix") + e.message); return; }
   await loadOffer();
   msg(active ? t("welcomeOnDone") : t("welcomeOffDone"));
+}
+async function saveWelcomeDays(){
+  if(!can("offer")) return;
+  const days = parseInt($("welcome-days").value, 10);
+  if(!(days >= 1 && days <= 3650)){ msg(t("welcomeDaysInvalid")); return; }
+  if(!confirm(t("welcomeDaysConfirm"))) return;
+  try{
+    await rpc("admin_set_welcome_offer", {
+      p_active:$("welcome-active").getAttribute("aria-checked") === "true",
+      p_days:days});
+  }catch(e){ msg(t("errorPrefix") + e.message); return; }
+  await loadOffer();
+  msg(t("welcomeDaysSaved"));
 }
 // Referral card (backend-referral.sql): ON/OFF + days + max claims.
 function referralCard(ref){
