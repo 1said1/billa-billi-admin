@@ -780,6 +780,16 @@ body:has(#app.hide) .admin-header #subTitle{max-width:420px}
   .offer-fields{grid-template-columns:1fr 1fr}
   .offer-field:first-child{grid-column:1/-1}
 }
+/* Offer list text overlap fix (2026-12-28 screenshot): nav button rule
+   forced nowrap+hidden on menu items too, so long names (Welcome Offer)
+   overlapped their price/ON text. Menu items wrap; name takes the free
+   space, price/ON stays right, never on top of the name. */
+nav#tabs .offer-menu button{white-space:normal;overflow:visible;
+  text-overflow:clip;height:auto;min-height:42px;align-items:center}
+nav#tabs .offer-menu button>span:first-child{flex:1 1 auto;min-width:0;
+  overflow-wrap:break-word;line-height:1.3}
+nav#tabs .offer-menu .offer-menu-meta{flex:none;margin-left:8px;
+  font-size:10.5px;white-space:nowrap}
 
 </style>
 </head>
