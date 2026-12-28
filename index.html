@@ -299,20 +299,22 @@ body.sub .burger-btn{background:#141419}
 
 
 /* ============================================================
-   Dashboard V2 design (2026-12-28): clean white + blue gradient,
+   Dashboard V2 layout (2026-12-28) in the OLD colours (Suraj:
+   "Colour Humara purana wala hi rahega"): sidebar/cards/pills from
+   the reel, colours ours. Main Admin = dark plum/pink/yellow.
    left sidebar on wide screens, wrapping pill tabs on narrow.
-   Main Admin = white/blue. Sub-admin (body.sub) = same layout in
-   deep black so the role stays visually distinct.
+   Sub-admin (body.sub) = same full layout in deep black/pink so
+   the role stays visually distinct.
    Visual layer only: no ids, handlers or behaviour changed.
    ============================================================ */
-:root{--blue:#2563eb;--blue2:#3b82f6;--ink:#13233f;--mut:#64748b;
-  --line:#e2ebf8;--soft:#f2f7ff;--shadow:0 10px 30px rgba(37,99,235,.09)}
+:root{--pink:#ff3e8a;--ink:#fff;--mut:#c9b8e8;
+  --line:#3d2266;--soft:#2a1845;--shadow:0 10px 30px rgba(0,0,0,.35)}
 html{scroll-behavior:smooth}
 body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 button{transition:background .18s,color .18s,border-color .18s,box-shadow .18s,transform .18s}
 button:hover:not(:disabled){transform:translateY(-1px)}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,
-textarea:focus-visible{outline:2px solid var(--blue2);outline-offset:2px}
+textarea:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
 .card{border-radius:20px;transition:box-shadow .2s,border-color .2s}
 @keyframes v2fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 #app>div:not(.hide){animation:v2fade .28s ease both}
@@ -338,7 +340,7 @@ nav button .msg-unread{margin-left:6px}
 /* KPI cards */
 .grid .card{position:relative;overflow:hidden;padding:18px}
 .grid .card::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;
-  background:linear-gradient(180deg,var(--blue2),var(--blue))}
+  background:#ff3e8a}
 .grid .card>.muted:first-child{text-transform:uppercase;letter-spacing:.06em;
   font-size:11.5px;font-weight:700}
 .num{font-size:30px;font-weight:800;letter-spacing:-.02em;margin:2px 0}
@@ -348,140 +350,139 @@ nav button .msg-unread{margin-left:6px}
 th{text-transform:uppercase;letter-spacing:.05em;font-size:11.5px;font-weight:750}
 td{overflow-wrap:anywhere}
 img.ph,img.selfie,img.maindp{border-radius:16px}
-input[type=checkbox]{accent-color:var(--blue)}
-.permgrid input{accent-color:var(--blue)}
+input[type=checkbox]{accent-color:var(--pink)}
+.permgrid input{accent-color:var(--pink)}
 
-/* ---------- Main Admin: white / blue ---------- */
-body:not(.sub){background:linear-gradient(180deg,#eef4ff 0,#f7faff 320px,#f7faff 100%);
-  color:var(--ink);color-scheme:light}
-body:not(.sub) a{color:var(--blue);font-weight:650}
-body:not(.sub) button{background:linear-gradient(135deg,var(--blue),var(--blue2));
-  color:#fff;box-shadow:0 6px 16px rgba(37,99,235,.22)}
-body:not(.sub) button.ghost{background:#fff;color:var(--ink);
-  border:1px solid var(--line);box-shadow:none}
-body:not(.sub) button.ghost:hover{border-color:#bfd4f6;background:var(--soft)}
-body:not(.sub) button.yellow{background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#451a03;box-shadow:none}
-body:not(.sub) button.red{background:linear-gradient(135deg,#dc2626,#e5484d);box-shadow:none}
-body:not(.sub) button.green{background:linear-gradient(135deg,#15803d,#1f9d63);box-shadow:none}
+/* ---------- Main Admin: old dark plum / pink / yellow ---------- */
+body:not(.sub){background:#150a24;color:#fff;color-scheme:dark}
+body:not(.sub) a{color:#ffd23e;font-weight:650}
+body:not(.sub) button{background:#ff3e8a;
+  color:#fff;box-shadow:0 6px 16px rgba(0,0,0,.22)}
+body:not(.sub) button.ghost{background:#2a1845;color:var(--ink);
+  border:1px solid #4a2d7a;box-shadow:none}
+body:not(.sub) button.ghost:hover{border-color:#ff3e8a;background:#3d2266}
+body:not(.sub) button.yellow{background:#ffd23e;color:#24103d;box-shadow:none}
+body:not(.sub) button.red{background:#e5484d;box-shadow:none}
+body:not(.sub) button.green{background:#1f9d63;box-shadow:none}
 body:not(.sub) input,body:not(.sub) select,body:not(.sub) textarea{
-  background:#fff;color:var(--ink);border:1px solid #d7e3f5;border-radius:999px}
+  background:#1e1036;color:#fff;border:1px solid #4a2d7a;border-radius:999px}
 body:not(.sub) textarea{border-radius:16px}
-body:not(.sub) input::placeholder,body:not(.sub) textarea::placeholder{color:#94a3b8}
+body:not(.sub) input::placeholder,body:not(.sub) textarea::placeholder{color:#9b8bc0}
 body:not(.sub) input:focus,body:not(.sub) select:focus,body:not(.sub) textarea:focus{
-  border-color:var(--blue2);box-shadow:0 0 0 3px rgba(59,130,246,.18);outline:none}
-body:not(.sub) .card{background:#fff;border:1px solid var(--line);box-shadow:var(--shadow)}
+  border-color:var(--pink);box-shadow:0 0 0 3px rgba(255,62,138,.25);outline:none}
+body:not(.sub) .card{background:#22113f;border:1px solid var(--line);box-shadow:var(--shadow)}
 body:not(.sub) .muted{color:var(--mut)}
-body:not(.sub) #who{background:#fff;border:1px solid var(--line);color:var(--ink)}
-body:not(.sub) #msg{background:#eff6ff;border:1px solid #bfdbfe;color:var(--ink)}
-body:not(.sub) td,body:not(.sub) th{border-bottom:1px solid #e8eff9}
+body:not(.sub) #who{background:#22113f;border:1px solid var(--line);color:var(--ink)}
+body:not(.sub) #msg{background:#2a1845;border:1px solid #4a2d7a;color:#fff}
+body:not(.sub) td,body:not(.sub) th{border-bottom:1px solid #3d2266}
 body:not(.sub) th{color:var(--mut)}
-body:not(.sub) tr.click:hover{background:#eff6ff}
-body:not(.sub) .badge{background:#eaf1fd;color:#1d4ed8}
-body:not(.sub) .badge.pink{background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff}
-body:not(.sub) .badge.yellow{background:#fef3c7;color:#92400e}
+body:not(.sub) tr.click:hover{background:#2a1845}
+body:not(.sub) .badge{background:#3d2266;color:#fff}
+body:not(.sub) .badge.pink{background:#ff3e8a;color:#fff}
+body:not(.sub) .badge.yellow{background:#ffd23e;color:#24103d}
 body:not(.sub) .badge.red{background:#e5484d;color:#fff}
-body:not(.sub) img.ph,body:not(.sub) img.selfie{background:#eaf1fd}
-body:not(.sub) img.maindp{background:#eaf1fd;border-color:var(--blue2)}
-body:not(.sub) .burger-btn{background:#fff;color:var(--ink);border:1px solid var(--line);
-  box-shadow:0 8px 24px rgba(37,99,235,.14)}
-body:not(.sub) .burger-btn.on{background:linear-gradient(135deg,var(--blue),var(--blue2));
-  border-color:var(--blue);color:#fff}
-body:not(.sub) .burger-menu,body:not(.sub) .offer-menu{background:#fff;
-  border:1px solid var(--line);box-shadow:0 18px 44px rgba(19,35,63,.16)}
-body:not(.sub) .settings-menu{background:var(--soft);border:1px solid var(--line)}
+body:not(.sub) img.ph,body:not(.sub) img.selfie{background:#2a1845}
+body:not(.sub) img.maindp{background:#2a1845;border-color:#ffd23e}
+body:not(.sub) .burger-btn{background:#2a1845;color:var(--ink);border:1px solid var(--line);
+  box-shadow:0 8px 24px rgba(0,0,0,.14)}
+body:not(.sub) .burger-btn.on{background:#ff3e8a;
+  border-color:#ff3e8a;color:#fff}
+body:not(.sub) .burger-menu,body:not(.sub) .offer-menu{background:#22113f;
+  border:1px solid var(--line);box-shadow:0 18px 44px rgba(0,0,0,.45)}
+body:not(.sub) .settings-menu{background:#1a0d33;border:1px solid var(--line)}
 body:not(.sub) .settings-menu button,body:not(.sub) .offer-menu button{
   background:transparent;color:var(--ink);box-shadow:none}
 body:not(.sub) .settings-menu button:hover,body:not(.sub) .settings-menu button:focus,
-body:not(.sub) .offer-menu button:hover,body:not(.sub) .offer-menu button:focus{background:#e3edfd}
+body:not(.sub) .offer-menu button:hover,body:not(.sub) .offer-menu button:focus{background:#2a1845}
 body:not(.sub) .settings-menu button.on,body:not(.sub) .offer-menu button.on,
-body:not(.sub) #settingsMenuBtn.on{background:linear-gradient(135deg,var(--blue),var(--blue2));
-  border-color:var(--blue);color:#fff}
-body:not(.sub) nav button{background:transparent;color:#475569;box-shadow:none}
-body:not(.sub) nav button:hover{background:#eaf1fd;color:var(--ink)}
-body:not(.sub) nav button.on{background:linear-gradient(135deg,var(--blue),var(--blue2));
-  color:#fff;box-shadow:0 8px 20px rgba(37,99,235,.30)}
-body:not(.sub) nav button.on .msg-unread{background:#fff;color:#dc2626}
-body:not(.sub) .chat-msg{background:#fff;border-color:var(--line)}
-body:not(.sub) .chat-msg.unread{border-left-color:var(--blue)}
-body:not(.sub) .chat-msg.sensitive{background:#fef2f2;border-color:#fca5a5}
-body:not(.sub) .msg-offer{border-top-color:var(--blue2)}
-body:not(.sub) .dash-section-head{color:var(--ink)}
+body:not(.sub) #settingsMenuBtn.on{background:#ff3e8a;
+  border-color:#ff3e8a;color:#fff}
+body:not(.sub) nav button{background:transparent;color:#c9b8e8;box-shadow:none}
+body:not(.sub) nav button:hover{background:#2a1845;color:#fff}
+body:not(.sub) nav button.on{background:#ff3e8a;
+  color:#fff;box-shadow:0 8px 20px rgba(0,0,0,.30)}
+body:not(.sub) nav button.on .msg-unread{background:#fff;color:#d81b6a}
+body:not(.sub) .chat-msg{background:rgba(255,255,255,.035);border-color:rgba(255,255,255,.09)}
+body:not(.sub) .chat-msg.unread{border-left-color:#ffd23e}
+body:not(.sub) .chat-msg.sensitive{background:#3d1230;border-color:#e5484d}
+body:not(.sub) .msg-offer{border-top-color:#ffd23e}
+body:not(.sub) .dash-section-head{background:transparent;color:#fff;box-shadow:none}
 body:not(.sub) .dash-section-head:hover,body:not(.sub) .dash-section-head:focus{background:var(--soft)}
 body:not(.sub) .dash-section-summary{color:var(--mut)}
-body:not(.sub) .dash-section-arrow{color:var(--blue)}
+body:not(.sub) .dash-section-arrow{color:#b9a9d6}
 body:not(.sub) .vip-stat,body:not(.sub) .summary-cell,body:not(.sub) .mini-stat{
-  background:#fff;border:1px solid var(--line);box-shadow:0 6px 18px rgba(37,99,235,.06)}
+  background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);box-shadow:0 6px 18px rgba(0,0,0,.25)}
 body:not(.sub) .vip-stat .k,body:not(.sub) .vip-stat .sub,
 body:not(.sub) .summary-cell .k,body:not(.sub) .mini-stat .k,
 body:not(.sub) .mini-stat .sub{color:var(--mut)}
-body:not(.sub) .chart-card{background:#fff;border:1px solid var(--line);box-shadow:var(--shadow)}
-body:not(.sub) .chart-range button{background:#fff;color:#475569;border:1px solid var(--line);box-shadow:none}
-body:not(.sub) .chart-range button.on{background:linear-gradient(135deg,var(--blue),var(--blue2));
-  color:#fff;border-color:var(--blue)}
-body:not(.sub) .chart-axis{stroke:#dbe7f7}
-body:not(.sub) .chart-card svg text{fill:#64748b}
+body:not(.sub) .chart-card{background:#22113f;border:1px solid var(--line);box-shadow:var(--shadow)}
+body:not(.sub) .chart-range button{background:#2a1845;color:#c9b8e8;border:1px solid var(--line);box-shadow:none}
+body:not(.sub) .chart-range button.on{background:#ff3e8a;
+  color:#fff;border-color:#ff3e8a}
+body:not(.sub) .chart-axis{stroke:#4a2d7a}
+body:not(.sub) .chart-card svg text{fill:#c9b8e8}
 body:not(.sub) .chart-legend{color:var(--mut)}
-body:not(.sub) .donut::after{background:#fff}
+body:not(.sub) .donut::after{background:#22113f}
 body:not(.sub) .donut-total small{color:var(--mut)}
-body:not(.sub) #dash-section-charts{background:#fff;border:1px solid var(--line);box-shadow:var(--shadow)}
+body:not(.sub) #dash-section-charts{background:#22113f;border:1px solid var(--line);box-shadow:var(--shadow)}
 body:not(.sub) #dash-section-charts>.dash-section-head:hover,
 body:not(.sub) #dash-section-charts>.dash-section-head:focus{background:var(--soft)}
 body:not(.sub) #dash-section-charts .dash-section-summary{color:var(--mut)}
-body:not(.sub) #dash-section-charts .dash-section-arrow{color:var(--blue)}
-body:not(.sub) #dash-section-charts .chart-card{background:#fff;border:1px solid var(--line);box-shadow:none}
-body:not(.sub) #dash-section-charts .chart-range button{background:#fff;color:#475569;border:1px solid var(--line)}
+body:not(.sub) #dash-section-charts .dash-section-arrow{color:#ffd23e}
+body:not(.sub) #dash-section-charts .chart-card{background:#22113f;border:1px solid var(--line);box-shadow:none}
+body:not(.sub) #dash-section-charts .chart-range button{background:#2a1845;color:#c9b8e8;border:1px solid var(--line)}
 body:not(.sub) #dash-section-charts .chart-range button.on{
-  background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;border-color:var(--blue)}
-body:not(.sub) .alert{border-color:#fcd34d;background:#fffbeb}
-body:not(.sub) .alert.critical{border-color:#fca5a5;background:#fef2f2}
-body:not(.sub) .timeline{border-left-color:#d7e3f5}
-body:not(.sub) .timeline-item:before{background:var(--blue)}
-body:not(.sub) .perm-group{border-color:var(--line);background:#fbfdff}
-body:not(.sub) .perm-group summary:after{color:var(--blue)}
-body:not(.sub) .evidence-box{border-top-color:var(--line)}
+  background:#ff3e8a;color:#fff;border-color:#ff3e8a}
+body:not(.sub) .alert{border-color:rgba(255,210,62,.45);background:rgba(255,210,62,.08)}
+body:not(.sub) .alert.critical{border-color:rgba(229,72,77,.55);background:rgba(229,72,77,.10)}
+body:not(.sub) .timeline{border-left-color:rgba(255,255,255,.14)}
+body:not(.sub) .timeline-item:before{background:#ff3e8a}
+body:not(.sub) .perm-group{border-color:rgba(255,255,255,.09);background:rgba(255,255,255,.025)}
+body:not(.sub) .perm-group summary:after{color:#b9a9d6}
+body:not(.sub) .evidence-box{border-top-color:rgba(255,255,255,.1)}
 body:not(.sub) #login label,body:not(.sub) #reset label{color:var(--mut)}
 body:not(.sub) .onoff{color:var(--ink);background:transparent;box-shadow:none}
 
-/* ---------- Sub-admin: same layout, deep black ---------- */
+/* ---------- Sub-admin: same full layout, old deep black / pink ---------- */
 body.sub{background:#000;color:#fff}
-body.sub a{color:#7db4ff}
-body.sub button{background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;
-  box-shadow:0 6px 16px rgba(37,99,235,.25)}
-body.sub button.ghost{background:transparent;color:#eee;border:1px solid #2b2b35;box-shadow:none}
-body.sub button.yellow{background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#451a03;box-shadow:none}
-body.sub button.red{background:linear-gradient(135deg,#dc2626,#e5484d);box-shadow:none}
-body.sub button.green{background:linear-gradient(135deg,#15803d,#1f9d63);box-shadow:none}
+body.sub a{color:#ffd23e}
+body.sub button{background:#ff3e8a;color:#fff;
+  box-shadow:0 6px 16px rgba(0,0,0,.25)}
+body.sub button.ghost{background:#141419;color:#fff;border:1px solid #33333f;box-shadow:none}
+body.sub button.yellow{background:#ffd23e;color:#24103d;box-shadow:none}
+body.sub button.red{background:#e5484d;box-shadow:none}
+body.sub button.green{background:#1f9d63;box-shadow:none}
 body.sub input,body.sub select,body.sub textarea{border-radius:999px}
 body.sub textarea{border-radius:16px}
 body.sub input:focus,body.sub select:focus,body.sub textarea:focus{
-  border-color:var(--blue2);outline:1px solid var(--blue2)}
-body.sub input[type=checkbox]{accent-color:var(--blue)}
-body.sub .card{background:#0a0a0e;border:1px solid #20202a;box-shadow:none}
-body.sub #who{background:#0a0a0e;border:1px solid #20202a;color:#eee}
+  border-color:#ff3e8a;outline:1px solid #ff3e8a}
+body.sub input[type=checkbox]{accent-color:var(--pink)}
+body.sub .card{background:#0c0c10;border:1px solid #26262f;box-shadow:none}
+body.sub #who{background:#0c0c10;border:1px solid #26262f;color:#fff}
 body.sub nav button{background:transparent;color:#b9b9c6;box-shadow:none}
 body.sub nav button:hover{background:#14141a;color:#fff}
-body.sub nav button.on{background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;
-  box-shadow:0 8px 20px rgba(37,99,235,.35)}
-body.sub nav button.on .msg-unread{background:#fff;color:#dc2626}
-body.sub .badge.pink{background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff}
-body.sub .badge.yellow{background:#fef3c7;color:#92400e}
-body.sub .burger-btn{background:#141419;color:#fff;border:1px solid #2b2b35}
-body.sub .burger-btn.on{background:linear-gradient(135deg,var(--blue),var(--blue2));
-  border-color:var(--blue);color:#fff}
+body.sub nav button.on{background:#ff3e8a;color:#fff;
+  box-shadow:0 8px 20px rgba(0,0,0,.35)}
+body.sub nav button.on .msg-unread{background:#fff;color:#d81b6a}
+body.sub .badge.pink{background:#ff3e8a;color:#fff}
+body.sub .badge.yellow{background:#ffd23e;color:#24103d}
+body.sub .burger-btn{background:#141419;color:#fff;border:1px solid #33333f}
+body.sub .burger-btn.on{background:#ff3e8a;
+  border-color:#ff3e8a;color:#fff}
 body.sub .settings-menu button.on,body.sub .offer-menu button.on,
-body.sub #settingsMenuBtn.on{background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff}
-body.sub .dash-section-head{color:#fff}
-body.sub .dash-section-arrow{color:#7db4ff}
-body.sub .chart-range button.on{background:linear-gradient(135deg,var(--blue),var(--blue2));
-  color:#fff;border-color:var(--blue)}
+body.sub #settingsMenuBtn.on{background:#ff3e8a;color:#fff}
+body.sub .dash-section-head{background:transparent;color:#fff;box-shadow:none}
+body.sub .dash-section-arrow{color:#b9a9d6}
+body.sub .chart-range button.on{background:#ff3e8a;
+  color:#fff;border-color:#ff3e8a}
 body.sub .chart-card svg text{fill:#a9a9b8}
-body.sub #dash-section-charts .dash-section-arrow{color:#7db4ff}
+body.sub #dash-section-charts .dash-section-arrow{color:#ffd23e}
 body.sub #dash-section-charts .chart-range button.on{
-  background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;border-color:var(--blue)}
-body.sub .chat-msg.unread{border-left-color:var(--blue2)}
-body.sub .msg-offer{border-top-color:var(--blue2)}
-body.sub .timeline-item:before{background:var(--blue2)}
-body.sub .permgrid input{accent-color:var(--blue)}
+  background:#ff3e8a;color:#fff;border-color:#ff3e8a}
+body.sub .chat-msg.unread{border-left-color:#ffd23e}
+body.sub .msg-offer{border-top-color:#ffd23e}
+body.sub .timeline-item:before{background:#ff3e8a}
+body.sub .permgrid input{accent-color:var(--pink)}
 body.sub .onoff{background:transparent;box-shadow:none}
 
 /* ---------- Wide screens: left sidebar ---------- */
@@ -495,9 +496,9 @@ body.sub .onoff{background:transparent;box-shadow:none}
   #app nav#tabs{position:fixed;left:0;top:0;bottom:0;width:252px;z-index:900;
     display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;
     gap:6px;margin:0;padding:170px 18px 24px;overflow-y:auto;overflow-x:visible}
-  body:not(.sub) #app nav#tabs{background:#fff;border-right:1px solid var(--line);
-    box-shadow:12px 0 34px rgba(37,99,235,.07)}
-  body.sub #app nav#tabs{background:#050507;border-right:1px solid #1d1d24}
+  body:not(.sub) #app nav#tabs{background:#1e1036;border-right:1px solid #3d2266;
+    box-shadow:12px 0 34px rgba(0,0,0,.35)}
+  body.sub #app nav#tabs{background:#050507;border-right:1px solid #26262f}
   #app nav#tabs>button,#app nav#tabs .offer-menu-wrap{width:100%}
   #app nav#tabs button{display:flex;align-items:center;justify-content:flex-start;
     width:100%;text-align:left;padding:11px 14px;border-radius:999px;font-size:14px}
@@ -510,8 +511,8 @@ body.sub .onoff{background:transparent;box-shadow:none}
 @media (max-width:1023px){
   .wrap{max-width:980px}
   nav#tabs{gap:6px;padding:10px;border-radius:20px}
-  body:not(.sub) nav#tabs{background:#fff;border:1px solid var(--line);box-shadow:var(--shadow)}
-  body.sub nav#tabs{background:#0a0a0e;border:1px solid #20202a}
+  body:not(.sub) nav#tabs{background:#22113f;border:1px solid #3d2266;box-shadow:var(--shadow)}
+  body.sub nav#tabs{background:#0c0c10;border:1px solid #26262f}
   nav#tabs button{padding:8px 12px}
 }
 @media (max-width:640px){
@@ -1525,20 +1526,20 @@ function dashboardChartsHtml(c){
     `${t("chartTotal30")}: ${chartVal(sum(key), money)} · ${t("chartTodayWord")}: ${chartVal(today(key), money)}`;
   const cards = [];
   cards.push(chartCard(t("chartNewUsers"), sub("new_users"),
-    chartLine(days, "new_users", "#2563eb")));
+    chartLine(days, "new_users", "#ff3e8a")));
   cards.push(chartCard(t("chartActiveUsers"), sub("active_users"),
-    chartLine(days, "active_users", "#f59e0b")));
+    chartLine(days, "active_users", "#ffd23e")));
   const matchSeries = [
-    {key:"matches", color:"#2563eb", label:t("chartMatches")},
-    {key:"chats_started", color:"#14b8a6", label:t("chartChats")},
+    {key:"matches", color:"#ff3e8a", label:t("chartMatches")},
+    {key:"chats_started", color:"#4cc9f0", label:t("chartChats")},
   ];
   cards.push(chartCard(t("chartMatchChat"),
     `${t("chartMatches")}: ${sum("matches")} · ${t("chartChats")}: ${sum("chats_started")}`,
     chartBars(days, matchSeries) + chartLegend(matchSeries)));
   if(can("revenue")){
     const revSeries = [
-      {key:"premium_revenue_inr", color:"#2563eb", label:t("chartPremiumRev")},
-      {key:"vip_revenue_inr", color:"#f59e0b", label:t("chartVipRev")},
+      {key:"premium_revenue_inr", color:"#ffd23e", label:t("chartPremiumRev")},
+      {key:"vip_revenue_inr", color:"#c77dff", label:t("chartVipRev")},
     ];
     const totalRev = revSeries.reduce((a, s) => a + sum(s.key), 0);
     cards.push(chartCard(t("chartRevenue"),
@@ -1551,12 +1552,12 @@ function dashboardChartsHtml(c){
   const femalePct = gTotal ? 100 - malePct : 0;
   cards.push(chartCard(t("chartGender"), `${gTotal} ${t("chartUsersWord")}`,
     `<div class="donut-wrap">
-      <div class="donut" style="background:conic-gradient(#2563eb 0 ${malePct}%, #14b8a6 ${malePct}% 100%)">
+      <div class="donut" style="background:conic-gradient(#4cc9f0 0 ${malePct}%, #ff3e8a ${malePct}% 100%)">
         <div class="donut-total">${gTotal}<small>${esc(t("chartUsersWord"))}</small></div>
       </div>
       <div>
-        <div><span class="chart-dot" style="background:#2563eb"></span>${esc(t("chartMale"))}: <b>${male}</b> (${malePct}%)</div>
-        <div style="margin-top:8px"><span class="chart-dot" style="background:#14b8a6"></span>${esc(t("chartFemale"))}: <b>${female}</b> (${femalePct}%)</div>
+        <div><span class="chart-dot" style="background:#4cc9f0"></span>${esc(t("chartMale"))}: <b>${male}</b> (${malePct}%)</div>
+        <div style="margin-top:8px"><span class="chart-dot" style="background:#ff3e8a"></span>${esc(t("chartFemale"))}: <b>${female}</b> (${femalePct}%)</div>
       </div>
     </div>`));
   const kvTable = rows => `<table>${rows.map(([k, v]) =>
