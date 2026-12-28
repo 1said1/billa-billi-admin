@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
 <title>Billa Billi Match — Admin</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -903,8 +904,24 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_xMdFJ3yvLkvAu8N8aJWXiw_r3XWJY4w
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// IDs go inside onclick="fn('...')" and id="..." attributes, where esc()
+// alone is not enough (the browser decodes &#39; back to a quote before
+// the JS runs). Real IDs are UUIDs/hashes, so keep only ID characters.
+const aid = s => String(s ?? "").replace(/[^A-Za-z0-9_-]/g, "");
+// Search text is matched with SQL LIKE on the backend: escape the LIKE
+// wildcards so % and _ are searched literally, and cap the length.
+const likeEsc = s => String(s ?? "").slice(0, 100)
+  .replace(/\\/g, "\\\\").replace(/%/g, "\\%").replace(/_/g, "\\_");
+// Strict whole-number input: "10.9", "-0.5", "1e3" and "" are invalid,
+// never silently truncated by parseInt. Returns null when invalid.
+const strictInt = (raw, min, max) => {
+  const v = String(raw ?? "").trim();
+  if(!/^-?\d+$/.test(v)) return null;
+  const n = Number(v);
+  return n >= min && n <= max ? n : null;
+};
 const dt = s => s ? new Date(s).toLocaleString("en-IN",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}) : "—";
-const code = c => c ? "BBM-" + c : "—";
+const code = c => c ? "BBM-" + esc(c) : "—";
 let currentTab = "dash", whoEmail = "";
 // Sub-admin system: the Main Admin has every permission; a sub-admin
 // only has the ones the Main Admin switched ON. The backend checks the
@@ -925,8 +942,11 @@ const PERMS = PERM_GROUPS.flatMap(g=>g[1]);
 const DASH_PERMS = ["dashboard","live","graphs","retention","revenue",
   "refunds","risk_users","fake_alerts","campaigns","experiments",
   "sub_admin_work","vip","offer"];
-let myRole = "main";
-let myPerms = Object.fromEntries(PERMS.map(k=>[k,true]));
+// Fail closed until enter() proves who is logged in: no role, no
+// permissions, and no data RPCs before that (backend checks again).
+let myRole = "";
+let myPerms = Object.fromEntries(PERMS.map(k=>[k,false]));
+let adminReady = false;
 const can = p => myRole === "main" || myPerms[p] === true;
 // Login email privacy (Suraj, 2026-12-28): a sub-admin never sees a
 // full login email or phone number — only masked, e.g.
@@ -1540,11 +1560,14 @@ document.addEventListener("DOMContentLoaded", () => {
 function msg(t){ const m=$("msg"); m.style.display="block"; m.textContent=t; }
 function clearMsg(){ $("msg").style.display="none"; }
 async function rpc(name, args){
+  if(!adminReady && name !== "admin_me" && name !== "admin_my_profile")
+    throw new Error("not logged in as admin");
   const {data, error} = await sb.rpc(name, args || {});
   if(error) throw new Error(error.message);
   return data;
 }
 async function signed(bucket, paths){
+  if(!adminReady) return {};
   const out={}; const real=(paths||[]).filter(p=>p && !/^https:\/\//.test(p));
   (paths||[]).forEach(p=>{ if(p && /^https:\/\//.test(p)) out[p]=p; });
   if(real.length){
@@ -1565,7 +1588,7 @@ async function doLogin(){
 async function doLogout(){ await sb.auth.signOut(); location.reload(); }
 async function enter(){
   const {data:{session}} = await sb.auth.getSession();
-  if(!session) return;
+  if(!session || session.user.is_anonymous) return;
   let profile = await rpc("admin_my_profile").catch(()=>null);
   if(!profile){
     // backend-sub-admins.sql not run yet: old behaviour, Main Admin.
@@ -1576,12 +1599,16 @@ async function enter(){
     }
     profile = {role:"main", permissions:Object.fromEntries(PERMS.map(k=>[k,true]))};
   }
-  myRole = profile.role === "sub" ? "sub" : "main";
+  if(profile.role !== "main" && profile.role !== "sub"){
+    msg(t("notAdmin")); await sb.auth.signOut(); return;
+  }
+  myRole = profile.role;
   myPerms = Object.fromEntries(PERMS.map(k=>[k, profile.permissions?.[k] === true]));
   document.body.classList.toggle("sub", myRole === "sub");
   $("login").classList.add("hide"); $("reset").classList.add("hide"); $("app").classList.remove("hide");
   $("burgerWrap").classList.remove("hide");
   $("burgerAccount").classList.remove("hide");
+  adminReady = true;
   whoEmail = session.user.email || ""; $("who").textContent = whoText();
   applyTabVisibility();
   refreshMessagesBadge();
@@ -1650,6 +1677,7 @@ function startBadgeAutoRefresh(){
   }, 30000);
 }
 function show(t){
+  if(!adminReady) return;
   if(!tabAllowed(t)) t = firstAllowedTab();
   currentTab = t;
   document.querySelectorAll("#tabs > button, #offerTabBtn").forEach(b=>b.classList.toggle("on", b.dataset.t===t));
@@ -1918,9 +1946,9 @@ function userLink(u){
   const name = esc(u.display_name || u.name || "—");
   const label = `${name} (${code(u.admin_code)})`;
   if(can("users") || can("ban") || can("device_ban"))
-    return `<a href="#" onclick="openUser('${u.user_id}');return false">${label}</a>`;
+    return `<a href="#" onclick="openUser('${aid(u.user_id)}');return false">${label}</a>`;
   if(can("user_story"))
-    return `<a href="#" onclick="openUserStory('${u.user_id}');return false">${label}</a>`;
+    return `<a href="#" onclick="openUserStory('${aid(u.user_id)}');return false">${label}</a>`;
   return label;
 }
 function todayHtml(o){
@@ -2031,7 +2059,9 @@ function financeHtml(f, b){
     + (b?.note ? `<p class="muted small">${esc(b.note)}</p>` : ""));
 }
 async function savePlayFee(){
-  const v = Number($("playFeePct")?.value);
+  if(myRole !== "main") return;
+  const rawFee = $("playFeePct")?.value ?? "";
+  const v = rawFee.trim() === "" ? NaN : Number(rawFee);
   if(!(v >= 0 && v <= 50)){ msg("Keep the Play fee percent between 0 and 50."); return; }
   try{ await rpc("admin_set_play_fee_percent", {p_percent:v}); }
   catch(e){ msg("Error: " + e.message); return; }
@@ -2046,22 +2076,22 @@ function refundsHtml(r){
     <td>${userLink(c)}<div class="muted small">${dt(c.created_at)}</div></td>
     <td>${inrFmt(c.amount_inr)}</td><td>${esc(c.status)}</td>
     <td class="small">${esc(c.play_order_id || "—")}<br>${esc(c.note || "")}</td>
-    <td><select id="refund-status-${c.case_id}">
+    <td><select id="refund-status-${aid(c.case_id)}">
       ${statusOptions.map(x => `<option value="${x}"${x === c.status ? " selected" : ""}>${x}</option>`).join("")}
       </select>
-      <button class="ghost" onclick="updateRefundCase('${c.case_id}')">Save</button></td></tr>`).join("");
+      <button class="ghost" onclick="updateRefundCase('${aid(c.case_id)}')">Save</button></td></tr>`).join("");
   const requestRows = (r.requests || []).map(x => `<tr>
     <td>${userLink(x)}<div class="muted small">${dt(x.created_at)}</div></td>
     <td class="small">${esc(x.details || "—")}</td>
     <td>${esc(x.case_status || x.status)}</td>
     <td>${x.case_id ? "" : `<button class="ghost"
-      onclick="createRefundCase('${x.user_id}','${x.report_id}',null)">Make case</button>`}</td></tr>`).join("");
+      onclick="createRefundCase('${aid(x.user_id)}','${aid(x.report_id)}',null)">Make case</button>`}</td></tr>`).join("");
   const refundedRows = (r.refunded_rows || []).map(x => `<tr>
     <td>${userLink(x)}<div class="muted small">${dt(x.updated_at)}</div></td>
     <td>${esc(x.plan)} · ${esc(x.source)}</td><td>${inrFmt(x.amount_inr)}</td>
     <td class="small">${esc(x.play_order_id || "—")}</td>
     <td>${x.case_id ? esc(x.case_status) : `<button class="ghost"
-      onclick="createRefundCase('${x.user_id}',null,'${x.subscription_id}')">Make case</button>`}</td></tr>`).join("");
+      onclick="createRefundCase('${aid(x.user_id)}',null,'${aid(x.subscription_id)}')">Make case</button>`}</td></tr>`).join("");
   return dashSection("refunds", "Refunds",
     `${numFmt(sm.open_requests)} open · ${inrFmt(sm.refunded_inr)} refunded`,
     miniStats([
@@ -2081,6 +2111,7 @@ function refundsHtml(r){
       : `<p class="muted small">No refunded payment row yet.</p>`));
 }
 async function createRefundCase(userId, reportId, subscriptionId){
+  if(!can("refunds")) return;
   try{
     await rpc("admin_update_refund_case", {
       p_case_id:null, p_user_id:userId, p_report_id:reportId,
@@ -2091,7 +2122,8 @@ async function createRefundCase(userId, reportId, subscriptionId){
   msg("Refund case saved."); loadDash();
 }
 async function updateRefundCase(caseId){
-  const status = $("refund-status-" + caseId)?.value || "requested";
+  if(!can("refunds")) return;
+  const status = $("refund-status-" + aid(caseId))?.value || "requested";
   const note = prompt("Note for this refund case (optional):", "") ?? "";
   try{
     await rpc("admin_update_refund_case", {
@@ -2221,11 +2253,14 @@ function campaignsHtml(m){
       : `<p class="muted small">No source data yet.</p>`));
 }
 async function saveCampaign(){
+  if(!can("campaigns")) return;
   const name = $("campName")?.value.trim() || "";
   const code = ($("campCode")?.value.trim() || "").toLowerCase();
-  const spend = Number($("campSpend")?.value || 0);
-  if(name.length < 2 || !/^[a-z0-9][a-z0-9_-]{1,63}$/.test(code)
-     || !(spend >= 0)){
+  const spendRaw = ($("campSpend")?.value || "").trim();
+  const spend = spendRaw === "" ? 0 : Number(spendRaw);
+  if(name.length < 2 || name.length > 80
+     || !/^[a-z0-9][a-z0-9_-]{1,63}$/.test(code)
+     || !Number.isFinite(spend) || spend < 0 || spend > 100000000){
     msg("Write a campaign name, a code with small letters/numbers/-/_ and spend in ₹.");
     return;
   }
@@ -2278,18 +2313,29 @@ function experimentsHtml(x){
             : `<p class="muted small">No A/B test yet. For the paywall, use key paywall_design.</p>`));
 }
 async function saveExperiment(){
+  if(!can("experiments")) return;
   let aConfig, bConfig;
   try{
     aConfig = JSON.parse($("expAConfig").value || "{}");
     bConfig = JSON.parse($("expBConfig").value || "{}");
   }catch(e){ msg("Variant config must be valid JSON."); return; }
+  const expKey = ($("expKey").value.trim() || "").toLowerCase();
+  const expName = $("expName").value.trim();
+  const traffic = strictInt($("expTraffic").value || "100", 1, 100);
+  const isObj = v => v !== null && typeof v === "object" && !Array.isArray(v);
+  if(!/^[a-z0-9][a-z0-9_-]{1,63}$/.test(expKey) || expName.length < 2
+     || traffic === null || !isObj(aConfig) || !isObj(bConfig)
+     || !["draft","running","paused","completed"].includes($("expStatus").value)){
+    msg("Write a test key (small letters/numbers/-/_), a name, and traffic between 1 and 100.");
+    return;
+  }
   try{
     await rpc("admin_save_experiment", {
       p_experiment_id:null,
-      p_key:($("expKey").value.trim() || "").toLowerCase(),
-      p_name:$("expName").value.trim(), p_description:"",
+      p_key:expKey,
+      p_name:expName, p_description:"",
       p_status:$("expStatus").value,
-      p_traffic_percent:Number($("expTraffic").value || 100),
+      p_traffic_percent:traffic,
       p_variant_a_name:$("expAName").value.trim() || "A",
       p_variant_b_name:$("expBName").value.trim() || "B",
       p_variant_a_config:aConfig, p_variant_b_config:bConfig,
@@ -2438,7 +2484,7 @@ async function loadDash(){
     + (can("sub_admin_work") ? subWorkHtml(subWork) : "");
   $("tab-dash").innerHTML = insightsHtml + vipHtml + offersHtml + chartsHtml;
   if(can("offer") && s){
-    const person = p => `<b>${esc(p?.name || "—")}</b> <span class="badge">${esc(code(p?.code))}</span>
+    const person = p => `<b>${esc(p?.name || "—")}</b> <span class="badge">${code(p?.code)}</span>
       <div class="muted small">${esc(maskEmail(p?.email_masked))} ·
       ${p?.is_verified ? esc(t("verifiedTag")) : esc(t("notVerifiedTag"))}</div>`;
     const giver = g => !g ? `<span class="muted">${t("giftNotRecorded")}</span>`
@@ -2535,12 +2581,12 @@ async function loadUsers(){
   let rows;
   if(can("deep_search")){
     rows = await rpc("admin_users_search_v2", {
-      p_search:$("q").value, p_gender:$("qGender").value,
-      p_city:$("qCity").value, p_premium:$("qPremium").value,
+      p_search:likeEsc($("q").value), p_gender:$("qGender").value,
+      p_city:likeEsc($("qCity").value), p_premium:$("qPremium").value,
       p_verified:$("qVerified").value, p_banned:$("qBanned").value,
       p_vip:$("qVip").value, p_limit:100, p_offset:0});
   }else if(can("users") || can("ban") || can("device_ban")){
-    rows = await rpc("admin_users_list",{p_search:$("q").value,p_gender:$("qGender").value,p_filter:$("qFilter").value});
+    rows = await rpc("admin_users_list",{p_search:likeEsc($("q").value),p_gender:$("qGender").value,p_filter:$("qFilter").value});
   }else{
     $("usersList").innerHTML =
       `<p class="muted">Search by name or BBM code needs the Deep user search tick.
@@ -2550,7 +2596,7 @@ async function loadUsers(){
   const urls = await signed("profile-photos", rows.map(r=>r.main_photo_path));
   const canDetail = can("users") || can("ban") || can("device_ban");
   $("usersList").innerHTML = rows.length ? `<table><tr><th>${t("thPhoto")}</th><th>${t("thUser")}</th><th>${t("thCity")}</th><th>${t("thStatus")}</th><th>${t("thReports")}</th><th>${t("thAccount")}</th><th></th></tr>` +
-    rows.map(r=>`<tr class="click" onclick="${canDetail ? `openUser('${r.user_id}')` : `openUserStory('${r.user_id}')`}">
+    rows.map(r=>`<tr class="click" onclick="${canDetail ? `openUser('${aid(r.user_id)}')` : `openUserStory('${aid(r.user_id)}')`}">
       <td>${urls[r.main_photo_path]?`<img class="ph" style="width:54px;height:68px" src="${esc(urls[r.main_photo_path])}">`:"—"}</td>
       <td><b>${esc(r.display_name)}</b>, ${esc(r.age)}<br><span class="badge">${code(r.admin_code)}</span>
       <span class="badge">${r.gender==="billi"?"Female":"Male"}</span>${r.is_verified?'<span class="badge yellow">✓ Verified</span>':""}${r.is_premium?'<span class="badge pink">Premium</span>':""}${r.is_vip?'<span class="badge pink">VIP</span>':""}${r.is_banned?'<span class="badge red">Banned</span>':""}</td>
@@ -2560,7 +2606,7 @@ async function loadUsers(){
         ${r.matches_count != null ? `<div class="muted small">${esc(r.matches_count)} matches</div>` : ""}</td>
       <td class="small">${dt(r.created_at)}</td>
       <td>${can("user_story") ? `<button class="ghost"
-        onclick="event.stopPropagation();openUserStory('${r.user_id}')">Story</button>` : ""}</td></tr>`).join("") + "</table>"
+        onclick="event.stopPropagation();openUserStory('${aid(r.user_id)}')">Story</button>` : ""}</td></tr>`).join("") + "</table>"
     : "<p class='muted'>"+t("noUser")+"</p>";
 }
 let currentUser=null;
@@ -2588,8 +2634,8 @@ async function openUser(id){
     ${(devices||[]).length ? `
     <div class="row"><div style="flex:2;min-width:200px">
       <input id="deviceReason" maxlength="300" placeholder="${t("deviceReasonPh")}"></div>
-      <button class="red" onclick="setAllDevicesBan('${u.user_id}',true)">${t("allDevicesBanBtn")}</button>
-      <button class="green" onclick="setAllDevicesBan('${u.user_id}',false)">${t("allDevicesUnbanBtn")}</button>
+      <button class="red" onclick="setAllDevicesBan('${aid(u.user_id)}',true)">${t("allDevicesBanBtn")}</button>
+      <button class="green" onclick="setAllDevicesBan('${aid(u.user_id)}',false)">${t("allDevicesUnbanBtn")}</button>
     </div>
     ${devices.map(d=>`<div class="card" style="margin:8px 0">
       <b>📱 ${esc(d.device_label||t("deviceUnknown"))}</b>
@@ -2601,14 +2647,14 @@ async function openUser(id){
       ${d.is_banned&&d.ban_reason?`<div class="small">${t("deviceBanReasonL")}${esc(d.ban_reason)}</div>`:""}
       <div class="small">${(d.other_users||[]).length
         ? t("deviceOtherUsers",{n:d.other_users.length})+" "+
-          d.other_users.map(o=>`<a href="#" onclick="openUser('${o.user_id}');return false">${esc(o.display_name)} (${code(o.admin_code)})</a>${o.is_banned?' <span class="badge red">Banned</span>':""}`).join(", ")
+          d.other_users.map(o=>`<a href="#" onclick="openUser('${aid(o.user_id)}');return false">${esc(o.display_name)} (${code(o.admin_code)})</a>${o.is_banned?' <span class="badge red">Banned</span>':""}`).join(", ")
         : `<span class="muted">${t("deviceNoOtherUsers")}</span>`}</div>
       <div class="row">
         ${d.is_banned
-          ? `<button class="green" onclick="setDeviceBan('${d.device_hash}',false)">${t("deviceUnbanBtn")}</button>`
-          : `<button class="red" onclick="setDeviceBan('${d.device_hash}',true)">${t("deviceBanBtn")}</button>`}
-        <button class="red" onclick="setDeviceUsersBan('${d.device_hash}',true)">${t("deviceUsersBanBtn")}</button>
-        <button class="green" onclick="setDeviceUsersBan('${d.device_hash}',false)">${t("deviceUsersUnbanBtn")}</button>
+          ? `<button class="green" onclick="setDeviceBan('${aid(d.device_hash)}',false)">${t("deviceUnbanBtn")}</button>`
+          : `<button class="red" onclick="setDeviceBan('${aid(d.device_hash)}',true)">${t("deviceBanBtn")}</button>`}
+        <button class="red" onclick="setDeviceUsersBan('${aid(d.device_hash)}',true)">${t("deviceUsersBanBtn")}</button>
+        <button class="green" onclick="setDeviceUsersBan('${aid(d.device_hash)}',false)">${t("deviceUsersUnbanBtn")}</button>
       </div>
     </div>`).join("")}`
     : `<p class="muted">${t("devicesEmpty")}</p>`}`;
@@ -2647,10 +2693,10 @@ async function openUser(id){
     <tr><td>${t("accountMade")}</td><td>${dt(u.account_created_at)}</td></tr>
     <tr><td>${t("loginMethod")}</td><td>${esc((u.providers||[]).join(", ")||"—")}${u.is_anonymous?t("anonymous"):""}</td></tr>
     <tr><td>Email</td><td><span id="emailBox">${esc(maskEmail(u.email_masked))}</span>
-      ${u.email_masked && myRole==="main"?`<button class="ghost" onclick="revealEmail('${u.user_id}')">${t("revealBtn")}</button>`:""}
+      ${u.email_masked && myRole==="main"?`<button class="ghost" onclick="revealEmail('${aid(u.user_id)}')">${t("revealBtn")}</button>`:""}
       <span class="muted small">${u.email_confirmed?t("emailConfirmYes"):t("emailConfirmNo")}</span></td></tr>
     <tr><td>Phone</td><td><span id="phoneBox">${esc(u.phone_masked||"—")}</span>
-      ${u.phone_masked && myRole==="main"?`<button class="ghost" onclick="revealPhone('${u.user_id}')">${t("revealBtn")}</button>`:""}</td></tr>
+      ${u.phone_masked && myRole==="main"?`<button class="ghost" onclick="revealPhone('${aid(u.user_id)}')">${t("revealBtn")}</button>`:""}</td></tr>
     <tr><td>${t("lastLogin")}</td><td>${dt(u.last_sign_in_at)}</td></tr>
     <tr><td>${t("preference")}</td><td>${u.settings?esc((u.settings.preferred_gender==="billi"?"Female":"Male")+" · Age "+u.settings.min_age+"–"+u.settings.max_age+" · "+u.settings.max_distance_km+" km · Language: "+u.settings.language_mode):"—"}</td></tr>
     </table>
@@ -2660,21 +2706,21 @@ async function openUser(id){
     ${u.is_verified && can("verification")?`<p class="muted small">${t("revokeVerifyNote")}</p>
     <div class="row">
       <div style="flex:2;min-width:200px"><input id="revokeVerifyReason" maxlength="300" placeholder="${t("revokeVerifyReasonPh")}"></div>
-      <button class="red" onclick="revokeVerification('${u.user_id}')">${t("revokeVerifyBtn")}</button>
+      <button class="red" onclick="revokeVerification('${aid(u.user_id)}')">${t("revokeVerifyBtn")}</button>
     </div>`:""}
     ${!u.is_verified && can("grant_verification")?`<p class="muted small">${t("grantVerifyNote")}</p>
     <div class="row">
       <div style="flex:2;min-width:200px"><input id="grantVerifyReason" maxlength="300" placeholder="${t("grantVerifyReasonPh")}"></div>
-      <button class="green" onclick="grantVerification('${u.user_id}')">${t("grantVerifyBtn")}</button>
+      <button class="green" onclick="grantVerification('${aid(u.user_id)}')">${t("grantVerifyBtn")}</button>
     </div>`:""}
     ${can("verification")?list(u.verification_history,v=>`<div class="small">${dt(v.created_at)} — <b>${esc(st(v.status))}</b>${v.reason?" · "+esc(v.reason):""}${v.reviewed_at?" · "+t("decision")+dt(v.reviewed_at):""}</div>`):""}
 
     ${can("reports")?`<h3>${t("safetyReports",{n:(u.reports_received||[]).length})}</h3>`:""}
     ${can("reports")?list(u.reports_received,r=>`<div class="card" style="margin:8px 0"><b>${esc(r.reason)}</b> · ${esc(st(r.status))} · ${dt(r.created_at)}<br>
-      ${t("reportedBy")} <a href="#" onclick="openUser('${r.reporter_id}');return false">${esc(r.reporter_name)} (${code(r.reporter_code)})</a>
+      ${t("reportedBy")} <a href="#" onclick="openUser('${aid(r.reporter_id)}');return false">${esc(r.reporter_name)} (${code(r.reporter_code)})</a>
       ${r.details?"<br>"+esc(r.details):""}${r.admin_note?"<br><span class='muted'>"+t("adminNote")+esc(r.admin_note)+"</span>":""}</div>`):""}
     ${can("reports")?`<h3>${t("reportsGiven",{n:(u.reports_given||[]).length})}</h3>
-    ${list(u.reports_given,r=>`<div class="small">${dt(r.created_at)} — <a href="#" onclick="openUser('${r.reported_id}');return false">${esc(r.reported_name)} (${code(r.reported_code)})</a> · ${esc(r.reason)} · ${esc(st(r.status))}${r.details?" · "+esc(r.details):""}</div>`)}`:""}
+    ${list(u.reports_given,r=>`<div class="small">${dt(r.created_at)} — <a href="#" onclick="openUser('${aid(r.reported_id)}');return false">${esc(r.reported_name)} (${code(r.reported_code)})</a> · ${esc(r.reason)} · ${esc(st(r.status))}${r.details?" · "+esc(r.details):""}</div>`)}`:""}
     <p class="muted">${t("blockedLine",{a:esc(u.blocked_count),b:esc(u.blocked_by_count)})}
     ${u.is_banned?"<br>"+t("banReason")+esc(u.ban_reason||""):""}</p>
 
@@ -2684,7 +2730,7 @@ async function openUser(id){
     ${can("premium")?`<h3>${t("purchaseH3")}</h3>
     ${list(u.purchases,p=>`<div class="small">${dt(p.created_at)} — <b>${esc(planLabel(p.plan))}</b> · ₹${Number(p.price_inr||0).toLocaleString("en-IN")} · ${esc(st(p.status))} · ${t("source")}${esc(p.source)}
       · ${t("ends")}${p.expires_at?dt(p.expires_at):t("lifetime")}
-      ${["active","cancelled"].includes(p.status)?`<button class="red" onclick="revokePremium('${p.subscription_id}')">${t("revokeBtn")}</button>`:""}</div>`)}`:""}
+      ${["active","cancelled"].includes(p.status)?`<button class="red" onclick="revokePremium('${aid(p.subscription_id)}')">${t("revokeBtn")}</button>`:""}</div>`)}`:""}
 
     ${can("premium")?`<h3>${t("giftH3")}</h3>`:""}
     ${can("premium")?`<div class="row">
@@ -2694,16 +2740,16 @@ async function openUser(id){
         <option value="custom">${t("planCustom")}</option></select></div>
       <div style="flex:1;min-width:120px"><input id="giftDays" type="number" min="1" placeholder="${t("giftDaysPh")}"></div>
       <div style="flex:2;min-width:180px"><input id="giftReason" placeholder="${t("giftReasonPh")}"></div>
-      <button class="yellow" onclick="giftPremium('${u.user_id}')">${t("giftBtn")}</button>
+      <button class="yellow" onclick="giftPremium('${aid(u.user_id)}')">${t("giftBtn")}</button>
     </div>`:""}
 
     ${can("ban")?`<h3>${t("banH3")}</h3>
     <p class="muted small">${t("banReasonNote")}</p>
     ${u.is_banned
       ? `<div class="row"><div style="flex:2;min-width:200px"><input id="banReason" placeholder="${t("unbanReasonPh")}"></div>
-         <button class="green" onclick="setBan('${u.user_id}',false)">${t("unbanBtn")}</button></div>`
+         <button class="green" onclick="setBan('${aid(u.user_id)}',false)">${t("unbanBtn")}</button></div>`
       : `<div class="row"><div style="flex:2;min-width:200px"><input id="banReason" placeholder="${t("banReasonPh")}"></div>
-         <button class="red" onclick="setBan('${u.user_id}',true)">${t("banBtn")}</button></div>`}`:""}
+         <button class="red" onclick="setBan('${aid(u.user_id)}',true)">${t("banBtn")}</button></div>`}`:""}
 
     ${devicesHtml}
   </div>`;
@@ -2748,8 +2794,13 @@ async function grantVerification(id){
   await openUser(id); msg(t("grantVerifyDone"));
 }
 async function giftPremium(id){
-  const plan=$("giftPlan").value, days=parseInt($("giftDays").value)||null;
-  if(plan==="custom" && !days){ msg(t("customDays")); return; }
+  if(!can("premium")) return;
+  const plan=$("giftPlan").value;
+  const daysRaw=$("giftDays").value.trim();
+  const days=daysRaw==="" ? null : strictInt(daysRaw,1,3650);
+  if(!["weekly","monthly","yearly","lifetime","custom"].includes(plan)
+     || (daysRaw!=="" && days===null)
+     || (plan==="custom" && !days)){ msg(t("customDays")); return; }
   if(!confirm(t("giftConfirm"))) return;
   try{
     await rpc("admin_gift_premium",{p_user_id:id,p_plan:plan,p_days:days,p_reason:$("giftReason").value||null});
@@ -2757,6 +2808,7 @@ async function giftPremium(id){
   msg(t("giftDone")); openUser(id);
 }
 async function revokePremium(subId){
+  if(!can("premium")) return;
   if(!confirm(t("revokeConfirm"))) return;
   await rpc("admin_revoke_premium",{p_subscription_id:subId,p_reason:null});
   msg(t("revokeDone")); if(currentUser) openUser(currentUser.user_id);
@@ -2809,6 +2861,7 @@ async function setDeviceUsersBan(hash, ban){
   if(currentUser) openUser(currentUser.user_id);
 }
 async function loadPhotos(){
+  if(!can("photos")){ $("tab-photos").innerHTML = ""; return; }
   const rows = await rpc("admin_pending_photos");
   const urls = await signed("profile-photos", rows.map(r=>r.storage_path));
   $("tab-photos").innerHTML = `<div class="card"><h2>${t("pendingPhotosH",{n:rows.length})}</h2>` +
@@ -2816,18 +2869,20 @@ async function loadPhotos(){
       ${urls[r.storage_path]?`<img class="ph" src="${esc(urls[r.storage_path])}">`:""}
       <div><b>${esc(r.display_name)}</b> · ${r.gender==="billi"?"Female":"Male"} · ${esc(r.city)}${r.is_main?" · ★ Main":""}</div>
       <div class="muted small">${dt(r.created_at)}</div>
-      <div class="row"><button class="green" onclick="reviewPhoto('${r.photo_id}',true)">Approve</button>
-      <button class="red" onclick="reviewPhoto('${r.photo_id}',false)">Reject</button></div></div>`).join("")+"</div>"
+      <div class="row"><button class="green" onclick="reviewPhoto('${aid(r.photo_id)}',true)">Approve</button>
+      <button class="red" onclick="reviewPhoto('${aid(r.photo_id)}',false)">Reject</button></div></div>`).join("")+"</div>"
     :"<p class='muted'>"+t("noPendingPhotos")+"</p>")+"</div>";
   refreshPendingBadges();
 }
 async function reviewPhoto(id, approve){
+  if(!can("photos")) return;
   const reason = approve ? null : prompt(t("photoRejectPrompt"),t("photoRejectDefault"));
   if(!approve && reason===null) return;
   await rpc("admin_review_photo",{p_photo_id:id,p_approve:approve,p_reason:reason});
   loadPhotos();
 }
 async function loadVerify(){
+  if(!can("verification")){ $("tab-verify").innerHTML = ""; return; }
   cleanupSelfies();
   const rows = await rpc("admin_pending_verifications");
   let html = `<div class="card"><h2>${t("pendingVerifyH",{n:rows.length})}</h2>
@@ -2843,8 +2898,8 @@ async function loadVerify(){
         <div class="small"><b>${t("mainDpLabel")}</b>${r.main_dp_status&&r.main_dp_status!=="approved"?`<br><span class="muted">${t("mainDpPending")}</span>`:""}</div></div>
       ${steps.map(([step,path])=>`<div>${urls[path]?`<img class="selfie" src="${esc(urls[path])}">`:""}
         <div class="small">${esc(step)}</div></div>`).join("")}</div>
-      <div class="row"><button class="green" onclick="reviewVerify('${r.request_id}',true)">Approve ✓</button>
-      <button class="red" onclick="reviewVerify('${r.request_id}',false)">Reject</button></div></div>`;
+      <div class="row"><button class="green" onclick="reviewVerify('${aid(r.request_id)}',true)">Approve ✓</button>
+      <button class="red" onclick="reviewVerify('${aid(r.request_id)}',false)">Reject</button></div></div>`;
   }
   $("tab-verify").innerHTML = html + "</div>";
   refreshPendingBadges();
@@ -2852,6 +2907,7 @@ async function loadVerify(){
 // Delete selfies after approve/reject (backend-safety-distance.sql):
 // remove paths from the cleanup list, mark done only if it succeeds.
 async function cleanupSelfies(){
+  if(!can("verification")) return;
   try{
     const rows = await rpc("admin_pending_selfie_cleanup");
     for(const r of rows||[]){
@@ -2864,6 +2920,7 @@ async function cleanupSelfies(){
   }catch(e){ /* if the SQL has not been run, skip silently */ }
 }
 async function reviewVerify(id, approve){
+  if(!can("verification")) return;
   if(approve){ await rpc("admin_approve_verification",{p_request_id:id}); }
   else{
     const reason=prompt(t("photoRejectPrompt"),t("verifyRejectDefault"));
@@ -2874,6 +2931,9 @@ async function reviewVerify(id, approve){
   loadVerify();
 }
 async function reportAction(id, action){
+  if(!can("reports")) return;
+  if(action === "ban" && !can("ban")) return;
+  if(!["warn","ban","dismiss","actioned"].includes(action)) return;
   let reason = "";
   if(action === "warn" || action === "ban"){
     reason = (prompt(action === "warn"
@@ -2895,7 +2955,7 @@ async function reportAction(id, action){
   loadReports(); refreshPendingBadges();
 }
 async function toggleReportEvidence(id){
-  const box = $("evidence-" + id);
+  const box = $("evidence-" + aid(id));
   if(!box) return;
   if(!box.classList.contains("hide")){ box.classList.add("hide"); return; }
   box.classList.remove("hide");
@@ -2932,7 +2992,7 @@ async function toggleReportEvidence(id){
 // in this panel through a 60-second signed URL. No download button.
 const canVoiceEvidence = () => can("reports") && can("chat_evidence");
 async function toggleVoiceEvidence(id){
-  const box = $("voice-evidence-" + id);
+  const box = $("voice-evidence-" + aid(id));
   if(!box) return;
   if(!box.classList.contains("hide")){ box.classList.add("hide"); return; }
   box.classList.remove("hide");
@@ -2968,12 +3028,12 @@ async function toggleVoiceEvidence(id){
           ${who ? `<div class="small">${who}</div>` : ""}
           ${status === "ready" && eid
             ? `<div class="row" style="margin-top:8px">
-                 <button class="ghost" onclick="playVoiceEvidence('${esc(eid)}', this)">${t("voiceEvidencePlay")}</button>
+                 <button class="ghost" onclick="playVoiceEvidence('${aid(eid)}', this)">${t("voiceEvidencePlay")}</button>
                </div>
-               <audio id="voice-audio-${esc(eid)}" class="hide" controls
+               <audio id="voice-audio-${aid(eid)}" class="hide" controls
                  controlsList="nodownload" preload="none"
                  style="width:100%;margin-top:8px"></audio>
-               <div id="voice-note-${esc(eid)}" class="muted small"></div>`
+               <div id="voice-note-${aid(eid)}" class="muted small"></div>`
             : `<div class="muted small" style="margin-top:8px">${status === "deleted"
                 ? t("voiceEvidenceDeletedNote") : t("voiceEvidenceAwaitingNote")}</div>`}
         </div>`;
@@ -2982,8 +3042,8 @@ async function toggleVoiceEvidence(id){
 }
 async function playVoiceEvidence(evidenceId, btn){
   if(!canVoiceEvidence()) return;
-  const audio = $("voice-audio-" + evidenceId);
-  const note = $("voice-note-" + evidenceId);
+  const audio = $("voice-audio-" + aid(evidenceId));
+  const note = $("voice-note-" + aid(evidenceId));
   if(btn) btn.disabled = true;
   if(note) note.textContent = t("voiceEvidencePlaying");
   try{
@@ -3007,6 +3067,7 @@ async function playVoiceEvidence(evidenceId, btn){
   if(btn) btn.disabled = false;
 }
 async function loadReports(){
+  if(!can("reports")){ $("tab-reports").innerHTML = ""; return; }
   const rows = await rpc("admin_reports_inbox");
   const sensitive=rows.filter(r=>r.is_sensitive), rest=rows.filter(r=>!r.is_sensitive);
   const kindBadge=r=>r.kind==="help"?'<span class="badge pink">'+t("kindHelp")+"</span>"
@@ -3015,22 +3076,22 @@ async function loadReports(){
   const item=r=>`<div class="card" style="margin:8px 0">
     ${r.is_sensitive?'<span class="badge red">'+t("lookFirst")+'</span>':""}${kindBadge(r)}
     <b>${esc(r.kind==="help"?(r.help_option||r.reason):r.reason)}</b> · ${esc(st(r.status))} · <span class="muted small">${dt(r.created_at)}</span><br>
-    Report: <a href="#" onclick="openUser('${r.reporter_id}');return false">${esc(r.reporter_name)} (${code(r.reporter_code)})</a>
-    ${r.reported_id?`→ <a href="#" onclick="openUser('${r.reported_id}');return false">${esc(r.reported_name)} (${code(r.reported_code)})</a>`:""}
+    Report: <a href="#" onclick="openUser('${aid(r.reporter_id)}');return false">${esc(r.reporter_name)} (${code(r.reporter_code)})</a>
+    ${r.reported_id?`→ <a href="#" onclick="openUser('${aid(r.reported_id)}');return false">${esc(r.reported_name)} (${code(r.reported_code)})</a>`:""}
     ${r.details?"<br>"+esc(r.details):""}${r.admin_note?"<br><span class='muted'>"+t("adminNote")+esc(r.admin_note)+"</span>":""}
     <div class="row" style="margin-top:8px">
       ${can("chat_evidence") && r.reported_id
-        ? `<button class="ghost" onclick="toggleReportEvidence('${r.report_id}')">Chat evidence</button>` : ""}
+        ? `<button class="ghost" onclick="toggleReportEvidence('${aid(r.report_id)}')">Chat evidence</button>` : ""}
       ${r.reported_id
-        ? `<button class="ghost" onclick="toggleVoiceEvidence('${r.report_id}')">${t("voiceEvidenceBtn")}</button>` : ""}
+        ? `<button class="ghost" onclick="toggleVoiceEvidence('${aid(r.report_id)}')">${t("voiceEvidenceBtn")}</button>` : ""}
       ${["open","reviewing"].includes(r.status) ? `
-        ${r.reported_id ? `<button class="yellow" onclick="reportAction('${r.report_id}','warn')">Warning</button>` : ""}
-        ${r.reported_id && can("ban") ? `<button class="red" onclick="reportAction('${r.report_id}','ban')">Ban</button>` : ""}
-        <button class="ghost" onclick="reportAction('${r.report_id}','dismiss')">Dismiss</button>
-        <button class="green" onclick="reportAction('${r.report_id}','actioned')">${t("reportDoneBtn")}</button>` : ""}
+        ${r.reported_id ? `<button class="yellow" onclick="reportAction('${aid(r.report_id)}','warn')">Warning</button>` : ""}
+        ${r.reported_id && can("ban") ? `<button class="red" onclick="reportAction('${aid(r.report_id)}','ban')">Ban</button>` : ""}
+        <button class="ghost" onclick="reportAction('${aid(r.report_id)}','dismiss')">Dismiss</button>
+        <button class="green" onclick="reportAction('${aid(r.report_id)}','actioned')">${t("reportDoneBtn")}</button>` : ""}
     </div>
-    <div id="evidence-${r.report_id}" class="evidence-box hide"></div>
-    <div id="voice-evidence-${r.report_id}" class="evidence-box hide"></div>
+    <div id="evidence-${aid(r.report_id)}" class="evidence-box hide"></div>
+    <div id="voice-evidence-${aid(r.report_id)}" class="evidence-box hide"></div>
   </div>`;
   $("tab-reports").innerHTML = `<div class="card"><h2>${t("reportsInboxH",{n:rows.length})}</h2>
     <h3>${t("sensitiveH",{n:sensitive.length})}</h3>
@@ -3114,7 +3175,7 @@ async function loadMessages(){
     ${messagesRows.length
       ? `<table><tr><th>${t("thUser")}</th><th>${t("messagesThLast")}</th>
            <th>${t("messagesThWhen")}</th><th>${t("messagesThUnread")}</th></tr>` +
-        messagesRows.map(r=>`<tr class="click" onclick="openMessageThread('${r.user_id}')">
+        messagesRows.map(r=>`<tr class="click" onclick="openMessageThread('${aid(r.user_id)}')">
           <td><b>${esc(r.display_name || "—")}</b><br>
             <span class="badge">${esc(bbmCode(r.bbm_code))}</span>
             ${r.has_sensitive?`<span class="badge red">${t("messagesSensitive")}</span>`:""}</td>
@@ -3153,7 +3214,7 @@ async function loadMessageThread(userId){
   $("tab-messages").innerHTML = `<div class="card">${head}
     <div class="row" style="align-items:center">
       <button id="markReadBtn" class="green" ${unread?"":"disabled"}
-        onclick="markMessageThreadRead('${userId}')">${t("messagesMarkRead")}</button>
+        onclick="markMessageThreadRead('${aid(userId)}')">${t("messagesMarkRead")}</button>
       <span class="muted small">${unread
         ? esc(t("messagesUnread",{n:unread})) : t("messagesAllRead")}</span>
     </div>
@@ -3203,7 +3264,7 @@ function messageOfferHtml(userId, u){
     </div>
     <p class="muted small">${t("msgOfferPayNote")}</p>
     <button id="msg-offer-send-btn" class="green"
-      onclick="sendMessageUserOffer('${esc(userId)}')">${t("msgOfferSendBtn")}</button>
+      onclick="sendMessageUserOffer('${aid(userId)}')">${t("msgOfferSendBtn")}</button>
   </div>`;
 }
 async function sendMessageUserOffer(userId){
@@ -3217,15 +3278,13 @@ async function sendMessageUserOffer(userId){
   const message = $("msg-offer-message").value.trim();
   const terms = $("msg-offer-terms").value.trim();
   const priceRaw = $("msg-offer-price").value.trim();
-  const price = Number(priceRaw);
+  const price = strictInt(priceRaw, 0, 10000000);
   const daysRaw = $("msg-offer-days").value.trim();
-  const days = Number(daysRaw);
+  const days = strictInt(daysRaw, 0, 3650);
   const starts = $("msg-offer-starts").value, ends = $("msg-offer-ends").value;
   const minDays = kind === "vip" ? 1 : 0;
   if(!["official","vip"].includes(kind) || title.length < 2 || !message ||
-     priceRaw === "" || !Number.isInteger(price) || price < 0 ||
-     daysRaw === "" || !Number.isInteger(days) ||
-     !(days >= minDays && days <= 3650) || !starts || !ends ||
+     price === null || days === null || days < minDays || !starts || !ends ||
      !(new Date(ends) > new Date(starts))){
     msg(t("msgOfferInvalid")); return;
   }
@@ -3289,6 +3348,7 @@ async function markMessageThreadRead(userId){
 // restore stay Main Admin only — the backend checks that too.
 let deleteRows=[];
 async function loadDeletes(){
+  if(!can("delete_requests")){ $("tab-deletes").innerHTML = ""; return; }
   deleteRows = await rpc("admin_data_delete_requests");
   const isMain = myRole==="main";
   const item=r=>`<div class="card" style="margin:8px 0">
@@ -3302,10 +3362,10 @@ async function loadDeletes(){
     ${r.data_delete_requested_at?`<br>${t("dataReqOn")} ${dt(r.data_delete_requested_at)} · ${t("reviewDue")} <b>${dt(r.data_delete_review_due_at)}</b>`:""}
     ${r.data_delete_reviewed_at?`<br><span class="muted">${t("reviewedOn")} ${dt(r.data_delete_reviewed_at)} — ${esc(r.data_delete_review_note||"")}</span>`:""}
     <div class="row" style="margin-top:8px">
-      ${isMain?`<button class="red" onclick="purgeUser('${r.user_id}')">${t("purgeBtn")}</button>
-      <button class="ghost" onclick="restoreUser('${r.user_id}')">${t("restoreBtn")}</button>`
+      ${isMain?`<button class="red" onclick="purgeUser('${aid(r.user_id)}')">${t("purgeBtn")}</button>
+      <button class="ghost" onclick="restoreUser('${aid(r.user_id)}')">${t("restoreBtn")}</button>`
       :`<span class="muted small">${t("mainOnlyNote")}</span>`}
-      ${r.data_delete_requested_at&&!r.data_delete_reviewed_at?`<button class="ghost" onclick="reviewHold('${r.user_id}')">${t("reviewHoldBtn")}</button>`:""}
+      ${r.data_delete_requested_at&&!r.data_delete_reviewed_at?`<button class="ghost" onclick="reviewHold('${aid(r.user_id)}')">${t("reviewHoldBtn")}</button>`:""}
     </div></div>`;
   $("tab-deletes").innerHTML = `<div class="card"><h2>${t("deletesH",{n:deleteRows.length})}</h2>
     <p class="muted small">${t("deletesNote")}</p>
@@ -3314,6 +3374,7 @@ async function loadDeletes(){
   refreshPendingBadges();
 }
 async function purgeUser(id){
+  if(myRole !== "main") return;
   if(!confirm(t("purgeConfirm"))) return;
   const r=deleteRows.find(x=>x.user_id===id)||{};
   // Remove the photo/selfie file from storage first, then purge the database.
@@ -3325,16 +3386,19 @@ async function purgeUser(id){
   msg(t("purgeDone")); loadDeletes();
 }
 async function purgeDue(){
+  if(myRole !== "main") return;
   if(!confirm(t("purgeDueConfirm"))) return;
   const n = await rpc("admin_purge_due_deleted");
   msg(t("purgeDueDone",{n})); loadDeletes();
 }
 async function reviewHold(id){
+  if(!can("delete_requests")) return;
   const note=prompt(t("reviewHoldPrompt")); if(!note) return;
   await rpc("admin_review_data_delete",{p_user_id:id,p_note:note});
   msg(t("reviewHoldDone")); loadDeletes();
 }
 async function restoreUser(id){
+  if(myRole !== "main") return;
   if(!confirm(t("restoreConfirm"))) return;
   await rpc("admin_restore_deleted_account",{p_user_id:id});
   msg(t("restoreDone")); loadDeletes();
@@ -3342,8 +3406,9 @@ async function restoreUser(id){
 const inr = n => "₹" + Number(n||0).toLocaleString("en-IN");
 const offPct = o => o.actual_price_inr > o.offer_price_inr
   ? Math.round((1 - o.offer_price_inr/o.actual_price_inr)*100) + "% OFF" : "";
-const daysText = o => o.days === 0 ? t("lifetimeWord") : o.days + " " + t("daysWord");
+const daysText = o => Number(o.days) === 0 ? t("lifetimeWord") : esc(o.days) + " " + t("daysWord");
 function offerFields(prefix, o){
+  prefix = aid(prefix);
   o = o || {};
   return `<div class="offer-fields">
     <div class="offer-field"><label class="small muted">${t("offerName")}</label>
@@ -3357,13 +3422,15 @@ function offerFields(prefix, o){
   </div>`;
 }
 function readOffer(prefix, actualOptional){
+  prefix = aid(prefix);
   const name = $(prefix+"-name").value.trim();
-  const offer = parseInt($(prefix+"-offer").value, 10);
+  const offer = strictInt($(prefix+"-offer").value, 1, 10000000);
   const actualRaw = $(prefix+"-actual").value.trim();
-  const actual = actualRaw === "" && actualOptional ? offer : parseInt(actualRaw, 10);
-  const days = parseInt($(prefix+"-days").value, 10);
-  if(name.length < 2 || name.length > 40 || !(offer >= 1) ||
-     !(actual >= offer) || !(days >= 0 && days <= 3650)) return null;
+  const actual = actualRaw === "" && actualOptional ? offer
+    : strictInt(actualRaw, 1, 10000000);
+  const days = strictInt($(prefix+"-days").value, 0, 3650);
+  if(name.length < 2 || name.length > 40 || offer === null ||
+     actual === null || actual < offer || days === null) return null;
   return {name, offer, actual, days};
 }
 // Offer dropdown: the Offer ▾ button at the top; clicking it opens the
@@ -3399,7 +3466,7 @@ function offerSection(titleHtml, bodyHtml){
 function renderOfferMenu(){
   $("offerMenu").innerHTML = offerMenuItems.map(it =>
     `<button role="menuitem" class="${it.key===selectedOfferKey?"on":""}"
-       onclick="pickOffer('${it.key}')"><span>${it.label}</span>` +
+       onclick="pickOffer('${aid(it.key)}')"><span>${it.label}</span>` +
     (it.meta ? `<span class="offer-menu-meta">${it.meta}</span>` : "") +
     `</button>`).join("");
 }
@@ -3476,8 +3543,8 @@ function pickOffer(key){
 // admin_welcome_premium_stats check the same tick. Revenue is a ₹0
 // gift and is never added to real earnings.
 function welcomeDaysValue(welcome){
-  const d = parseInt((welcome?.offer || welcome)?.days, 10);
-  return d >= 1 && d <= 3650 ? d : 90;
+  const d = strictInt((welcome?.offer || welcome)?.days, 1, 3650);
+  return d !== null ? d : 90;
 }
 function welcomeCard(welcome, stats){
   if(!can("offer")) return "";
@@ -3517,9 +3584,8 @@ async function toggleWelcomeOffer(active){
   if(!can("offer")) return;
   if(!confirm(active ? t("welcomeOnConfirm") : t("welcomeOffConfirm")))
     return;
-  const typed = parseInt($("welcome-days")?.value, 10);
-  const days = typed >= 1 && typed <= 3650
-    ? typed : welcomeDaysValue(welcomeOfferState);
+  const typed = strictInt($("welcome-days")?.value, 1, 3650);
+  const days = typed !== null ? typed : welcomeDaysValue(welcomeOfferState);
   try{
     await rpc("admin_set_welcome_offer", {p_active:active, p_days:days});
   }catch(e){ msg(t("errorPrefix") + e.message); return; }
@@ -3528,8 +3594,8 @@ async function toggleWelcomeOffer(active){
 }
 async function saveWelcomeDays(){
   if(!can("offer")) return;
-  const days = parseInt($("welcome-days").value, 10);
-  if(!(days >= 1 && days <= 3650)){ msg(t("welcomeDaysInvalid")); return; }
+  const days = strictInt($("welcome-days").value, 1, 3650);
+  if(days === null){ msg(t("welcomeDaysInvalid")); return; }
   if(!confirm(t("welcomeDaysConfirm"))) return;
   try{
     await rpc("admin_set_welcome_offer", {
@@ -3563,11 +3629,11 @@ function referralCard(ref){
     </div>`);
 }
 function referralFields(){
-  const days = parseInt($("ref-days")?.value, 10);
-  const max = parseInt($("ref-max")?.value, 10);
+  const days = strictInt($("ref-days")?.value, 1, 365);
+  const max = strictInt($("ref-max")?.value, 1, 1000);
   return {
-    days: days >= 1 && days <= 365 ? days : (referralState?.days ?? 5),
-    max: max >= 1 && max <= 1000 ? max : (referralState?.max_claims ?? 10)
+    days: days !== null ? days : (referralState?.days ?? 5),
+    max: max !== null ? max : (referralState?.max_claims ?? 10)
   };
 }
 async function toggleReferral(active){
@@ -3578,9 +3644,9 @@ async function toggleReferral(active){
 }
 async function saveReferral(){
   if(!can("offer")) return;
-  const days = parseInt($("ref-days").value, 10);
-  const max = parseInt($("ref-max").value, 10);
-  if(!(days >= 1 && days <= 365) || !(max >= 1 && max <= 1000)){
+  const days = strictInt($("ref-days").value, 1, 365);
+  const max = strictInt($("ref-max").value, 1, 1000);
+  if(days === null || max === null){
     msg(t("refInvalid")); return;
   }
   if(!confirm(t("refSaveConfirm"))) return;
@@ -3748,10 +3814,10 @@ async function officialSection(){
         · ${t("ooSentAt")} ${dt(o.created_at)}</div>
       <div class="row" style="align-items:center;margin-top:8px">
         ${onOffSwitch(!!o.is_active,
-          `toggleOfficialOffer('${esc(o.id)}', ${!o.is_active})`, "oo-active-" + o.id)}
-        <button class="ghost" onclick="toggleOfficialClaims('${esc(o.id)}', this)">${t("ooClaimsBtn")}</button>
+          `toggleOfficialOffer('${aid(o.id)}', ${!o.is_active})`, "oo-active-" + aid(o.id))}
+        <button class="ghost" onclick="toggleOfficialClaims('${aid(o.id)}', this)">${t("ooClaimsBtn")}</button>
       </div>
-      <div id="oo-claims-${esc(o.id)}" class="hide" style="margin-top:10px"></div>
+      <div id="oo-claims-${aid(o.id)}" class="hide" style="margin-top:10px"></div>
     </div>`).join("");
   return offerSection(t("ooH"), head + form +
     `<h3>${t("ooListH",{n:list.length})}</h3>` +
@@ -3763,11 +3829,11 @@ async function createOfficialOffer(){
   const message = $("oo-message").value.trim();
   const terms = $("oo-terms").value.trim();
   const starts = $("oo-starts").value, ends = $("oo-ends").value;
-  const days = parseInt($("oo-days").value, 10);
+  const days = strictInt($("oo-days").value, 0, 3650);
   const audience = $("oo-audience").value;
   if(title.length < 2 || !message || !starts || !ends ||
-     !(new Date(ends) > new Date(starts)) ||
-     !(days >= 0 && days <= 3650)){
+     !(new Date(ends) > new Date(starts)) || days === null ||
+     !OO_AUDIENCES.some(a => a[0] === audience)){
     msg(t("ooInvalid")); return;
   }
   if(ooPhotoFile && !ooPhotoOk(ooPhotoFile)){ msg(t("ooPhotoBad")); return; }
@@ -3806,7 +3872,7 @@ async function toggleOfficialOffer(id, active){
 }
 async function toggleOfficialClaims(id, btn){
   if(!can("official")) return;
-  const box = $("oo-claims-" + id);
+  const box = $("oo-claims-" + aid(id));
   if(!box.classList.contains("hide")){
     box.classList.add("hide"); btn.textContent = t("ooClaimsBtn"); return;
   }
@@ -3869,10 +3935,10 @@ function vipSpecialListHtml(){
     ${vipUserLine(u)}
     <div class="row" style="align-items:flex-end">
       <div style="flex:1;min-width:150px"><label class="small muted">${t("vipSpecialPriceL")}</label>
-        <input id="vip-price-${esc(u.user_id)}" type="number" min="0" step="1"
+        <input id="vip-price-${aid(u.user_id)}" type="number" min="0" step="1"
           value="${esc(u.price)}" placeholder="${esc(t("vipSpecialPricePh"))}"
-          onchange="vipSetSpecialPrice('${esc(u.user_id)}', this.value)"></div>
-      <button type="button" class="ghost" onclick="vipRemoveSpecial('${esc(u.user_id)}')">${t("vipRemoveBtn")}</button>
+          onchange="vipSetSpecialPrice('${aid(u.user_id)}', this.value)"></div>
+      <button type="button" class="ghost" onclick="vipRemoveSpecial('${aid(u.user_id)}')">${t("vipRemoveBtn")}</button>
     </div></div>`).join("");
 }
 function vipGiftSelectedHtml(){
@@ -3890,14 +3956,14 @@ async function vipSearch(kind){
   if(!q){ msg(t("vipSearchFirst")); return; }
   let rows;
   try{
-    rows = await rpc("admin_users_list",{p_search:q, p_gender:"", p_filter:""});
+    rows = await rpc("admin_users_list",{p_search:likeEsc(q), p_gender:"", p_filter:""});
   }catch(e){ msg(t("errorPrefix") + e.message); return; }
   if(!Array.isArray(rows)) rows = [];
   vipSearchRows[kind] = rows;
   box.innerHTML = rows.length ? rows.map(r => `<div class="card" style="margin:8px 0">
       ${vipUserLine(r)}
       <button type="button" class="ghost"
-        onclick="${kind === "special" ? "vipAddSpecial" : "vipPickGiftUser"}('${esc(r.user_id)}')">${kind === "special" ? t("vipAddBtn") : t("vipPickBtn")}</button>
+        onclick="${kind === "special" ? "vipAddSpecial" : "vipPickGiftUser"}('${aid(r.user_id)}')">${kind === "special" ? t("vipAddBtn") : t("vipPickBtn")}</button>
     </div>`).join("")
     : `<p class="muted">${t("vipNoUserFound")}</p>`;
 }
@@ -4080,7 +4146,7 @@ async function vipSection(){
           <td>${esc(u.city || "—")}</td>
           <td class="small">${dt(since)}</td>
           <td class="small">${until ? dt(until) : hasUntilKey ? t("lifetimeWord") : "—"}</td>
-          <td>${id ? `<button class="red" onclick="vipRevokeUser('${esc(id)}')">${t("vipRevokeBtn")}</button>` : "—"}</td></tr>`;
+          <td>${id ? `<button class="red" onclick="vipRevokeUser('${aid(id)}'">${t("vipRevokeBtn")}</button>` : "—"}</td></tr>`;
       }).join("") + "</table>"
     : `<p class="muted">${t("vipUsersEmpty")}</p>`);
   return form + statsCard + giftCard + usersCard;
@@ -4091,11 +4157,11 @@ async function createVipOffer(){
   const message = $("vip-message").value.trim();
   const terms = $("vip-terms").value.trim();
   const priceRaw = $("vip-price").value.trim();
-  const price = Number(priceRaw);
-  const days = parseInt($("vip-days").value, 10);
+  const price = strictInt(priceRaw, 0, 10000000);
+  const days = strictInt($("vip-days").value, 1, 3650);
   const starts = $("vip-starts").value, ends = $("vip-ends").value;
   const limitRaw = $("vip-limit").value.trim();
-  const limit = limitRaw === "" ? null : parseInt(limitRaw, 10);
+  const limit = limitRaw === "" ? null : strictInt(limitRaw, 1, 1000000);
   // Special users: every user_id is sent; a separate price only for
   // those whose price is filled in ({user_id: ₹price}), the normal
   // price for the rest.
@@ -4104,15 +4170,17 @@ async function createVipOffer(){
   vipSpecialUsers.forEach(u => {
     const raw = String(u.price ?? "").trim();
     if(raw === "") return;
-    const p = Number(raw);
-    if(!Number.isInteger(p) || p < 0) specialOk = false;
+    const p = strictInt(raw, 0, 10000000);
+    if(p === null) specialOk = false;
     else userPrices[u.user_id] = p;
   });
-  if(title.length < 2 || !message ||
-     priceRaw === "" || !Number.isInteger(price) || price < 0 ||
-     !(days >= 1 && days <= 3650) || !starts || !ends ||
-     !(new Date(ends) > new Date(starts)) ||
-     (limit !== null && !(limit >= 1)) || !specialOk){
+  if(title.length < 2 || !message || price === null || days === null ||
+     !starts || !ends || !(new Date(ends) > new Date(starts)) ||
+     (limitRaw !== "" && limit === null) || !specialOk ||
+     !["all","billa","billi"].includes($("vip-gender").value) ||
+     !["all","premium","free"].includes($("vip-premium").value) ||
+     !["all","most_purchased","loyal","most_referral"]
+       .includes($("vip-segment").value)){
     msg(t("vipInvalid")); return;
   }
   if(!confirm(t("vipConfirm",{p:price, d:days}))) return;
@@ -4160,13 +4228,12 @@ async function createVipOfferForOne(){
   const message = $("vip-one-message").value.trim();
   const terms = $("vip-one-terms").value.trim();
   const priceRaw = $("vip-one-price").value.trim();
-  const price = Number(priceRaw);
-  const days = parseInt($("vip-one-days").value, 10);
+  const price = strictInt(priceRaw, 0, 10000000);
+  const days = strictInt($("vip-one-days").value, 1, 3650);
   const claimByRaw = $("vip-one-claimby").value.trim();
-  const claimBy = claimByRaw === "" ? 365 : parseInt(claimByRaw, 10);
+  const claimBy = claimByRaw === "" ? 365 : strictInt(claimByRaw, 1, 3650);
   if(!/^(BBM-?)?[0-9]+$/.test(bbm) || title.length < 2 || !message ||
-     priceRaw === "" || !Number.isInteger(price) || price < 0 ||
-     !(days >= 1 && days <= 3650) || !(claimBy >= 1 && claimBy <= 3650)){
+     price === null || days === null || claimBy === null){
     msg(t("vipOneInvalid")); return;
   }
   const bbmShown = bbm.startsWith("BBM") ? bbm.replace(/^BBM-?/, "BBM-") : "BBM-" + bbm;
@@ -4198,8 +4265,8 @@ async function createVipOfferForOne(){
 async function vipGiftByBbm(){
   if(!can("vip")) return;
   const bbm = $("vip-gift-bbm").value.trim().toUpperCase();
-  const days = parseInt($("vip-gift-days").value, 10);
-  if(!/^(BBM-?)?[0-9]+$/.test(bbm) || !(days >= 1 && days <= 3650)){
+  const days = strictInt($("vip-gift-days").value, 1, 3650);
+  if(!/^(BBM-?)?[0-9]+$/.test(bbm) || days === null){
     msg(t("vipGiftBbmInvalid")); return;
   }
   const bbmShown = bbm.startsWith("BBM") ? bbm.replace(/^BBM-?/, "BBM-") : "BBM-" + bbm;
@@ -4222,9 +4289,9 @@ async function vipGiftByBbm(){
 }
 async function vipGift(){
   if(!can("vip")) return;
-  const days = parseInt($("vip-gift-days").value, 10);
+  const days = strictInt($("vip-gift-days").value, 1, 3650);
   if(!vipGiftUser){ msg(t("vipNoUserPicked")); return; }
-  if(!(days >= 1 && days <= 3650)){ msg(t("vipGiftInvalid")); return; }
+  if(days === null){ msg(t("vipGiftInvalid")); return; }
   if(!confirm(t("vipGiftConfirm",{d:days}))) return;
   try{
     await rpc("admin_gift_vip",{p_user_id:vipGiftUser.user_id, p_days:days,
@@ -4326,10 +4393,10 @@ async function loadOffer(){
        ${o.is_active?`<span class="badge yellow">ON</span>`:`<span class="badge red">OFF</span>`}
        <span class="muted small">· ${daysText(o)} · ${inr(o.offer_price_inr)}</span>`,
       `<p class="muted small">${t("editOffersNote")}</p>
-      ${offerFields("off-"+o.id, o)}
+      ${offerFields("off-"+aid(o.id), o)}
       <div class="row" style="align-items:center">
-        ${onOffSwitch(!!o.is_active, `togglePlanOffer('${esc(o.id)}', ${!o.is_active})`, "off-" + o.id + "-active")}
-        <button class="yellow" onclick="saveOffer('${esc(o.id)}')">${t("saveBtn")}</button>
+        ${onOffSwitch(!!o.is_active, `togglePlanOffer('${aid(o.id)}', ${!o.is_active})`, "off-" + o.id + "-active")}
+        <button class="yellow" onclick="saveOffer('${aid(o.id)}')">${t("saveBtn")}</button>
       </div>`);
   });
   if(can("offer")){
@@ -4351,21 +4418,25 @@ async function loadOffer(){
 }
 async function saveOffer(id){
   if(!can("offer")) return;
-  const v = readOffer("off-"+id, false);
+  const v = readOffer("off-"+aid(id), false);
   if(!v){ msg(t("offerInvalid")); return; }
   if(!confirm(t("updateConfirm"))) return;
   await rpc("admin_update_offer",{p_id:id, p_name:v.name,
     p_offer_price_inr:v.offer, p_actual_price_inr:v.actual,
     p_days:v.days,
-    p_is_active:$("off-"+id+"-active").getAttribute("aria-checked") === "true"});
+    p_is_active:$("off-"+aid(id)+"-active").getAttribute("aria-checked") === "true"});
   await loadOffer(); msg(t("offerUpdated"));
 }
 async function togglePlanOffer(id, active){
   if(!can("offer")) return;
   const o = offersById[id];
-  const v = readOffer("off-"+id, false) || (o && {
-    name:o.name, offer:o.offer_price_inr,
-    actual:o.actual_price_inr, days:o.days});
+  const v = readOffer("off-"+aid(id), false) || (o && {
+    name:o.name,
+    offer:strictInt(o.offer_price_inr,1,10000000),
+    actual:strictInt(o.actual_price_inr,1,10000000),
+    days:strictInt(o.days,0,3650)});
+  if(v && (v.offer === null || v.actual === null || v.actual < v.offer
+     || v.days === null)){ msg(t("offerInvalid")); return; }
   if(!v){ msg(t("offerInvalid")); return; }
   await rpc("admin_update_offer",{p_id:id, p_name:v.name,
     p_offer_price_inr:v.offer, p_actual_price_inr:v.actual,
@@ -4405,6 +4476,9 @@ function pushForm(){
 function pushValid(f){
   return f.title.length >= 1 && f.title.length <= 80 &&
     f.body.length >= 1 && f.body.length <= 240 &&
+    ["all","free","premium","verified","billa","billi","city"]
+      .includes(f.audience) &&
+    ["paywall","chats","swipe","me"].includes(f.screen) &&
     (f.audience !== "city" || (f.city && f.city.length >= 2));
 }
 function pushBlockedText(reason){
@@ -4413,6 +4487,7 @@ function pushBlockedText(reason){
     : reason === "no_recipients" ? t("pushBlockedNone") : "";
 }
 async function loadPush(){
+  if(!can("push")){ $("tab-push").innerHTML = ""; return; }
   let history = null;
   try{ history = await rpc("admin_push_history",{p_limit:50}); }catch(e){ history = null; }
   if(history === null){
@@ -4461,6 +4536,7 @@ async function loadPush(){
   </div>`;
 }
 function fillReadyOffer(){
+  if(!can("push")) return;
   $("pushTitle").value = t("pushReadyTitle");
   $("pushBody").value = t("pushReadyBody");
   $("pushAudience").value = "all";
@@ -4469,6 +4545,7 @@ function fillReadyOffer(){
   previewPush();
 }
 async function previewPush(){
+  if(!can("push")) return null;
   const f = pushForm();
   if(f.audience === "city" && !(f.city && f.city.length >= 2)){
     msg(t("pushInvalid")); return null;
@@ -4481,6 +4558,7 @@ async function previewPush(){
   return pv;
 }
 async function sendPush(){
+  if(!can("push")) return;
   const f = pushForm();
   if(!pushValid(f)){ msg(t("pushInvalid")); return; }
   const pv = await previewPush();
@@ -4496,6 +4574,7 @@ async function sendPush(){
 // Sub-Admins tab: Main Admin only. Create, login email edit, name,
 // category/tag, block/suspend, permission on/off.
 function permChecks(prefix, perms){
+  prefix = aid(prefix);
   // Four quiet groups, closed until clicked. A group with ticks ON
   // opens by itself so the Main Admin can see what is already given.
   return PERM_GROUPS.map(([group, keys])=>{
@@ -4514,6 +4593,7 @@ function permChecks(prefix, perms){
      Main Admin only.</p>`;
 }
 function readPerms(prefix){
+  prefix = aid(prefix);
   return Object.fromEntries(PERMS.map(k=>[k, $(prefix+"-"+k).checked]));
 }
 // Sub-admin category/tag: CS, BD, BM, Verification Team, or a tag the
@@ -4521,16 +4601,17 @@ function readPerms(prefix){
 // switch any permission ON by itself; permission ticks are separate.
 const SUB_CATS = ["CS","BD","BM","Verification Team"];
 function catControls(prefix, current, autoId){
+  prefix = aid(prefix);
   const cur = String(current || "").trim();
   const sel = !cur ? "" : SUB_CATS.includes(cur) ? cur : "__custom";
   // Existing sub-admin cards auto-save the tag as soon as it changes;
   // the create form (no autoId) keeps its value until Create is pressed.
   const auto = autoId ? ` data-saved="${esc(cur)}"` : "";
   const onSel = autoId
-    ? `catSelectChanged('${prefix}'); if(this.value!=='__custom') saveSubCategory('${autoId}')`
+    ? `catSelectChanged('${prefix}'); if(this.value!=='__custom') saveSubCategory('${aid(autoId)}')`
     : `catSelectChanged('${prefix}')`;
   const onCustom = autoId
-    ? ` oninput="queueSubCategorySave('${autoId}')" onblur="saveSubCategory('${autoId}', true)"` : "";
+    ? ` oninput="queueSubCategorySave('${aid(autoId)}')" onblur="saveSubCategory('${aid(autoId)}', true)"` : "";
   return `<div style="flex:1;min-width:180px"><label class="small muted">${t("subCatL")}</label>
       <select id="${prefix}-cat"${auto} onchange="${onSel}">
         <option value=""${sel===""?" selected":""}>${t("subCatNone")}</option>
@@ -4543,6 +4624,7 @@ function catControls(prefix, current, autoId){
         placeholder="${esc(t("subCatCustomPh"))}" value="${sel==="__custom"?esc(cur):""}"></div>`;
 }
 function catSelectChanged(prefix){
+  prefix = aid(prefix);
   const custom = $(prefix+"-cat").value === "__custom";
   $(prefix+"-catCustomWrap").classList.toggle("hide", !custom);
   if(custom) $(prefix+"-catCustom").focus();
@@ -4550,6 +4632,7 @@ function catSelectChanged(prefix){
 // Chosen tag: a string = the tag, null = no tag (remove it),
 // undefined = the custom-tag option was chosen but the box is empty.
 function readCategory(prefix){
+  prefix = aid(prefix);
   const sel = $(prefix+"-cat");
   if(!sel) return null; // the tag section is hidden (SQL not in yet)
   if(sel.value === "") return null;
@@ -4571,7 +4654,7 @@ function openSubAdmin(id, edit){
   if(edit){
     const box = $("subAdminEdit");
     if(box) box.scrollIntoView({behavior:"smooth"});
-    const nameEl = $("sub-"+id+"-name");
+    const nameEl = $("sub-"+aid(id)+"-name");
     if(nameEl) setTimeout(()=>nameEl.focus(), 350);
   }
 }
@@ -4591,8 +4674,8 @@ function renderSubAdminDetail(id, scroll){
     <div class="v">${v}</div>${sub?`<div class="muted small">${sub}</div>`:""}</div>`;
   box.innerHTML = `<div class="card">
     <div class="row" style="justify-content:space-between;align-items:flex-start">
-      <h2 style="margin:0"><b id="sub-${r.user_id}-titleName">${esc(nm || r.email)}</b>
-      ${subCatReady ? `<span id="sub-${r.user_id}-tagBadge" class="badge pink${cat ? "" : " hide"}">🏷️ ${esc(cat)}</span>` : ""}
+      <h2 style="margin:0"><b id="sub-${aid(r.user_id)}-titleName">${esc(nm || r.email)}</b>
+      ${subCatReady ? `<span id="sub-${aid(r.user_id)}-tagBadge" class="badge pink${cat ? "" : " hide"}">🏷️ ${esc(cat)}</span>` : ""}
       <span class="badge ${r.status==="active"?"yellow":"red"}">${r.status==="active"?t("subActive"):t("subBlocked")}</span></h2>
       <button class="ghost" onclick="closeSubAdminDetail()">${t("subCloseDetail")}</button>
     </div>
@@ -4616,35 +4699,35 @@ function renderSubAdminDetail(id, scroll){
     <p class="muted small">${t("subEditNote")}</p>
     ${subNameReady || subCatReady ? `<div class="row" style="align-items:flex-end">
       ${subNameReady ? `<div style="flex:1;min-width:180px"><label class="small muted">${t("subNameL")}</label>
-        <input id="sub-${r.user_id}-name" maxlength="60" autocomplete="off"
+        <input id="sub-${aid(r.user_id)}-name" maxlength="60" autocomplete="off"
           data-saved="${esc(nm)}"
-          oninput="queueSubNameSave('${r.user_id}')" onblur="saveSubName('${r.user_id}', true)"
+          oninput="queueSubNameSave('${aid(r.user_id)}')" onblur="saveSubName('${aid(r.user_id)}', true)"
           placeholder="${esc(t("subNamePh"))}" value="${esc(nm)}">
-        <div id="sub-${r.user_id}-nameStatus" class="small muted"></div></div>` : ""}
-      ${subCatReady ? catControls("sub-"+r.user_id, r.category, r.user_id) : ""}
+        <div id="sub-${aid(r.user_id)}-nameStatus" class="small muted"></div></div>` : ""}
+      ${subCatReady ? catControls("sub-"+aid(r.user_id), r.category, aid(r.user_id)) : ""}
     </div>` : ""}
     <div class="row" style="align-items:flex-end">
       <div style="flex:2;min-width:220px"><label class="small muted">${t("subEmailEditL")}</label>
-        <input id="sub-${r.user_id}-email" type="email" maxlength="254"
+        <input id="sub-${aid(r.user_id)}-email" type="email" maxlength="254"
           autocomplete="off" placeholder="sub-admin email"
           value="${esc(r.email)}"></div>
       <button class="ghost" style="margin:6px 0"
-        onclick="saveSubEmail('${r.user_id}','${esc(r.email)}')">${t("subEmailSaveBtn")}</button>
+        onclick="saveSubEmail('${aid(r.user_id)}')">${t("subEmailSaveBtn")}</button>
     </div>
     <p class="muted small">${t("subEmailNote")}</p>
     <p class="muted small">${t("subPermsL")}</p>
-    ${permChecks("sub-"+r.user_id, r.permissions)}
+    ${permChecks("sub-"+aid(r.user_id), r.permissions)}
     <div class="row">
-      <button class="yellow" onclick="saveSubPerms('${r.user_id}')">${t("subPermsSaveBtn")}</button>
+      <button class="yellow" onclick="saveSubPerms('${aid(r.user_id)}')">${t("subPermsSaveBtn")}</button>
       ${r.status==="active"
-        ? `<button class="red" onclick="setSubStatus('${r.user_id}','blocked')">${t("subBlockBtn")}</button>`
-        : `<button class="green" onclick="setSubStatus('${r.user_id}','active')">${t("subUnblockBtn")}</button>`}
+        ? `<button class="red" onclick="setSubStatus('${aid(r.user_id)}','blocked')">${t("subBlockBtn")}</button>`
+        : `<button class="green" onclick="setSubStatus('${aid(r.user_id)}','active')">${t("subUnblockBtn")}</button>`}
     </div>
     </div>
 
-    <h3 id="sub-${r.user_id}-actionsH">${t("subActionsH",{n:"…"})}</h3>
+    <h3 id="sub-${aid(r.user_id)}-actionsH">${t("subActionsH",{n:"…"})}</h3>
     <p class="muted small">${t("subActionsNote")}</p>
-    <div id="sub-${r.user_id}-actions"><p class="muted small">…</p></div>
+    <div id="sub-${aid(r.user_id)}-actions"><p class="muted small">…</p></div>
   </div>`;
   if(scroll) box.scrollIntoView({behavior:"smooth"});
   loadSubAdminActions(r);
@@ -4653,8 +4736,9 @@ function renderSubAdminDetail(id, scroll){
 // current name/tag/email, so matching by email also catches actions
 // from before an email change.
 async function loadSubAdminActions(r){
-  const box = $("sub-"+r.user_id+"-actions");
-  const head = $("sub-"+r.user_id+"-actionsH");
+  if(myRole !== "main") return;
+  const box = $("sub-"+aid(r.user_id)+"-actions");
+  const head = $("sub-"+aid(r.user_id)+"-actionsH");
   if(!box) return;
   let rows;
   try{ rows = await rpc("admin_action_log",{p_limit:500}); }
@@ -4677,6 +4761,7 @@ async function loadSubAdminActions(r){
     : `<p class="muted small">${t("subActionsEmpty")}</p>`;
 }
 async function loadSubAdmins(){
+  if(myRole !== "main"){ $("tab-subadmins").innerHTML = ""; return; }
   let rows = null;
   try{ rows = await rpc("admin_list_sub_admins"); }catch(e){ rows = null; }
   if(rows === null){
@@ -4725,15 +4810,15 @@ async function loadSubAdmins(){
         const nm = String(r.name || "").trim();
         const cat = String(r.category || "").trim();
         const on = PERMS.filter(k=>r.permissions && r.permissions[k] === true);
-        return `<tr class="click" onclick="openSubAdmin('${r.user_id}')">
-        <td><b id="sub-${r.user_id}-listName">${esc(nm || r.email)}</b>
-          ${catReady ? `<span id="sub-${r.user_id}-listTag" class="badge pink${cat ? "" : " hide"}">🏷️ ${esc(cat)}</span>` : ""}</td>
+        return `<tr class="click" onclick="openSubAdmin('${aid(r.user_id)}')">
+        <td><b id="sub-${aid(r.user_id)}-listName">${esc(nm || r.email)}</b>
+          ${catReady ? `<span id="sub-${aid(r.user_id)}-listTag" class="badge pink${cat ? "" : " hide"}">🏷️ ${esc(cat)}</span>` : ""}</td>
         <td class="small">${esc(r.email)}</td>
         <td class="small"><b>${t("subPermCount",{n:on.length,total:PERMS.length})}</b>
           <div class="muted small">${on.length ? on.map(k=>t("perm_"+k)).join(", ") : t("subPermNone")}</div></td>
         <td><span class="badge ${r.status==="active"?"yellow":"red"}">${r.status==="active"?t("subActive"):t("subBlocked")}</span></td>
         <td class="small">${dt(r.last_sign_in_at)}</td>
-        <td><button class="ghost" onclick="event.stopPropagation();openSubAdmin('${r.user_id}', true)">${t("subEditBtn")}</button></td>
+        <td><button class="ghost" onclick="event.stopPropagation();openSubAdmin('${aid(r.user_id)}', true)">${t("subEditBtn")}</button></td>
         </tr>`;
       }).join("") + "</table>"
     : "<p class='muted'>"+t("subListEmpty")+"</p>"}
@@ -4745,6 +4830,7 @@ async function loadSubAdmins(){
   else openSubId = null;
 }
 async function createSubAdmin(){
+  if(myRole !== "main") return;
   const email = $("subEmail").value.trim(), pass = $("subPass").value;
   // If the name box is hidden (SQL not in yet), skip the name;
   // if it is showing, the name is required.
@@ -4783,7 +4869,8 @@ async function createSubAdmin(){
     : tagFail ? t("subCreatedTagFail") : t("subCreated"));
 }
 async function saveSubPerms(id){
-  const wanted = readPerms("sub-"+id);
+  if(myRole !== "main") return;
+  const wanted = readPerms("sub-"+aid(id));
   let saved = null;
   try{
     saved = await rpc("admin_set_sub_admin_permissions",
@@ -4806,7 +4893,7 @@ async function saveSubPerms(id){
 // saved value comes back, so the card never shows an unsaved value.
 const subAutoTimers = {};
 function subAutoStatus(id, kind, text, isError){
-  const el = $("sub-"+id+"-"+kind+"Status");
+  const el = $("sub-"+aid(id)+"-"+kind+"Status");
   if(!el) return;
   el.textContent = text || "";
   el.style.color = isError ? "#ff7b7b" : "";
@@ -4820,8 +4907,9 @@ function queueSubCategorySave(id){
   subAutoTimers["cat-"+id] = setTimeout(()=>saveSubCategory(id), 800);
 }
 async function saveSubName(id, fromBlur){
+  if(myRole !== "main") return;
   clearTimeout(subAutoTimers["name-"+id]);
-  const el = $("sub-"+id+"-name");
+  const el = $("sub-"+aid(id)+"-name");
   if(!el) return;
   const saved = el.dataset.saved || "";
   const name = el.value.trim().replace(/\s+/g," ");
@@ -4842,9 +4930,9 @@ async function saveSubName(id, fromBlur){
     msg(t("errorPrefix") + e.message + "\n\n" + t("subNameFail")); return;
   }
   el.dataset.saved = name;
-  const title = $("sub-"+id+"-titleName");
+  const title = $("sub-"+aid(id)+"-titleName");
   if(title) title.textContent = name;
-  const listName = $("sub-"+id+"-listName");
+  const listName = $("sub-"+aid(id)+"-listName");
   if(listName) listName.textContent = name;
   const cached = subAdminRows.find(x=>x.user_id===id);
   if(cached) cached.name = name;
@@ -4854,10 +4942,12 @@ async function saveSubName(id, fromBlur){
 // the backend checks is_main_admin() again — a sub-admin cannot change
 // their own email. The password stays the same and no confirmation
 // email is sent; the new email works at once and the old one stops.
-async function saveSubEmail(id, oldEmail){
-  const el = $("sub-"+id+"-email");
+async function saveSubEmail(id){
+  if(myRole !== "main") return;
+  const el = $("sub-"+aid(id)+"-email");
   const email = el.value.trim().toLowerCase();
-  const old = String(oldEmail || "").trim().toLowerCase();
+  const old = String((subAdminRows.find(x=>x.user_id===id)||{}).email || "")
+    .trim().toLowerCase();
   if(email.length > 254 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){
     msg(t("subEmailInvalid")); el.focus(); return;
   }
@@ -4871,19 +4961,20 @@ async function saveSubEmail(id, oldEmail){
   await loadSubAdmins(); msg(t("subEmailSaved"));
 }
 function restoreSubCategory(id, saved){
-  const sel = $("sub-"+id+"-cat");
+  const sel = $("sub-"+aid(id)+"-cat");
   if(!sel) return;
   sel.value = !saved ? "" : SUB_CATS.includes(saved) ? saved : "__custom";
-  const custom = $("sub-"+id+"-catCustom");
+  const custom = $("sub-"+aid(id)+"-catCustom");
   if(custom) custom.value = sel.value === "__custom" ? saved : "";
-  $("sub-"+id+"-catCustomWrap").classList.toggle("hide", sel.value !== "__custom");
+  $("sub-"+aid(id)+"-catCustomWrap").classList.toggle("hide", sel.value !== "__custom");
 }
 async function saveSubCategory(id, fromBlur){
+  if(myRole !== "main") return;
   clearTimeout(subAutoTimers["cat-"+id]);
-  const sel = $("sub-"+id+"-cat");
+  const sel = $("sub-"+aid(id)+"-cat");
   if(!sel) return;
   const saved = sel.dataset.saved || "";
-  const cat = readCategory("sub-"+id);
+  const cat = readCategory("sub-"+aid(id));
   if(cat === undefined){
     // "Write your own tag" chosen but the box is still empty: warn
     // under the dropdown and wait for typing; nothing is saved yet.
@@ -4901,12 +4992,12 @@ async function saveSubCategory(id, fromBlur){
     msg(t("errorPrefix") + e.message + "\n\n" + t("subCatFail")); return;
   }
   sel.dataset.saved = cat || "";
-  const badge = $("sub-"+id+"-tagBadge");
+  const badge = $("sub-"+aid(id)+"-tagBadge");
   if(badge){
     badge.textContent = cat ? "🏷️ " + cat : "";
     badge.classList.toggle("hide", !cat);
   }
-  const listTag = $("sub-"+id+"-listTag");
+  const listTag = $("sub-"+aid(id)+"-listTag");
   if(listTag){
     listTag.textContent = cat ? "🏷️ " + cat : "";
     listTag.classList.toggle("hide", !cat);
@@ -4916,6 +5007,8 @@ async function saveSubCategory(id, fromBlur){
   subAutoStatus(id, "cat", t("subAutoSaved"));
 }
 async function setSubStatus(id, status){
+  if(myRole !== "main") return;
+  if(!["active","blocked"].includes(status)) return;
   if(!confirm(status==="blocked" ? t("subBlockConfirm") : t("subUnblockConfirm"))) return;
   await rpc("admin_set_sub_admin_status",{p_user_id:id, p_status:status});
   await loadSubAdmins();
@@ -4986,17 +5079,19 @@ async function loadSecurity(){
           <td class="small">${esc(maskEmailsInText(r.detail||""))}</td>
           <td>${esc(r.hits)}</td>
           <td>${r.user_id && !r.is_banned && can("ban")
-            ? `<button class="red" onclick="banFromAlert('${esc(r.user_id)}')">Ban account</button>`
+            ? `<button class="red" onclick="banFromAlert('${aid(r.user_id)}')">Ban account</button>`
             : ""}</td></tr>`).join("") + "</table>"
       : "<p class='muted'>No security alerts. The trap has not been touched.</p>") +
     "</div>";
 }
 async function markSecuritySeen(){
+  if(!can("security_alerts")) return;
   await rpc("admin_mark_security_seen");
   refreshSecurityBadge();
   loadSecurity();
 }
 async function banFromAlert(userId){
+  if(!can("ban")) return;
   const reason = ($("securityBanReason")?.value || "").trim();
   if(!reason){
     msg("Write the ban reason first — no ban without a reason.");
@@ -5011,6 +5106,7 @@ async function banFromAlert(userId){
   }catch(e){ msg("Error: " + e.message); }
 }
 async function loadLog(){
+  if(!can("admin_log")){ $("tab-log").innerHTML = ""; return; }
   const rows = await rpc("admin_action_log",{p_limit:100});
   // If the name/category SQL has not been run, admin_name/admin_email
   // will not come back at all — then do not show the "Done by" column.
