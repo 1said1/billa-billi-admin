@@ -22,6 +22,7 @@ tr.click{cursor:pointer}tr.click:hover{background:#2a1845}
 .badge{display:inline-block;padding:2px 9px;border-radius:99px;background:#3d2266;font-size:12px;margin:2px}
 .badge.pink{background:#ff3e8a}.badge.yellow{background:#ffd23e;color:#24103d}.badge.red{background:#e5484d}
 img.ph{width:110px;height:138px;object-fit:cover;border-radius:14px;background:#2a1845}
+div.ph{width:110px;height:138px;border-radius:14px;background:#2a1845}
 img.selfie{width:130px;height:130px;object-fit:cover;border-radius:14px;background:#2a1845}
 img.maindp{width:200px;height:250px;object-fit:cover;border-radius:14px;background:#2a1845;border:2px solid #ffd23e}
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start}
@@ -1520,6 +1521,22 @@ function applyStaticText(){
   $("messagesTabLabel").textContent = t("messagesTab");
   if(whoEmail) $("who").textContent = whoText();
 }
+// Debounced user search: typing rukne ke 400ms baad hi server call,
+// har akshar par nahi. Search button pehle jaisa hi kaam karta hai.
+let qSearchTimer = null;
+document.addEventListener("DOMContentLoaded", () => {
+  const q = $("q");
+  if (!q) return;
+  q.addEventListener("input", () => {
+    clearTimeout(qSearchTimer);
+    qSearchTimer = setTimeout(() => {
+      if (!$("tab-users").classList.contains("hide")) loadUsers();
+    }, 400);
+  });
+  q.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { clearTimeout(qSearchTimer); loadUsers(); }
+  });
+});
 function msg(t){ const m=$("msg"); m.style.display="block"; m.textContent=t; }
 function clearMsg(){ $("msg").style.display="none"; }
 async function rpc(name, args){
