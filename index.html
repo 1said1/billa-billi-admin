@@ -740,6 +740,11 @@ body:has(#app:not(.hide)) #subTitle{position:static;width:auto;z-index:auto;
 nav#tabs .offer-menu-wrap,#app nav#tabs .offer-menu-wrap{
   display:block;flex:none;width:100%}
 #app nav#tabs>button{flex:none}
+/* Offer list stays in the sidebar (his screenshot 2026-12-28: "ye wala
+   section yeha rahega"); only stop right-edge clipping of price/ON. */
+.offer-menu button{font-size:13px;padding:9px 8px;gap:6px}
+.offer-menu button>span:first-child{min-width:0;overflow-wrap:anywhere}
+.offer-menu .offer-menu-meta{font-size:11px}
 
 </style>
 </head>
