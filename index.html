@@ -796,6 +796,31 @@ nav#tabs .offer-menu button>span:first-child{flex:1 1 auto;min-width:0;
   overflow-wrap:normal;word-break:normal;line-height:1.3;font-size:13.5px}
 nav#tabs .offer-menu .offer-menu-meta{flex:none;margin-left:8px;
   font-size:10.5px;white-space:nowrap}
+/* Quick jump (Ctrl+K) + list filters: same old plum/pink/yellow glass,
+   sub-admin black glass. Small and quiet, nothing else on screen. */
+.cmdk-hint{font-size:12px;padding:5px 11px;min-height:30px;opacity:.85}
+.cmdk-backdrop{position:fixed;inset:0;z-index:1200;background:rgba(10,4,20,.62);
+  display:flex;align-items:flex-start;justify-content:center;padding:12vh 14px 14px}
+.cmdk-backdrop.hide{display:none}
+.cmdk{width:min(560px,100%);background:rgba(34,17,63,.97);
+  border:1px solid rgba(255,62,138,.38);border-radius:18px;padding:12px;
+  box-shadow:0 24px 60px rgba(0,0,0,.55);
+  backdrop-filter:blur(16px) saturate(150%);
+  -webkit-backdrop-filter:blur(16px) saturate(150%)}
+body.sub .cmdk{background:rgba(8,8,11,.97)}
+.cmdk input{margin:0}
+.cmdk-list{margin-top:8px;max-height:46vh;overflow-y:auto}
+.cmdk-item{display:flex;width:100%;justify-content:space-between;align-items:center;
+  gap:12px;text-align:left;background:transparent;color:inherit;
+  border-radius:12px;padding:11px 12px;min-height:42px}
+.cmdk-item:hover{background:rgba(255,62,138,.18)}
+.cmdk-item.on{background:#ff3e8a}
+.cmdk-item .cmdk-tag{opacity:.65;font-size:12px;flex:none}
+.cmdk-empty{padding:12px}
+.list-filter{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.list-filter input{flex:2;min-width:180px;margin:0}
+.list-filter select{flex:1;min-width:150px;margin:0}
+.filter-item.hide{display:none!important}
 
 </style>
 </head>
@@ -806,14 +831,14 @@ nav#tabs .offer-menu .offer-menu-meta{flex:none;margin-left:8px;
 <div id="burgerMenu" class="burger-menu hide" role="menu">
 <div id="burgerAccount" class="hide">
 <div class="settings-menu-wrap" id="settingsMenuWrap">
-<button id="settingsMenuBtn" class="ghost" aria-haspopup="menu" aria-expanded="false" aria-controls="settingsMenu" onclick="toggleSettingsMenu(event)">Settings</button>
+<button id="settingsMenuBtn" class="ghost" title="Settings, Admin Log and Sub-Admins" aria-haspopup="menu" aria-expanded="false" aria-controls="settingsMenu" onclick="toggleSettingsMenu(event)">Settings</button>
 <div id="settingsMenu" class="settings-menu hide" role="menu">
-<button id="settingsLogBtn" role="menuitem" data-settings-t="log" onclick="showSettingsSection('log')">Admin Log</button>
-<button id="settingsSubAdminsBtn" role="menuitem" data-settings-t="subadmins" onclick="showSettingsSection('subadmins')">Sub-Admins</button>
-<button id="settingsPasswordBtn" role="menuitem" data-settings-t="settings" onclick="showSettingsSection('settings')">Change password</button>
+<button id="settingsLogBtn" role="menuitem" title="Open the Admin Log" data-settings-t="log" onclick="showSettingsSection('log')">Admin Log</button>
+<button id="settingsSubAdminsBtn" role="menuitem" title="Manage sub-admins (Main Admin only)" data-settings-t="subadmins" onclick="showSettingsSection('subadmins')">Sub-Admins</button>
+<button id="settingsPasswordBtn" role="menuitem" title="Change your admin password" data-settings-t="settings" onclick="showSettingsSection('settings')">Change password</button>
 </div>
 </div>
-<button id="logoutBtn" class="ghost burger-logout" onclick="doLogout()">Logout</button>
+<button id="logoutBtn" class="ghost burger-logout" title="Log out of the admin panel" onclick="doLogout()">Logout</button>
 </div>
 </div>
 </div>
@@ -849,21 +874,22 @@ nav#tabs .offer-menu .offer-menu-meta{flex:none;margin-left:8px;
 <section id="app" class="hide">
 <div class="row" style="justify-content:space-between;align-items:center">
 <div id="who" class="muted"></div>
+<button id="cmdkBtn" class="ghost cmdk-hint" title="Quick jump to any tab, or search users (Ctrl+K)" onclick="openCmdk()">Ctrl+K</button>
 </div>
 <nav id="tabs">
-<button data-t="dash" class="on" onclick="show('dash')">Dashboard</button>
-<button data-t="users" onclick="show('users')">Users</button>
-<button data-t="photos" onclick="show('photos')">Photos<span id="photosPendingBadge" class="msg-unread hide">0</span></button>
-<button data-t="verify" onclick="show('verify')">Verification<span id="verifyPendingBadge" class="msg-unread hide">0</span></button>
-<button data-t="reports" onclick="show('reports')">Reports<span id="reportsPendingBadge" class="msg-unread hide">0</span></button>
-<button data-t="messages" onclick="show('messages')"><span id="messagesTabLabel">Messages</span><span id="messagesUnreadBadge" class="msg-unread hide">0</span></button>
-<button data-t="deletes" onclick="show('deletes')">Delete Requests<span id="deletesPendingBadge" class="msg-unread hide">0</span></button>
+<button data-t="dash" title="Open Dashboard" class="on" onclick="show('dash')">Dashboard</button>
+<button data-t="users" title="Open Users" onclick="show('users')">Users</button>
+<button data-t="photos" title="Open Photos" onclick="show('photos')">Photos<span id="photosPendingBadge" class="msg-unread hide">0</span></button>
+<button data-t="verify" title="Open Verification" onclick="show('verify')">Verification<span id="verifyPendingBadge" class="msg-unread hide">0</span></button>
+<button data-t="reports" title="Open Reports" onclick="show('reports')">Reports<span id="reportsPendingBadge" class="msg-unread hide">0</span></button>
+<button data-t="messages" title="Open Messages" onclick="show('messages')"><span id="messagesTabLabel">Messages</span><span id="messagesUnreadBadge" class="msg-unread hide">0</span></button>
+<button data-t="deletes" title="Open Delete Requests" onclick="show('deletes')">Delete Requests<span id="deletesPendingBadge" class="msg-unread hide">0</span></button>
 <span class="offer-menu-wrap" id="offerMenuWrap">
-<button id="offerTabBtn" data-t="offer" aria-haspopup="menu" aria-expanded="false" aria-controls="offerMenu" onclick="toggleOfferMenu(event)">Offer ▾</button>
+<button id="offerTabBtn" data-t="offer" title="Offers — pick one from the list" aria-haspopup="menu" aria-expanded="false" aria-controls="offerMenu" onclick="toggleOfferMenu(event)">Offer ▾</button>
 <div id="offerMenu" class="offer-menu hide" role="menu"></div>
 </span>
-<button data-t="push" onclick="show('push')">Push</button>
-<button data-t="security" onclick="show('security')">Security Alerts<span id="securityUnreadBadge" class="msg-unread hide">0</span></button>
+<button data-t="push" title="Open Push" onclick="show('push')">Push</button>
+<button data-t="security" title="Open Security Alerts" onclick="show('security')">Security Alerts<span id="securityUnreadBadge" class="msg-unread hide">0</span></button>
 </nav>
 
 <div id="tab-dash"></div>
@@ -874,7 +900,7 @@ nav#tabs .offer-menu .offer-menu-meta{flex:none;margin-left:8px;
 <div style="flex:2;min-width:200px"><input id="q" placeholder="Search name, BBM-1042, email or city"></div>
 <div style="flex:1;min-width:140px"><select id="qGender"><option value="">Male + Female</option><option value="billa">Male</option><option value="billi">Female</option></select></div>
 <div style="flex:1;min-width:140px"><select id="qFilter"><option value="">All</option><option value="verified">Verified</option><option value="unverified">Unverified</option><option value="premium">Premium</option><option value="banned">Banned</option></select></div>
-<button id="searchBtn" onclick="loadUsers()">Search</button>
+<button id="searchBtn" title="Search users with these filters" onclick="loadUsers()">Search</button>
 </div>
 <div id="deepFilters" class="form-grid hide">
 <div><input id="qCity" placeholder="City / area"></div>
@@ -899,6 +925,13 @@ nav#tabs .offer-menu .offer-menu-meta{flex:none;margin-left:8px;
 <div id="tab-subadmins" class="hide"></div>
 <div id="tab-settings" class="hide"></div>
 </section>
+<div id="cmdkBackdrop" class="cmdk-backdrop hide" onclick="if(event.target===this)closeCmdk()">
+<div class="cmdk" role="dialog" aria-modal="true" aria-label="Quick jump">
+<input id="cmdkInput" placeholder="Jump to a tab, or type a name / BBM code to search users" autocomplete="off" title="Type to filter, Enter to open" oninput="cmdkIndex=0;renderCmdk()" onkeydown="cmdkKey(event)">
+<div id="cmdkList" class="cmdk-list" role="listbox"></div>
+<p class="muted small" style="margin:8px 2px 0">↑ ↓ choose · Enter open · Esc close</p>
+</div>
+</div>
 </div>
 
 <script>
@@ -937,9 +970,31 @@ const strictInt = (raw, min, max) => {
   const n = Number(v);
   return n >= min && n <= max ? n : null;
 };
-const dt = s => s ? new Date(s).toLocaleString("en-IN",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}) : "—";
+// Every admin date/time in India time with a clear IST label, so the
+// panel reads the same on any laptop/phone timezone. Money is already
+// ₹ + en-IN everywhere in this file.
+const dt = s => {
+  if(!s) return "—";
+  const d = new Date(s);
+  return Number.isNaN(d.getTime()) ? "—"
+    : d.toLocaleString("en-IN",{timeZone:"Asia/Kolkata",day:"2-digit",
+        month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",
+        hour12:true}) + " IST";
+};
 const code = c => c ? "BBM-" + esc(c) : "—";
 let currentTab = "dash", whoEmail = "";
+// Deep links: the open tab lives in the URL hash (#users, #reports…),
+// so a refresh or a shared link reopens the same tab. Permission is
+// still checked in show() — a hash never opens a tab without its tick.
+const ADMIN_TABS = [["dash","Dashboard"],["users","Users"],["photos","Photos"],
+  ["verify","Verification"],["reports","Reports"],["messages","Messages"],
+  ["deletes","Delete Requests"],["offer","Offer"],["push","Push"],
+  ["security","Security Alerts"],["log","Admin Log"],
+  ["subadmins","Sub-Admins"],["settings","Settings / Change password"]];
+const tabFromHash = () => {
+  const h = String(location.hash || "").replace(/^#/, "");
+  return ADMIN_TABS.some(x => x[0] === h) ? h : "";
+};
 // Sub-admin system: the Main Admin has every permission; a sub-admin
 // only has the ones the Main Admin switched ON. The backend checks the
 // same in every function; here we only hide sections without permission.
@@ -1059,7 +1114,7 @@ document.addEventListener("click", event=>{
   if(!$("offerMenuWrap").contains(event.target)) closeOfferMenu();
 });
 document.addEventListener("keydown", event=>{
-  if(event.key === "Escape"){ closeBurgerMenu(); closeOfferMenu(); }
+  if(event.key === "Escape"){ closeBurgerMenu(); closeOfferMenu(); closeCmdk(); }
 });
 function whoText(){
   return t("whoLogin") + whoEmail + " · " +
@@ -1632,7 +1687,7 @@ async function enter(){
   refreshSecurityBadge();
   refreshPendingBadges();
   startBadgeAutoRefresh();
-  show(firstAllowedTab());
+  show(tabFromHash() || firstAllowedTab());
 }
 // Red pending-count badges (Photos / Verification / Reports / Delete
 // Requests), same style as the Messages badge. Counts come from
@@ -1697,6 +1752,8 @@ function show(t){
   if(!adminReady) return;
   if(!tabAllowed(t)) t = firstAllowedTab();
   currentTab = t;
+  if(location.hash !== "#" + t)
+    history.replaceState(null, "", "#" + t);
   document.querySelectorAll("#tabs > button, #offerTabBtn").forEach(b=>b.classList.toggle("on", b.dataset.t===t));
   closeOfferMenu();
   $("settingsMenuBtn").classList.toggle("on", ["log","subadmins","settings"].includes(t));
@@ -1708,6 +1765,117 @@ function show(t){
     reports:loadReports, messages:loadMessages, deletes:loadDeletes, offer:loadOffer, push:loadPush, log:loadLog,
     subadmins:loadSubAdmins, settings:loadSettings, security:loadSecurity}[t] || (()=>{}))()
     .catch(e=>msg(t("errorPrefix") + e.message + t("fnMissing")));
+}
+/* Quick jump (Ctrl+K / Cmd+K, or the small Ctrl+K button): jump to any
+   tab this admin is allowed to open, or search users by name/BBM code.
+   Tabs without permission never appear here, same as the sidebar. */
+let cmdkItems = [], cmdkIndex = 0;
+function cmdkCommands(){
+  const raw = $("cmdkInput").value.trim();
+  const q = raw.toLowerCase();
+  const items = ADMIN_TABS
+    .filter(([tab]) => tabAllowed(tab))
+    .map(([tab,label]) => ({label, tag:"#" + tab, tab}))
+    .filter(c => !q || c.label.toLowerCase().includes(q) || c.tab.includes(q));
+  if(q && tabAllowed("users"))
+    items.unshift({label:'Search users for "' + raw + '"', tag:"Users", search:raw});
+  return items;
+}
+function renderCmdk(){
+  cmdkItems = cmdkCommands();
+  if(cmdkIndex >= cmdkItems.length) cmdkIndex = 0;
+  $("cmdkList").innerHTML = cmdkItems.length
+    ? cmdkItems.map((it,i) =>
+        `<button type="button" role="option" title="Open ${esc(it.label)}"
+          class="cmdk-item${i === cmdkIndex ? " on" : ""}"
+          onclick="runCmdk(${i})"><span>${esc(it.label)}</span>
+          <span class="cmdk-tag">${esc(it.tag)}</span></button>`).join("")
+    : `<p class="muted cmdk-empty">Nothing matches. Try a tab name, or a user name / BBM code.</p>`;
+}
+function openCmdk(){
+  if(!adminReady) return;
+  closeBurgerMenu(); closeOfferMenu();
+  $("cmdkBackdrop").classList.remove("hide");
+  $("cmdkInput").value = "";
+  cmdkIndex = 0;
+  renderCmdk();
+  $("cmdkInput").focus();
+}
+function closeCmdk(){
+  const box = $("cmdkBackdrop");
+  if(box) box.classList.add("hide");
+}
+function runCmdk(i){
+  const it = cmdkItems[i];
+  if(!it) return;
+  closeCmdk();
+  if(it.search !== undefined){
+    $("q").value = it.search;
+    show("users");
+  }else{
+    show(it.tab);
+  }
+}
+function cmdkKey(event){
+  if(event.key === "ArrowDown" || event.key === "ArrowUp"){
+    event.preventDefault();
+    if(!cmdkItems.length) return;
+    cmdkIndex = (cmdkIndex + (event.key === "ArrowDown" ? 1 : -1)
+      + cmdkItems.length) % cmdkItems.length;
+    renderCmdk();
+  }else if(event.key === "Enter"){
+    event.preventDefault();
+    runCmdk(cmdkIndex);
+  }else if(event.key === "Escape"){
+    closeCmdk();
+  }
+}
+document.addEventListener("keydown", event => {
+  if((event.ctrlKey || event.metaKey)
+      && String(event.key).toLowerCase() === "k"){
+    if(!adminReady) return;
+    event.preventDefault();
+    if($("cmdkBackdrop").classList.contains("hide")) openCmdk();
+    else closeCmdk();
+  }
+});
+window.addEventListener("hashchange", () => {
+  if(!adminReady) return;
+  const tab = tabFromHash();
+  if(tab && tab !== currentTab) show(tab);
+});
+/* Small client-side filter for lists that are already loaded (Reports,
+   Messages, Log, Photos, Verification, Deletes, Security): typing
+   only hides/shows rows already on screen — no extra server call, and
+   every button/reason/permission inside a row stays exactly as it was.
+   Users keep their existing server filters (gender, verified, premium,
+   banned, city, VIP). */
+function applyListFilter(tabId){
+  const tab = $(tabId);
+  if(!tab) return;
+  const q = (tab.querySelector("[data-list-search]")?.value || "")
+    .trim().toLowerCase();
+  const tag = tab.querySelector("[data-list-tag]")?.value || "";
+  let visible = 0;
+  tab.querySelectorAll(".filter-item").forEach(el => {
+    const tags = (el.dataset.tags || "").split(" ");
+    const ok = (!q || el.textContent.toLowerCase().includes(q))
+      && (!tag || tags.includes(tag));
+    el.classList.toggle("hide", !ok);
+    if(ok) visible++;
+  });
+  const empty = tab.querySelector("[data-filter-empty]");
+  if(empty) empty.classList.toggle("hide", visible > 0);
+}
+function listFilterHtml(tabId, placeholder, options){
+  return `<div class="list-filter">
+    <input data-list-search placeholder="${esc(placeholder)}"
+      title="Filter this list" oninput="applyListFilter('${tabId}')">`
+    + (options
+      ? `<select data-list-tag title="Filter this list"
+           onchange="applyListFilter('${tabId}')">${options}</select>`
+      : "")
+    + `</div><p class="muted hide" data-filter-empty>No match for this filter.</p>`;
 }
 function toggleGiftList(){
   const box = $("giftListBox");
@@ -1734,6 +1902,7 @@ function dashSection(id, title, summary, body, cardClass){
   const open = dashOpenSections.has(id);
   return `<div id="dash-section-${id}" class="${cardClass || "card"} dash-section">
     <button type="button" id="dash-head-${id}" class="dash-section-head"
+      title="Open / close this section"
       aria-expanded="${open ? "true" : "false"}" aria-controls="dash-body-${id}"
       onclick="toggleDashSection('${id}')">
       <span class="dash-section-title">${title}</span>
@@ -2473,7 +2642,7 @@ async function loadDash(){
           r:s.referral_rewarded_claims ?? 0, d:s.referral_premium_days ?? 0}))}</div></td>
         <td>₹0</td><td>${esc(s.referral_claims_total ?? 0)}</td>
         <td>${esc(s.referral_users_came ?? 0)}</td><td>₹0</td></tr>
-      <tr class="click" onclick="toggleGiftList()">
+      <tr class="click" title="Open / close the admin gift list" onclick="toggleGiftList()">
         <td><b>${t("giftRowName")}</b>
         <div class="muted small">${t("giftViewBtn")} <span id="giftArrow">▼</span></div></td><td>₹0</td>
         <td>${esc(s.admin_gifts_total ?? 0)}</td><td>—</td><td>₹0</td></tr>
@@ -2623,6 +2792,7 @@ async function loadUsers(){
         ${r.matches_count != null ? `<div class="muted small">${esc(r.matches_count)} matches</div>` : ""}</td>
       <td class="small">${dt(r.created_at)}</td>
       <td>${can("user_story") ? `<button class="ghost"
+        title="Open this user's story"
         onclick="event.stopPropagation();openUserStory('${aid(r.user_id)}')">Story</button>` : ""}</td></tr>`).join("") + "</table>"
     : "<p class='muted'>"+t("noUser")+"</p>";
 }
@@ -2882,12 +3052,14 @@ async function loadPhotos(){
   const rows = await rpc("admin_pending_photos");
   const urls = await signed("profile-photos", rows.map(r=>r.storage_path));
   $("tab-photos").innerHTML = `<div class="card"><h2>${t("pendingPhotosH",{n:rows.length})}</h2>` +
-    (rows.length?`<div class="row">`+rows.map(r=>`<div class="card" style="margin:0">
+    (rows.length?listFilterHtml("tab-photos","Filter by name or city",
+      `<option value="">All photos</option><option value="main">Main photo only</option>`)
+      +`<div class="row">`+rows.map(r=>`<div class="card filter-item" data-tags="${r.is_main?"main":""}" style="margin:0">
       ${urls[r.storage_path]?`<img class="ph" src="${esc(urls[r.storage_path])}">`:""}
       <div><b>${esc(r.display_name)}</b> · ${r.gender==="billi"?"Female":"Male"} · ${esc(r.city)}${r.is_main?" · ★ Main":""}</div>
       <div class="muted small">${dt(r.created_at)}</div>
-      <div class="row"><button class="green" onclick="reviewPhoto('${aid(r.photo_id)}',true)">Approve</button>
-      <button class="red" onclick="reviewPhoto('${aid(r.photo_id)}',false)">Reject</button></div></div>`).join("")+"</div>"
+      <div class="row"><button class="green" title="Approve this photo" onclick="reviewPhoto('${aid(r.photo_id)}',true)">Approve</button>
+      <button class="red" title="Reject this photo (reason asked)" onclick="reviewPhoto('${aid(r.photo_id)}',false)">Reject</button></div></div>`).join("")+"</div>"
     :"<p class='muted'>"+t("noPendingPhotos")+"</p>")+"</div>";
   refreshPendingBadges();
 }
@@ -2904,19 +3076,21 @@ async function loadVerify(){
   const rows = await rpc("admin_pending_verifications");
   let html = `<div class="card"><h2>${t("pendingVerifyH",{n:rows.length})}</h2>
   <p class="muted small">${t("selfieNote")}</p>`;
+  if(rows.length) html += listFilterHtml("tab-verify","Filter by name or city",
+    `<option value="">Male + Female</option><option value="billa">Male</option><option value="billi">Female</option>`);
   if(!rows.length) html += "<p class='muted'>"+t("noPendingVerify")+"</p>";
   for(const r of rows){
     const steps=Object.entries(r.selfie_paths||{});
     const urls=await signed("verification-selfies", steps.map(s=>s[1]));
     const dpUrls=r.main_dp_path?await signed("profile-photos",[r.main_dp_path]):{};
-    html += `<div class="card"><b>${esc(r.display_name)}</b> · ${r.gender==="billi"?"Female":"Male"} · ${esc(r.city)}
+    html += `<div class="card filter-item" data-tags="${r.gender==="billi"?"billi":"billa"}"><b>${esc(r.display_name)}</b> · ${r.gender==="billi"?"Female":"Male"} · ${esc(r.city)}
       <span class="muted small">${dt(r.created_at)}</span>
       <div class="row"><div>${dpUrls[r.main_dp_path]?`<img class="maindp" src="${esc(dpUrls[r.main_dp_path])}">`:`<p class="muted">${t("noMainDp")}</p>`}
         <div class="small"><b>${t("mainDpLabel")}</b>${r.main_dp_status&&r.main_dp_status!=="approved"?`<br><span class="muted">${t("mainDpPending")}</span>`:""}</div></div>
       ${steps.map(([step,path])=>`<div>${urls[path]?`<img class="selfie" src="${esc(urls[path])}">`:""}
         <div class="small">${esc(step)}</div></div>`).join("")}</div>
-      <div class="row"><button class="green" onclick="reviewVerify('${aid(r.request_id)}',true)">Approve ✓</button>
-      <button class="red" onclick="reviewVerify('${aid(r.request_id)}',false)">Reject</button></div></div>`;
+      <div class="row"><button class="green" title="Approve verification and give the ✓ badge" onclick="reviewVerify('${aid(r.request_id)}',true)">Approve ✓</button>
+      <button class="red" title="Reject verification (reason asked)" onclick="reviewVerify('${aid(r.request_id)}',false)">Reject</button></div></div>`;
   }
   $("tab-verify").innerHTML = html + "</div>";
   refreshPendingBadges();
@@ -3090,7 +3264,7 @@ async function loadReports(){
   const kindBadge=r=>r.kind==="help"?'<span class="badge pink">'+t("kindHelp")+"</span>"
     :r.kind==="delete_account"?'<span class="badge red">'+t("kindDelete")+"</span>"
     :r.kind==="data_delete"?'<span class="badge red">'+t("kindDataDelete")+"</span>":"";
-  const item=r=>`<div class="card" style="margin:8px 0">
+  const item=r=>`<div class="card filter-item" data-tags="${r.is_sensitive?"sensitive ":""}${["open","reviewing"].includes(r.status)?"open":"closed"}" style="margin:8px 0">
     ${r.is_sensitive?'<span class="badge red">'+t("lookFirst")+'</span>':""}${kindBadge(r)}
     <b>${esc(r.kind==="help"?(r.help_option||r.reason):r.reason)}</b> · ${esc(st(r.status))} · <span class="muted small">${dt(r.created_at)}</span><br>
     Report: <a href="#" onclick="openUser('${aid(r.reporter_id)}');return false">${esc(r.reporter_name)} (${code(r.reporter_code)})</a>
@@ -3111,6 +3285,8 @@ async function loadReports(){
     <div id="voice-evidence-${aid(r.report_id)}" class="evidence-box hide"></div>
   </div>`;
   $("tab-reports").innerHTML = `<div class="card"><h2>${t("reportsInboxH",{n:rows.length})}</h2>
+    ${rows.length?listFilterHtml("tab-reports","Filter by name, BBM code or reason",
+      `<option value="">All reports</option><option value="sensitive">Look first only</option><option value="open">Open only</option><option value="closed">Closed only</option>`):""}
     <h3>${t("sensitiveH",{n:sensitive.length})}</h3>
     ${sensitive.length?sensitive.map(item).join(""):"<p class='muted'>"+t("noSensitive")+"</p>"}
     <h3>${t("restH",{n:rest.length})}</h3>
@@ -3188,11 +3364,13 @@ async function loadMessages(){
     <h2>${t("messagesH",{n:messagesRows.length})}</h2>
     <p class="muted small">${t("messagesNote")}</p>
     <p><span class="badge red">${t("messagesNoReply")}</span></p>
-    <button class="ghost" onclick="loadMessages()">${t("messagesRefresh")}</button>
+    <button class="ghost" title="Load the latest messages" onclick="loadMessages()">${t("messagesRefresh")}</button>
+    ${messagesRows.length?listFilterHtml("tab-messages","Filter by name, BBM code or message",
+      `<option value="">All messages</option><option value="unread">Unread only</option><option value="read">All read</option>`):""}
     ${messagesRows.length
       ? `<table><tr><th>${t("thUser")}</th><th>${t("messagesThLast")}</th>
            <th>${t("messagesThWhen")}</th><th>${t("messagesThUnread")}</th></tr>` +
-        messagesRows.map(r=>`<tr class="click" onclick="openMessageThread('${aid(r.user_id)}')">
+        messagesRows.map(r=>`<tr class="click filter-item" data-tags="${Number(r.unread_count)>0?"unread":"read"}" title="Open this message thread" onclick="openMessageThread('${aid(r.user_id)}')">
           <td><b>${esc(r.display_name || "—")}</b><br>
             <span class="badge">${esc(bbmCode(r.bbm_code))}</span>
             ${r.has_sensitive?`<span class="badge red">${t("messagesSensitive")}</span>`:""}</td>
@@ -3368,7 +3546,7 @@ async function loadDeletes(){
   if(!can("delete_requests")){ $("tab-deletes").innerHTML = ""; return; }
   deleteRows = await rpc("admin_data_delete_requests");
   const isMain = myRole==="main";
-  const item=r=>`<div class="card" style="margin:8px 0">
+  const item=r=>`<div class="card filter-item" style="margin:8px 0">
     ${r.review_overdue?'<span class="badge red">'+t("reviewOverdueBadge")+"</span>":""}
     ${r.data_delete_requested_at&&!r.data_delete_reviewed_at?'<span class="badge red">'+t("kindDataDelete")+"</span>":""}
     ${r.purge_due?'<span class="badge yellow">'+t("purgeDueBadge")+"</span>":""}
@@ -3386,6 +3564,7 @@ async function loadDeletes(){
     </div></div>`;
   $("tab-deletes").innerHTML = `<div class="card"><h2>${t("deletesH",{n:deleteRows.length})}</h2>
     <p class="muted small">${t("deletesNote")}</p>
+    ${deleteRows.length?listFilterHtml("tab-deletes","Filter by name, BBM code, city or reason",""):""}
     ${isMain&&deleteRows.some(r=>r.purge_due)?`<button class="red" onclick="purgeDue()">${t("purgeDueBtn")}</button>`:""}
     ${deleteRows.length?deleteRows.map(item).join(""):"<p class='muted'>"+t("noDeletes")+"</p>"}</div>`;
   refreshPendingBadges();
@@ -3474,6 +3653,7 @@ let welcomeStatsState = null;
 // Big clear ON/OFF switch — changes as soon as it is pressed, no Save needed.
 function onOffSwitch(active, onclick, id){
   return `<button type="button" class="onoff" role="switch" ${id?`id="${id}"`:""}
+    title="Switch ON / OFF"
     aria-checked="${active?"true":"false"}" aria-label="${esc(t("offerSwitch"))}"
     onclick="${onclick}"><span class="track"><span class="knob"></span></span><span class="state">${active?"ON":"OFF"}</span></button>`;
 }
@@ -5085,11 +5265,12 @@ async function loadSecurity(){
       ${can("ban") ? `<div style="flex:2;min-width:220px">
         <input id="securityBanReason" maxlength="300"
           placeholder="Ban reason (required)"></div>` : ""}
-      <button class="ghost" onclick="markSecuritySeen()">Mark all as seen</button>
-    </div>` +
+      <button class="ghost" title="Mark every security alert as seen" onclick="markSecuritySeen()">Mark all as seen</button>
+    </div>
+    ${rows.length?listFilterHtml("tab-security","Filter by name, alert or detail",""):""}` +
     (rows.length
       ? `<table><tr><th>When</th><th>Alert</th><th>Who</th><th>Detail</th><th>Hits</th><th></th></tr>` +
-        rows.map(r=>`<tr${r.seen_at?"":' style="background:rgba(229,72,77,.08)"'}>
+        rows.map(r=>`<tr class="filter-item"${r.seen_at?"":' style="background:rgba(229,72,77,.08)"'}>
           <td class="small">${dt(r.last_at)}</td>
           <td>${esc(kindLabel(r.kind))}${r.seen_at?"":' <span class="badge pink">new</span>'}</td>
           <td class="small">${who(r)}</td>
@@ -5137,8 +5318,9 @@ async function loadLog(){
       `</td>`;
   };
   $("tab-log").innerHTML = `<div class="card"><h2>Admin Log</h2>` +
-    (rows.length?`<table><tr><th>${t("colWhen")}</th>${whoReady?`<th>${t("colWho")}</th>`:""}<th>${t("colAction")}</th><th>${t("colTarget")}</th><th>${t("colDetail")}</th></tr>`+
-      rows.map(r=>`<tr><td class="small">${dt(r.created_at)}</td>${whoReady?whoCell(r):""}<td>${esc(r.action)}</td>
+    (rows.length?listFilterHtml("tab-log","Filter by action, admin, target or detail","")
+      +`<table><tr><th>${t("colWhen")}</th>${whoReady?`<th>${t("colWho")}</th>`:""}<th>${t("colAction")}</th><th>${t("colTarget")}</th><th>${t("colDetail")}</th></tr>`+
+      rows.map(r=>`<tr class="filter-item"><td class="small">${dt(r.created_at)}</td>${whoReady?whoCell(r):""}<td>${esc(r.action)}</td>
       <td class="small">${esc(r.target_id||"")}</td><td class="small">${esc(maskEmailsInText(String(r.detail||"").replace(/wajah\s*:/gi,"reason:").replace(/· naam: /g,"· name: ").replace(/\(koi nahi\)/g,"(none)").replace(/, asal ₹/g,", actual ₹").replace(/keemat ₹/g,"price ₹").replace(/premium din/g,"premium days")))}</td></tr>`).join("")+"</table>"
     :"<p class='muted'>"+t("logEmpty")+"</p>")+"</div>";
 }
