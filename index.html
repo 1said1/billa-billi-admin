@@ -734,6 +734,12 @@ body:has(#app:not(.hide)) h1{position:static;width:auto;z-index:auto;
   font-size:22px;line-height:1.25;margin:0}
 body:has(#app:not(.hide)) #subTitle{position:static;width:auto;z-index:auto;
   font-size:13px;line-height:1.45;margin:4px 0 14px}
+/* Offer wrap must stack (button above menu), never inline-flex row:
+   the old `nav .offer-menu-wrap{display:inline-flex}` outranked the
+   organised fix, pushing the menu sideways/invisible. */
+nav#tabs .offer-menu-wrap,#app nav#tabs .offer-menu-wrap{
+  display:block;flex:none;width:100%}
+#app nav#tabs>button{flex:none}
 
 </style>
 </head>
@@ -3334,6 +3340,10 @@ async function toggleOfferMenu(event){
   if(event) event.stopPropagation();
   const menu = $("offerMenu");
   if(!menu.classList.contains("hide")){ closeOfferMenu(); return; }
+  // Clicking Offer also opens the Offer section in the main area
+  // (previously only the sidebar list opened, main stayed on old tab).
+  if(!offerKeyAllowed(selectedOfferKey)) selectedOfferKey = defaultOfferKey();
+  if(currentTab !== "offer") show("offer");
   // Show the names already known first, then fetch fresh names from the backend.
   if(!offerMenuItems.length)
     offerMenuItems = [...(can("official") ? [{key:"official", label:esc(t("ooMenu"))}] : []),
