@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
+<!-- GitHub Pages cannot set HTTP security headers, so CSP lives in meta.
+     Inline script/style are required by this single-file page; everything
+     else is locked to this site, the two CDNs below and Supabase. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>Billa Billi Match — Admin</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -901,7 +905,20 @@ nav#tabs .offer-menu .offer-menu-meta{flex:none;margin-left:8px;
 // Publishable key only (the app one). NEVER put a secret/service-role key here.
 const SUPABASE_URL = "https://dsfyofdyqczhfilecsxt.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_xMdFJ3yvLkvAu8N8aJWXiw_r3XWJY4w";
-const sb = supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+// Read requests get a hard 30s timeout so a dead network never leaves
+// the panel spinning forever. Writes/uploads are never cut off here —
+// a slow media upload must be allowed to finish.
+const timedAdminFetch = (input, init) => {
+  const method = ((init && init.method) || "GET").toUpperCase();
+  if (method !== "GET" && method !== "HEAD") return fetch(input, init);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 30000);
+  return fetch(input, { ...(init || {}), signal: controller.signal })
+    .finally(() => clearTimeout(timer));
+};
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+  global: { fetch: timedAdminFetch }
+});
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 // IDs go inside onclick="fn('...')" and id="..." attributes, where esc()
