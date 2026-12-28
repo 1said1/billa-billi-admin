@@ -523,6 +523,103 @@ body.sub .onoff{background:transparent;box-shadow:none}
   nav button::before{width:16px;font-size:13px}
 }
 
+
+/* ---------- Glass effect (old colours only) ---------- */
+/* Colour glows behind everything, so the translucent cards visibly blur them. */
+body{background:#150a24}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(560px 420px at 8% -6%,rgba(255,62,138,.42),transparent 65%),
+    radial-gradient(640px 480px at 102% 12%,rgba(123,47,247,.38),transparent 65%),
+    radial-gradient(520px 420px at 88% 108%,rgba(255,210,62,.16),transparent 65%),
+    radial-gradient(700px 520px at 30% 115%,rgba(74,45,122,.55),transparent 70%)}
+body.sub{background:#000}
+body.sub::before{background:
+    radial-gradient(560px 420px at 8% -6%,rgba(255,62,138,.30),transparent 65%),
+    radial-gradient(640px 480px at 102% 12%,rgba(123,47,247,.26),transparent 65%),
+    radial-gradient(520px 420px at 88% 108%,rgba(255,210,62,.10),transparent 65%),
+    radial-gradient(700px 520px at 30% 115%,rgba(60,60,75,.45),transparent 70%)}
+.wrap{position:relative;z-index:1}
+/* Glass cards: login, KPI, chart, dashboard and every section card. */
+.card,.chart-card,.mini-stat,.summary-cell,.vip-stat,.dash-section,.evidence-box{
+  background:linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.02) 42%),rgba(34,17,63,.58);
+  -webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);
+  border:1px solid rgba(255,255,255,.16);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(255,62,138,.12),0 18px 42px rgba(0,0,0,.45)}
+body.sub .card,body.sub .chart-card,body.sub .mini-stat,body.sub .summary-cell,
+body.sub .vip-stat,body.sub .dash-section,body.sub .evidence-box{
+  background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.02) 42%),rgba(12,12,16,.58);
+  border-color:rgba(255,255,255,.14);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -1px 0 rgba(255,62,138,.10),0 18px 42px rgba(0,0,0,.65)}
+/* Glass menus and message box. */
+.burger-menu,.offer-menu,.settings-menu,#msg{
+  background:linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.02) 45%),rgba(34,17,63,.66);
+  -webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);
+  border:1px solid rgba(255,255,255,.16);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.20),0 20px 46px rgba(0,0,0,.50)}
+body.sub .burger-menu,body.sub .offer-menu,body.sub .settings-menu,body.sub #msg{
+  background:linear-gradient(145deg,rgba(255,255,255,.08),rgba(255,255,255,.02) 45%),rgba(12,12,16,.66);
+  border-color:rgba(255,255,255,.14)}
+/* Glass inputs. */
+input,select,textarea{background:rgba(30,16,54,.55);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  border:1px solid rgba(255,255,255,.18);color:#fff;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+input:focus,select:focus,textarea:focus{border-color:#ff3e8a;outline:1px solid #ff3e8a;
+  box-shadow:0 0 0 3px rgba(255,62,138,.22),inset 0 1px 0 rgba(255,255,255,.12)}
+body.sub input,body.sub select,body.sub textarea{background:rgba(5,5,7,.55);border-color:rgba(255,255,255,.16)}
+/* Ghost buttons and inactive tabs: translucent glass. Primary/active stays solid pink. */
+button.ghost,nav#tabs button:not(.on),.chart-range button:not(.on){
+  background:rgba(42,24,69,.48);border:1px solid rgba(255,255,255,.14);color:#fff;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+button.ghost:hover,nav#tabs button:not(.on):hover{background:rgba(255,62,138,.24)}
+body.sub button.ghost,body.sub nav#tabs button:not(.on),body.sub .chart-range button:not(.on){
+  background:rgba(20,20,25,.48);border-color:rgba(255,255,255,.13)}
+body.sub button.ghost:hover,body.sub nav#tabs button:not(.on):hover{background:rgba(255,62,138,.22)}
+nav#tabs button.on{background:#ff3e8a;color:#fff;border-color:#ff3e8a}
+button.yellow{background:#ffd23e;color:#24103d}
+/* Tables stay readable on glass. */
+tr.click:hover{background:rgba(255,62,138,.14)}
+body.sub tr.click:hover{background:rgba(255,62,138,.12)}
+/* Sidebar and mobile tab bar: glass too. */
+@media (min-width:1024px){
+  body:not(.sub) #app nav#tabs{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.01) 40%),rgba(30,16,54,.55);
+    -webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);
+    border-right:1px solid rgba(255,255,255,.15);
+    box-shadow:inset -1px 0 0 rgba(255,62,138,.14),14px 0 38px rgba(0,0,0,.42)}
+  body.sub #app nav#tabs{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.01) 40%),rgba(5,5,7,.55);
+    -webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);
+    border-right:1px solid rgba(255,255,255,.13);
+    box-shadow:inset -1px 0 0 rgba(255,62,138,.12),14px 0 38px rgba(0,0,0,.60)}
+}
+@media (max-width:1023px){
+  body:not(.sub) nav#tabs{background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.02) 45%),rgba(34,17,63,.58);
+    -webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);
+    border:1px solid rgba(255,255,255,.15);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 16px 38px rgba(0,0,0,.42)}
+  body.sub nav#tabs{background:linear-gradient(145deg,rgba(255,255,255,.08),rgba(255,255,255,.02) 45%),rgba(12,12,16,.58);
+    -webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);
+    border:1px solid rgba(255,255,255,.13);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 16px 38px rgba(0,0,0,.60)}
+}
+/* No backdrop-filter support: keep text readable on near-solid cards. */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .card,.chart-card,.mini-stat,.summary-cell,.vip-stat,.dash-section,.evidence-box,
+  .burger-menu,.offer-menu,.settings-menu,#msg,nav#tabs{background:rgba(34,17,63,.94)}
+  body.sub .card,body.sub .chart-card,body.sub .mini-stat,body.sub .summary-cell,
+  body.sub .vip-stat,body.sub .dash-section,body.sub .evidence-box,
+  body.sub .burger-menu,body.sub .offer-menu,body.sub .settings-menu,body.sub #msg,
+  body.sub nav#tabs{background:rgba(12,12,16,.94)}
+}
+@media (prefers-reduced-transparency:reduce){
+  .card,.chart-card,.mini-stat,.summary-cell,.vip-stat,.dash-section,.evidence-box,
+  .burger-menu,.offer-menu,.settings-menu,#msg,nav#tabs{background:rgba(34,17,63,.94)}
+  body.sub .card,body.sub .chart-card,body.sub .mini-stat,body.sub .summary-cell,
+  body.sub .vip-stat,body.sub .dash-section,body.sub .evidence-box,
+  body.sub .burger-menu,body.sub .offer-menu,body.sub .settings-menu,body.sub #msg,
+  body.sub nav#tabs{background:rgba(12,12,16,.94)}
+}
 </style>
 </head>
 <body>
