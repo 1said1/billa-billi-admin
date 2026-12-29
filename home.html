@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org; connect-src https://ipwho.is; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>Billa Billi Match</title>
 <meta name="description" content="Billa Billi Match is an 18+ dating app for real people, with a fun Hinglish style. Coming soon.">
 <meta name="theme-color" content="#160a2e">
@@ -176,6 +176,15 @@ section{padding:72px 0 8px}
 .ring-legend .sw{width:12px;height:12px;border-radius:50%;flex:none;border:2px dashed rgba(255,79,163,.85)}
 .ring-legend li:nth-child(2) .sw{border-color:rgba(255,210,63,.9)}
 .ring-legend li:nth-child(3) .sw{border-style:solid;border-color:rgba(255,255,255,.65)}
+.near-map .tiles.dynamic{inset:auto;left:-16.667%;top:-25%;width:133.334%;height:150%;
+  grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr)}
+.map-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:12px;position:relative}
+.map-actions button{font:inherit;font-size:13px;font-weight:600;cursor:pointer;min-height:36px;
+  color:var(--text);background:rgba(255,255,255,.06);border:1px solid var(--line);
+  border-radius:999px;padding:7px 14px}
+.map-actions button:hover{background:rgba(255,255,255,.11)}
+.map-actions button:active{transform:scale(.98)}
+.map-actions small{font-size:12px;color:var(--faint);line-height:1.45}
 
 /* steps */
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:36px}
@@ -401,8 +410,8 @@ footer{margin-top:80px;border-top:1px solid var(--line);padding:40px 0 48px;back
           <p data-hinglish="Map par sirf ginti dikhti hai, kisi ki exact jagah nahi. Mashhoor jagahon ke paas ki ginti bhi dikhti hai."
              data-hi="मानचित्र पर केवल गिनती दिखती है, किसी की सटीक जगह नहीं। प्रसिद्ध स्थानों के पास की गिनती भी दिखती है।">The map shows counts only, never anyone's exact place. Counts near famous places are shown too.</p>
           <div class="rings">
-            <div class="near-map" role="img" aria-label="Example Near Me street map with count rings for 0 to 10, 10 to 20 and 20 to 30 kilometres. No exact place is shown.">
-              <div class="tiles" aria-hidden="true">
+            <div class="near-map" id="nearMap" role="img" aria-label="Example Near Me street map with count rings for 0 to 10, 10 to 20 and 20 to 30 kilometres. No exact place is shown.">
+              <div class="tiles" id="nearTiles" aria-hidden="true">
                 <img src="https://tile.openstreetmap.org/12/2925/1707.png" alt="" loading="lazy" decoding="async" referrerpolicy="strict-origin-when-cross-origin" draggable="false">
                 <img src="https://tile.openstreetmap.org/12/2926/1707.png" alt="" loading="lazy" decoding="async" referrerpolicy="strict-origin-when-cross-origin" draggable="false">
                 <img src="https://tile.openstreetmap.org/12/2927/1707.png" alt="" loading="lazy" decoding="async" referrerpolicy="strict-origin-when-cross-origin" draggable="false">
@@ -429,6 +438,11 @@ footer{margin-top:80px;border-top:1px solid var(--line);padding:40px 0 48px;back
               <li><span class="sw"></span>10–20 km · 342</li>
               <li><span class="sw"></span>20–30 km · 517</li>
             </ul>
+            <div class="map-actions">
+              <button type="button" id="nearGpsBtn" data-hinglish="Map par mera ilaaka dikhao" data-hi="मानचित्र पर मेरा इलाक़ा दिखाइए">Show my area on the map</button>
+              <small data-hinglish="Sheher ka andaza internet connection se lagta hai. Tumhari jagah save nahi hoti."
+                     data-hi="शहर का अंदाज़ा इंटरनेट कनेक्शन से लगता है। आपकी जगह सहेजी नहीं जाती।">Your city is guessed from your internet connection. Your location is not saved.</small>
+            </div>
           </div>
         </article>
 
@@ -698,6 +712,98 @@ footer{margin-top:80px;border-top:1px solid var(--line);padding:40px 0 48px;back
     });
     zone.addEventListener("pointerleave", function () { phone.style.transform = ""; });
   }
+
+  /* ---------- Near Me map: visitor's own area (IP city guess, GPS on tap) ----------
+     The location is used only in this browser to centre the example map.
+     It is never sent to our backend and never saved. GPS coordinates are
+     rounded to about 2 km before use, so the map shows an area, not a door. */
+  (function () {
+    var mapEl = document.getElementById("nearMap");
+    var tilesEl = document.getElementById("nearTiles");
+    var gpsBtn = document.getElementById("nearGpsBtn");
+    if (!mapEl || !tilesEl) return;
+    var ZOOM = 12, N = Math.pow(2, ZOOM);
+
+    function setMap(lat, lon) {
+      if (!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 85 || Math.abs(lon) > 180) return;
+      var x = (lon + 180) / 360 * N;
+      var latRad = lat * Math.PI / 180;
+      var y = (1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2 * N;
+      var originX = Math.floor(x) - ((x - Math.floor(x)) >= 0.5 ? 1 : 2);
+      var originY = Math.floor(y) - 1;
+      var html = "";
+      for (var row = 0; row < 3; row++) {
+        for (var col = 0; col < 4; col++) {
+          var tx = ((originX + col) % N + N) % N;
+          var ty = Math.min(N - 1, Math.max(0, originY + row));
+          html += '<img src="https://tile.openstreetmap.org/' + ZOOM + "/" + tx + "/" + ty +
+            '.png" alt="" loading="lazy" decoding="async" ' +
+            'referrerpolicy="strict-origin-when-cross-origin" draggable="false">';
+        }
+      }
+      tilesEl.innerHTML = html;
+      tilesEl.classList.add("dynamic");
+      /* shift the tile layer so the visitor's area sits at the map centre */
+      var shiftX = (2 - (x - originX)) / 4 * 100;
+      var shiftY = (1.5 - (y - originY)) / 3 * 100;
+      tilesEl.style.transform = "translate(" + shiftX + "%," + shiftY + "%)";
+      /* move the rings and count chips to the centre */
+      mapEl.querySelectorAll(".ring-overlay circle").forEach(function (c) {
+        c.setAttribute("cx", "150"); c.setAttribute("cy", "100");
+      });
+      var chips = mapEl.querySelectorAll(".count-chip");
+      var spots = [[56.8, 37.6], [37.1, 27.1], [74, 75.3]];
+      chips.forEach(function (chip, i) {
+        if (spots[i]) { chip.style.left = spots[i][0] + "%"; chip.style.top = spots[i][1] + "%"; }
+      });
+    }
+
+    /* 1) city guess from the internet connection, no permission needed.
+       Only latitude/longitude are requested; the service sees the IP. */
+    if (window.fetch) {
+      var ctrl = ("AbortController" in window) ? new AbortController() : null;
+      var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 4000) : null;
+      fetch("https://ipwho.is/?fields=success,latitude,longitude",
+            ctrl ? { signal: ctrl.signal } : undefined)
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (timer) clearTimeout(timer);
+          if (d && d.success !== false) setMap(parseFloat(d.latitude), parseFloat(d.longitude));
+        })
+        .catch(function () { if (timer) clearTimeout(timer); });
+    }
+
+    /* 2) GPS only when the visitor taps the button, never on page load */
+    function setBtnText(en, hinglish, hi) {
+      if (!gpsBtn) return;
+      gpsBtn.dataset.en = en; gpsBtn.dataset.hinglish = hinglish; gpsBtn.dataset.hi = hi;
+      var lang = document.documentElement.lang;
+      gpsBtn.textContent = lang === "hi" ? hi : (lang === "hi-Latn" ? hinglish : en);
+    }
+    if (gpsBtn) {
+      gpsBtn.addEventListener("click", function () {
+        if (!navigator.geolocation) {
+          setBtnText("Location is not available here",
+                     "Yahan location nahi mil sakti", "यहाँ स्थान नहीं मिल सकता");
+          return;
+        }
+        setBtnText("Finding your area…", "Tumhara ilaaka dhundh rahe hain…",
+                   "आपका इलाक़ा ढूँढ रहे हैं…");
+        navigator.geolocation.getCurrentPosition(function (pos) {
+          /* round to roughly 2 km so only the area shows, never the exact place */
+          var lat = Math.round(pos.coords.latitude / 0.02) * 0.02;
+          var lon = Math.round(pos.coords.longitude / 0.02) * 0.02;
+          setMap(lat, lon);
+          setBtnText("Showing your area", "Tumhara ilaaka dikh raha hai",
+                     "आपका इलाक़ा दिख रहा है");
+        }, function () {
+          setBtnText("Location not allowed — city map stays",
+                     "Location ki ijazat nahi mili — sheher wala map hi rahega",
+                     "स्थान की अनुमति नहीं मिली — शहर वाला मानचित्र ही रहेगा");
+        }, { timeout: 10000, maximumAge: 300000 });
+      });
+    }
+  })();
 
   /* ---------- light particles background ---------- */
   var canvas = document.getElementById("particles");
