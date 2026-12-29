@@ -1192,6 +1192,88 @@ body.sub .log-more summary{color:#ff8fb8}
   }
 }
 </style>
+
+<style id="desktop-icon-rail">
+/* ---------- Desktop icon rail + table width (2026-12-29, Suraj:
+   "yeha ke sirf icons dikhna chhiaye jab mouse corcer leke jaye
+   tabhi pura naam dikhna chhiaye (hover) aur yeha sab kuch theek
+   se nhi dikh rha") ----------
+   Root cause: the fixed 248px sidebar always showed full names and
+   ate the width, while td/th had overflow-wrap:anywhere, so the
+   Users table squeezed and REPORTS / "0 matches" / Story broke
+   mid-word. Now on wide screens the sidebar is a 76px icon rail;
+   hovering it (or keyboard-focusing into it) opens
+   it over the content with full names, and moving away collapses
+   it back to icons. The freed width goes to the content/tables.
+   Pending badges stay pinned on the icon, the active item stays
+   pink, and permission-hidden items stay hidden (same .hide rule).
+   No (hover:hover) gate: some touch laptops report hover:none even
+   with a mouse attached, which would silently keep the old full
+   sidebar. On a touch screen a tap on the rail opens it the same
+   way, and tapping the content closes it again.
+   Mobile (<=768px) bottom navigation is untouched. Old colours:
+   Main plum/pink/yellow glass, sub-admin black/pink glass. */
+@media (min-width:1024px){
+  body:has(#app:not(.hide)) .wrap{margin-left:76px;max-width:1560px}
+  /* z-index above the frozen header (940) so the opened sidebar
+     covers it instead of the header covering the names; the burger
+     (1000) and Ctrl+K (1200) still stay on top. */
+  #app nav#tabs{width:76px;padding:18px 12px;overflow-x:hidden;z-index:950;
+    transition:width .22s ease}
+  #app nav#tabs:hover,#app nav#tabs:has(:focus-visible){width:252px}
+  body:not(.sub) #app nav#tabs:hover,
+  body:not(.sub) #app nav#tabs:has(:focus-visible){
+    background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.01) 40%),rgba(30,16,54,.94);
+    box-shadow:inset -1px 0 0 rgba(255,62,138,.14),18px 0 44px rgba(0,0,0,.55)}
+  body.sub #app nav#tabs:hover,
+  body.sub #app nav#tabs:has(:focus-visible){
+    background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.01) 40%),rgba(5,5,7,.95);
+    box-shadow:inset -1px 0 0 rgba(255,62,138,.12),18px 0 44px rgba(0,0,0,.70)}
+  #app nav#tabs>button,#app nav#tabs #offerTabBtn{position:relative;
+    padding:0 15px;gap:8px;overflow:hidden}
+  #app nav#tabs>button::before,#app nav#tabs #offerTabBtn::before{
+    width:20px;font-size:18px}
+  /* Only the icon shows on the rail; the name slides in on hover. */
+  #app nav#tabs .nav-label{max-width:0;opacity:0;overflow:hidden;
+    white-space:nowrap;transition:max-width .22s ease,opacity .15s ease}
+  #app nav#tabs:hover .nav-label,
+  #app nav#tabs:has(:focus-visible) .nav-label{max-width:170px;opacity:1}
+  /* Pending count stays visible on the collapsed icon. */
+  #app nav#tabs .msg-unread{position:absolute;top:5px;right:5px;
+    margin:0;min-width:19px;padding:0 5px;font-size:11px;
+    line-height:18px;z-index:1}
+  #app nav#tabs:hover .msg-unread,
+  #app nav#tabs:has(:focus-visible) .msg-unread{
+    position:static;margin-left:auto;min-width:22px;padding:1px 7px;
+    font-size:12px;line-height:1.5}
+  /* An open Offer list only shows while the sidebar is open. */
+  #app nav#tabs .offer-menu{display:none}
+  #app nav#tabs:hover .offer-menu:not(.hide),
+  #app nav#tabs:has(:focus-visible) .offer-menu:not(.hide){display:block}
+  @media (prefers-reduced-motion:reduce){
+    #app nav#tabs,#app nav#tabs .nav-label{transition:none}
+  }
+}
+/* Tables on desktop/tablet: headings and short values never break
+   mid-word (REPORTS, "0 matches", Story stay on one line); long
+   names/emails/IDs can still wrap so nothing overflows the card. */
+@media (min-width:769px){
+  th{white-space:nowrap;overflow-wrap:normal;word-break:normal}
+  td{overflow-wrap:break-word;word-break:normal}
+  td button{white-space:nowrap}
+  .badge{white-space:nowrap}
+  .users-table th,.users-table td{padding:11px 10px}
+  .users-table td.cell-user{overflow-wrap:anywhere;min-width:200px}
+  .users-table td.cell-photo{min-width:62px}
+  .users-table td:nth-child(3){min-width:110px}
+  .users-table td:nth-child(4){min-width:150px}
+  .users-table td:nth-child(5){min-width:84px;white-space:nowrap}
+  .users-table td:nth-child(5) .muted{white-space:nowrap}
+  .users-table td:nth-child(6){min-width:132px}
+  .users-table td.cell-story{min-width:84px}
+  .users-table td.cell-story button{min-width:76px;padding:8px 16px}
+}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -1260,19 +1342,19 @@ body.sub .log-more summary{color:#ff8fb8}
 <button id="cmdkBtn" class="ghost cmdk-hint" title="Quick jump to any tab, or search users (Ctrl+K)" onclick="openCmdk()">Ctrl+K</button>
 </div>
 <nav id="tabs">
-<button data-t="dash" title="Open Dashboard" class="on" onclick="show('dash')">Dashboard</button>
-<button data-t="users" title="Open Users" onclick="show('users')">Users</button>
-<button data-t="photos" title="Open Photos" onclick="show('photos')">Photos<span id="photosPendingBadge" class="msg-unread hide">0</span></button>
-<button data-t="verify" title="Open Verification" onclick="show('verify')">Verification<span id="verifyPendingBadge" class="msg-unread hide">0</span></button>
-<button data-t="reports" title="Open Reports" onclick="show('reports')">Reports<span id="reportsPendingBadge" class="msg-unread hide">0</span></button>
-<button data-t="messages" title="Open Messages" onclick="show('messages')"><span id="messagesTabLabel">Messages</span><span id="messagesUnreadBadge" class="msg-unread hide">0</span></button>
-<button data-t="deletes" title="Open Delete Requests" onclick="show('deletes')">Delete Requests<span id="deletesPendingBadge" class="msg-unread hide">0</span></button>
+<button data-t="dash" title="Open Dashboard" class="on" onclick="show('dash')"><span class="nav-label">Dashboard</span></button>
+<button data-t="users" title="Open Users" onclick="show('users')"><span class="nav-label">Users</span></button>
+<button data-t="photos" title="Open Photos" onclick="show('photos')"><span class="nav-label">Photos</span><span id="photosPendingBadge" class="msg-unread hide">0</span></button>
+<button data-t="verify" title="Open Verification" onclick="show('verify')"><span class="nav-label">Verification</span><span id="verifyPendingBadge" class="msg-unread hide">0</span></button>
+<button data-t="reports" title="Open Reports" onclick="show('reports')"><span class="nav-label">Reports</span><span id="reportsPendingBadge" class="msg-unread hide">0</span></button>
+<button data-t="messages" title="Open Messages" onclick="show('messages')"><span id="messagesTabLabel" class="nav-label">Messages</span><span id="messagesUnreadBadge" class="msg-unread hide">0</span></button>
+<button data-t="deletes" title="Open Delete Requests" onclick="show('deletes')"><span class="nav-label">Delete Requests</span><span id="deletesPendingBadge" class="msg-unread hide">0</span></button>
 <span class="offer-menu-wrap" id="offerMenuWrap">
-<button id="offerTabBtn" data-t="offer" title="Offers — pick one from the list" aria-haspopup="menu" aria-expanded="false" aria-controls="offerMenu" onclick="toggleOfferMenu(event)">Offer ▾</button>
+<button id="offerTabBtn" data-t="offer" title="Offers — pick one from the list" aria-haspopup="menu" aria-expanded="false" aria-controls="offerMenu" onclick="toggleOfferMenu(event)"><span class="nav-label">Offer ▾</span></button>
 <div id="offerMenu" class="offer-menu hide" role="menu"></div>
 </span>
-<button data-t="push" title="Open Push" onclick="show('push')">Push</button>
-<button data-t="security" title="Open Security Alerts" onclick="show('security')">Security Alerts<span id="securityUnreadBadge" class="msg-unread hide">0</span></button>
+<button data-t="push" title="Open Push" onclick="show('push')"><span class="nav-label">Push</span></button>
+<button data-t="security" title="Open Security Alerts" onclick="show('security')"><span class="nav-label">Security Alerts</span><span id="securityUnreadBadge" class="msg-unread hide">0</span></button>
 </nav>
 
 <div id="tab-dash"></div>
