@@ -1480,6 +1480,32 @@ body.sub .dq-open{color:#ff8fb8}
   .dash-handy .health-line{flex:1 1 auto}
 }
 </style>
+
+<style id="users-pagination">
+/* ---------- Users pagination (2026-12-29, Suraj: "admin panel mei
+   users mei latest 10 users page pe dikahye aur har 1 user pe
+   next page") ----------
+   One page shows the latest 10 users; Previous / Next below the
+   list move page by page with "Page X of Y · N users". Same old
+   colours (Main plum/pink/yellow, sub-admin black/pink),
+   minimalist, English only. Desktop table and mobile cards are
+   unchanged apart from showing 10 at a time. */
+#usersList{scroll-margin-top:118px}
+.users-pager{display:flex;align-items:center;justify-content:space-between;
+  gap:12px;margin-top:14px;flex-wrap:wrap}
+.users-pager button{min-width:124px;min-height:44px;padding:10px 18px;
+  font-size:14px}
+.users-pager button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.users-page-info{flex:1;text-align:center;font-weight:700;font-size:14px;
+  white-space:nowrap}
+.users-pager-note{margin:8px 0 0;text-align:center}
+@media (max-width:768px){
+  .users-pager{gap:10px}
+  .users-pager button{flex:1 1 0;min-width:0;min-height:52px;
+    font-size:15px;border-radius:14px}
+  .users-page-info{order:-1;flex:1 1 100%;font-size:15px}
+}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -1569,16 +1595,16 @@ body.sub .dq-open{color:#ff8fb8}
 <div class="card"><h2>Users</h2>
 <div class="row">
 <div style="flex:2;min-width:200px"><input id="q" placeholder="Search name, BBM-1042, email or city"></div>
-<div style="flex:1;min-width:140px"><select id="qGender"><option value="">Male + Female</option><option value="billa">Male</option><option value="billi">Female</option></select></div>
-<div style="flex:1;min-width:140px"><select id="qFilter"><option value="">All</option><option value="verified">Verified</option><option value="unverified">Unverified</option><option value="premium">Premium</option><option value="banned">Banned</option></select></div>
+<div style="flex:1;min-width:140px"><select id="qGender" onchange="loadUsers()"><option value="">Male + Female</option><option value="billa">Male</option><option value="billi">Female</option></select></div>
+<div style="flex:1;min-width:140px"><select id="qFilter" onchange="loadUsers()"><option value="">All</option><option value="verified">Verified</option><option value="unverified">Unverified</option><option value="premium">Premium</option><option value="banned">Banned</option></select></div>
 <button id="searchBtn" title="Search users with these filters" onclick="loadUsers()">Search</button>
 </div>
 <div id="deepFilters" class="form-grid hide">
 <div><input id="qCity" placeholder="City / area"></div>
-<div><select id="qPremium"><option value="">Premium: all</option><option value="yes">Premium only</option><option value="no">Not Premium</option></select></div>
-<div><select id="qVerified"><option value="">Verified: all</option><option value="yes">Verified only</option><option value="no">Not verified</option></select></div>
-<div><select id="qBanned"><option value="">Banned: all</option><option value="yes">Banned only</option><option value="no">Not banned</option></select></div>
-<div><select id="qVip"><option value="">VIP: all</option><option value="yes">VIP only</option><option value="no">Not VIP</option></select></div>
+<div><select id="qPremium" onchange="loadUsers()"><option value="">Premium: all</option><option value="yes">Premium only</option><option value="no">Not Premium</option></select></div>
+<div><select id="qVerified" onchange="loadUsers()"><option value="">Verified: all</option><option value="yes">Verified only</option><option value="no">Not verified</option></select></div>
+<div><select id="qBanned" onchange="loadUsers()"><option value="">Banned: all</option><option value="yes">Banned only</option><option value="no">Not banned</option></select></div>
+<div><select id="qVip" onchange="loadUsers()"><option value="">VIP: all</option><option value="yes">VIP only</option><option value="no">Not VIP</option></select></div>
 </div>
 <div id="usersList"></div></div>
 <div id="userDetail"></div>
@@ -2316,16 +2342,20 @@ function applyStaticText(){
 // har akshar par nahi. Search button pehle jaisa hi kaam karta hai.
 let qSearchTimer = null;
 document.addEventListener("DOMContentLoaded", () => {
-  const q = $("q");
-  if (!q) return;
-  q.addEventListener("input", () => {
-    clearTimeout(qSearchTimer);
-    qSearchTimer = setTimeout(() => {
-      if (!$("tab-users").classList.contains("hide")) loadUsers();
-    }, 400);
-  });
-  q.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") { clearTimeout(qSearchTimer); loadUsers(); }
+  // Search box and Deep Search city box share the debounce; any
+  // change is a new filter, so loadUsers restarts at page 1.
+  ["q", "qCity"].forEach(id => {
+    const el = $(id);
+    if (!el) return;
+    el.addEventListener("input", () => {
+      clearTimeout(qSearchTimer);
+      qSearchTimer = setTimeout(() => {
+        if (!$("tab-users").classList.contains("hide")) loadUsers();
+      }, 400);
+    });
+    el.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { clearTimeout(qSearchTimer); loadUsers(); }
+    });
   });
 });
 function msg(t){ const m=$("msg"); m.style.display="block"; m.textContent=t; }
@@ -3813,27 +3843,58 @@ async function openUserStory(id){
   }
   box.scrollIntoView({behavior:"smooth", block:"start"});
 }
-async function loadUsers(){
-  applyTabVisibility();
-  let rows;
-  if(can("deep_search")){
-    rows = await rpc("admin_users_search_v2", {
-      p_search:likeEsc($("q").value), p_gender:$("qGender").value,
-      p_city:likeEsc($("qCity").value), p_premium:$("qPremium").value,
-      p_verified:$("qVerified").value, p_banned:$("qBanned").value,
-      p_vip:$("qVip").value, p_limit:100, p_offset:0});
-  }else if(can("users") || can("ban") || can("device_ban")){
-    rows = await rpc("admin_users_list",{p_search:likeEsc($("q").value),p_gender:$("qGender").value,p_filter:$("qFilter").value});
-  }else{
-    $("usersList").innerHTML =
-      `<p class="muted">Search by name or BBM code needs the Deep user search tick.
-       A user story can be opened from Risky users / Fake profile alerts.</p>`;
+/* Users pagination (2026-12-29): latest 10 users on one page,
+   Previous / Next below. Root cause of the old behaviour: the
+   whole list rendered at once, and Deep Search asked the backend
+   for only the first 100 (the other list stops at 200), so the
+   total could be wrong and older users were unreachable. Deep
+   Search now reads every 200-user batch with p_offset until the
+   backend returns a short batch, so the total is exact; the
+   plain list has no offset in the backend and stops at 200, so
+   at exactly 200 it honestly shows "200+ users". Both backend
+   functions already order by created_at desc (latest first);
+   the sort below only guarantees it. Changing any search/filter
+   resets to page 1; opening a user keeps the current page.
+   Photo links are signed only for the 10 users on the page. */
+const USERS_PER_PAGE = 10;
+let usersPage = 1;
+let usersRows = [];
+let usersTotalExact = true;
+let usersFilterKey = null;
+let usersLoadSeq = 0;
+let usersRenderSeq = 0;
+function usersCurrentFilterKey(mode){
+  return [mode, $("q").value, $("qGender").value, $("qFilter").value,
+    $("qCity").value, $("qPremium").value, $("qVerified").value,
+    $("qBanned").value, $("qVip").value].join("\u0001");
+}
+function usersTotalPages(){
+  return Math.max(1, Math.ceil(usersRows.length / USERS_PER_PAGE));
+}
+async function renderUsersPage(){
+  const seq = ++usersRenderSeq;
+  usersPage = Math.min(Math.max(1, usersPage), usersTotalPages());
+  const start = (usersPage - 1) * USERS_PER_PAGE;
+  const pageRows = usersRows.slice(start, start + USERS_PER_PAGE);
+  const urls = await signed("profile-photos", pageRows.map(r=>r.main_photo_path));
+  if(seq !== usersRenderSeq) return; // a newer page/filter won
+  const canDetail = can("users") || can("ban") || can("device_ban");
+  if(!usersRows.length){
+    $("usersList").innerHTML = "<p class='muted'>"+t("noUser")+"</p>";
     return;
   }
-  const urls = await signed("profile-photos", rows.map(r=>r.main_photo_path));
-  const canDetail = can("users") || can("ban") || can("device_ban");
-  $("usersList").innerHTML = rows.length ? `<table class="users-table"><tr><th>${t("thPhoto")}</th><th>${t("thUser")}</th><th>${t("thCity")}</th><th>${t("thStatus")}</th><th>${t("thReports")}</th><th>${t("thAccount")}</th><th></th></tr>` +
-    rows.map(r=>`<tr class="click" onclick="${canDetail ? `openUser('${aid(r.user_id)}')` : `openUserStory('${aid(r.user_id)}')`}">
+  const totalPages = usersTotalPages();
+  const totalLabel = usersTotalExact
+    ? `${usersRows.length} user${usersRows.length === 1 ? "" : "s"}`
+    : `${usersRows.length}+ users`;
+  const pager = `<div class="users-pager" aria-label="Users pages">
+    <button class="ghost" title="Previous page" onclick="goUsersPage(${usersPage - 1})"${usersPage <= 1 ? " disabled" : ""}>← Previous</button>
+    <span class="users-page-info">Page ${usersPage} of ${totalPages} · ${totalLabel}</span>
+    <button title="Next page" onclick="goUsersPage(${usersPage + 1})"${usersPage >= totalPages ? " disabled" : ""}>Next →</button>
+    </div>` + (usersTotalExact ? "" :
+    `<p class="muted small users-pager-note">Showing the first ${usersRows.length} users. Search or filter to narrow the list.</p>`);
+  $("usersList").innerHTML = `<table class="users-table"><tr><th>${t("thPhoto")}</th><th>${t("thUser")}</th><th>${t("thCity")}</th><th>${t("thStatus")}</th><th>${t("thReports")}</th><th>${t("thAccount")}</th><th></th></tr>` +
+    pageRows.map(r=>`<tr class="click" onclick="${canDetail ? `openUser('${aid(r.user_id)}')` : `openUserStory('${aid(r.user_id)}')`}">
       <td class="cell-photo">${urls[r.main_photo_path]?`<img class="ph" style="width:54px;height:68px" src="${esc(urls[r.main_photo_path])}">`:"—"}</td>
       <td class="cell-user"><b>${esc(r.display_name)}</b>, ${esc(r.age)}<br><span class="badge">${code(r.admin_code)}</span>
       <span class="badge">${r.gender==="billi"?"Female":"Male"}</span>${r.is_verified?'<span class="badge yellow">✓ Verified</span>':""}${r.is_premium?'<span class="badge pink">Premium</span>':""}${r.is_vip?'<span class="badge pink">VIP</span>':""}${r.is_banned?'<span class="badge red">Banned</span>':""}</td>
@@ -3844,9 +3905,62 @@ async function loadUsers(){
       <td class="small" data-label="${t("thAccount")}">${dt(r.created_at)}</td>
       <td class="cell-story">${can("user_story") ? `<button class="ghost"
         title="Open this user's story"
-        onclick="event.stopPropagation();openUserStory('${aid(r.user_id)}')">Story</button>` : ""}</td></tr>`).join("") + "</table>"
-    : "<p class='muted'>"+t("noUser")+"</p>";
+        onclick="event.stopPropagation();openUserStory('${aid(r.user_id)}')">Story</button>` : ""}</td></tr>`).join("") + "</table>" + pager;
 }
+function goUsersPage(page){
+  const next = Math.min(Math.max(1, page), usersTotalPages());
+  if(next === usersPage) return;
+  usersPage = next;
+  renderUsersPage()
+    .then(()=>{ $("usersList").scrollIntoView({behavior:"smooth", block:"start"}); })
+    .catch(()=>{});
+}
+async function loadUsers(){
+  applyTabVisibility();
+  const mode = can("deep_search") ? "deep"
+    : (can("users") || can("ban") || can("device_ban")) ? "list" : "none";
+  if(mode === "none"){
+    usersRows = []; usersPage = 1; usersFilterKey = null;
+    $("usersList").innerHTML =
+      `<p class="muted">Search by name or BBM code needs the Deep user search tick.
+       A user story can be opened from Risky users / Fake profile alerts.</p>`;
+    return;
+  }
+  const key = usersCurrentFilterKey(mode);
+  if(key !== usersFilterKey){ usersPage = 1; usersFilterKey = key; }
+  const loadSeq = ++usersLoadSeq;
+  let rows = [];
+  let exact = true;
+  if(mode === "deep"){
+    let offset = 0;
+    while(true){
+      const batch = await rpc("admin_users_search_v2", {
+        p_search:likeEsc($("q").value), p_gender:$("qGender").value,
+        p_city:likeEsc($("qCity").value), p_premium:$("qPremium").value,
+        p_verified:$("qVerified").value, p_banned:$("qBanned").value,
+        p_vip:$("qVip").value, p_limit:200, p_offset:offset}) || [];
+      if(loadSeq !== usersLoadSeq) return; // newer search/filter won
+      rows = rows.concat(batch);
+      if(batch.length < 200) break;
+      offset += 200;
+      if(offset >= 20000){ exact = false; break; } // safety stop
+    }
+  }else{
+    rows = await rpc("admin_users_list",{p_search:likeEsc($("q").value),p_gender:$("qGender").value,p_filter:$("qFilter").value}) || [];
+    if(loadSeq !== usersLoadSeq) return;
+    exact = rows.length < 200; // backend list stops at 200, no offset
+  }
+  const seen = new Set();
+  usersRows = rows.filter(r=>{
+      if(!r || seen.has(r.user_id)) return false;
+      seen.add(r.user_id); return true;
+    }).sort((a,b)=>
+      (new Date(b.created_at || 0) - new Date(a.created_at || 0)) ||
+      ((b.admin_code || 0) - (a.admin_code || 0)));
+  usersTotalExact = exact;
+  await renderUsersPage();
+}
+
 let currentUser=null;
 async function openUser(id){
   show("users");
