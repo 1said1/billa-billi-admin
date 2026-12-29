@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>/* Clickjacking guard: this panel must never run inside
+   another site's frame (frame-ancestors does not work in a CSP
+   meta tag on GitHub Pages, so break out of any frame). */
+if(window.top !== window.self){ try{ window.top.location =
+  window.self.location.href; }catch(e){
+  document.documentElement.style.display = "none"; } }</script>
 <meta name="theme-color" content="#22113f">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
@@ -14,7 +20,10 @@
      else is locked to this site, the two CDNs below and Supabase. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>Billa Billi Match — Admin</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<!-- Pinned exact version (same as the app package-lock). No SRI:
+     a hash that is not verified against the served file would
+     break login, so pinning is the safe step here. -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#150a24;color:#fff}
 a{color:#ffd23e}button{cursor:pointer;border:0;border-radius:12px;padding:10px 16px;font-weight:700;background:#ff3e8a;color:#fff}
@@ -1984,7 +1993,11 @@ const T = {
  status:{pending:"Pending",approved:"Approved",rejected:"Rejected",revoked:"Revoked",active:"Active",cancelled:"Cancelled",open:"Open",reviewing:"Reviewing",actioned:"Actioned",dismissed:"Dismissed",expired:"Expired"},
  plan:{weekly:"Weekly",monthly:"Monthly",yearly:"Yearly",lifetime:"Lifetime",custom:"Custom"}
 };
-function t(k,v){ let s=(T[k] ?? k); if(v) for(const x in v) s=s.replaceAll("{"+x+"}", v[x]); return s; }
+/* Parameter values are always escaped here, so a name/ID typed by
+   a user can never become HTML through a translation string.
+   The template's own <b>/<br> stays as written. Callers must not
+   esc() the value or the whole t() result again (double escape). */
+function t(k,v){ let s=(T[k] ?? k); if(v) for(const x in v) s=s.replaceAll("{"+x+"}", esc(v[x])); return s; }
 const st = x => T.status[x] || x;
 const planLabel = x => T.plan[x] || x;
 // Fill the static page text (login, reset, burger menu, search) from T.
@@ -2056,6 +2069,44 @@ async function doLogin(){
   $("loginBtn").disabled=false;
 }
 async function doLogout(){ await sb.auth.signOut(); location.reload(); }
+/* Idle auto-logout: 30 minutes with no mouse/keyboard/touch activity
+   signs the admin out and returns to the login screen, so an open
+   panel on a shared/lost device does not stay logged in. Reloading
+   also clears every loaded user row from the page. */
+const IDLE_LIMIT_MS = 30 * 60 * 1000;
+let idleTimer = null, idleLastActivity = Date.now(), idleLastReset = 0;
+async function idleLogout(){
+  if(!adminReady) return;
+  adminReady = false;
+  try{ sessionStorage.setItem("bbmLoginMsg",
+    "You were logged out after 30 minutes of no activity. Please log in again."); }catch(e){}
+  try{ await sb.auth.signOut(); }catch(e){}
+  location.reload();
+}
+function idleActivity(){
+  idleLastActivity = Date.now();
+  if(!adminReady) return;
+  const now = idleLastActivity;
+  if(now - idleLastReset < 10000 && idleTimer) return; // throttle
+  idleLastReset = now;
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(idleLogout, IDLE_LIMIT_MS);
+}
+function startIdleWatch(){
+  idleLastActivity = Date.now(); idleLastReset = 0;
+  ["mousedown","mousemove","keydown","touchstart","scroll","wheel","click"]
+    .forEach(ev => document.addEventListener(ev, idleActivity,
+      {passive:true}));
+  document.addEventListener("visibilitychange", () => {
+    if(document.visibilityState === "visible" &&
+       Date.now() - idleLastActivity >= IDLE_LIMIT_MS) idleLogout();
+  });
+  setInterval(() => {
+    if(adminReady && Date.now() - idleLastActivity >= IDLE_LIMIT_MS)
+      idleLogout();
+  }, 60000);
+  idleActivity();
+}
 async function enter(){
   const {data:{session}} = await sb.auth.getSession();
   if(!session || session.user.is_anonymous) return;
@@ -2085,6 +2136,7 @@ async function enter(){
   refreshSecurityBadge();
   refreshPendingBadges();
   startBadgeAutoRefresh();
+  startIdleWatch();
   show(tabFromHash() || firstAllowedTab());
 }
 // Red pending-count badges (Photos / Verification / Reports / Delete
@@ -2550,7 +2602,7 @@ function dashboardChartsHtml(c){
     chartsRangeHtml(activeRange) +
     (c._legacyRange
       ? `<p class="muted small">⚠️ ${t("chartsRangeSqlMissing")}</p>` : "") +
-    `<p class="muted small">${esc(t("chartsNote", {range: rangeNote}))}</p>
+    `<p class="muted small">${t("chartsNote", {range: rangeNote})}</p>
     <div class="chart-grid">${cards.join("")}</div>`);
 }
 /* Admin insights: today, live, money, refunds, risk, fake alerts,
@@ -2738,6 +2790,56 @@ function refundsHtml(r){
     + `<h3>Refunded Play / VIP rows</h3>` + (refundedRows
       ? `<table><tr><th>User</th><th>Plan</th><th>Amount</th><th>Play order</th><th>Case</th></tr>${refundedRows}</table>`
       : `<p class="muted small">No refunded payment row yet.</p>`));
+}
+/* Duplicate purchases (Refunds tick): same user + same amount bought
+   twice within 5 minutes, plus attempts the backend blocked. The RPC
+   sends no email — only user id, BBM code, amount and time. */
+async function loadDuplicatePurchases(){
+  const box = $("dash-body-duplicate-purchases");
+  if(!box || !can("refunds")) return;
+  const summary = document.querySelector(
+    "#dash-head-duplicate-purchases .dash-section-summary");
+  let data;
+  try{ data = await rpc("admin_duplicate_purchases", {p_limit:100}); }
+  catch(e){
+    if(summary) summary.textContent = "⚠️";
+    box.innerHTML = `<p class="muted small">⚠️ Duplicate purchases will
+      come from the backend — run the security patch SQL first, then
+      this section will work.</p>
+      <p class="muted small">${esc(e.message || "")}</p>`;
+    return;
+  }
+  const pairs = Array.isArray(data?.pairs) ? data.pairs : [];
+  const blocked = Array.isArray(data?.blocked_attempts)
+    ? data.blocked_attempts : [];
+  if(summary) summary.textContent =
+    `${pairs.length} pair${pairs.length === 1 ? "" : "s"} · ` +
+    `${blocked.length} blocked`;
+  const who = r => `<b>${code(r.admin_code)}</b>` +
+    `<div class="muted small">${esc(String(r.user_id || "").slice(0, 8))}…</div>`;
+  const pairRows = pairs.map(r => `<tr>
+    <td>${who(r)}</td><td>${inrFmt(r.amount_inr)}</td>
+    <td class="small">${dt(r.first_at)}<br>${dt(r.second_at)}</td>
+    <td class="small">${esc(r.seconds_between ?? "—")} sec<br>
+      ${esc(r.first_source || "")} → ${esc(r.second_source || "")}</td>
+    </tr>`).join("");
+  const blockedRows = blocked.map(r => `<tr>
+    <td>${who(r)}</td><td>${inrFmt(r.amount_inr)}</td>
+    <td class="small">${esc(r.event || "")}</td>
+    <td class="small">${dt(r.created_at)}</td></tr>`).join("");
+  box.innerHTML =
+    `<p class="muted small">Same user, same amount, two paid purchases
+     within 5 minutes — check these for a double charge / refund.
+     Blocked attempts are repeat purchases the backend stopped.</p>`
+    + `<h3>Duplicate pairs</h3>` + (pairRows
+      ? `<table><tr><th>User</th><th>₹</th><th>First / second</th>
+         <th>Gap / source</th></tr>${pairRows}</table>`
+      : `<p class="muted small">No duplicate purchase pair found.</p>`)
+    + `<h3>Blocked attempts (last 30 days)</h3>` + (blockedRows
+      ? `<table><tr><th>User</th><th>₹</th><th>Event</th>
+         <th>When</th></tr>${blockedRows}</table>`
+      : `<p class="muted small">No blocked duplicate attempt in the
+         last 30 days.</p>`);
 }
 async function createRefundCase(userId, reportId, subscriptionId){
   if(!can("refunds")) return;
@@ -3228,7 +3330,7 @@ async function loadDash(){
     const inr = n => "₹"+Number(n||0).toLocaleString("en-IN");
     const rows = (s.offers_summary || []).map(o=>`<tr>
       <td><b>${esc(o.name)}</b>${o.is_active?"":" "+esc(t("offerHidden"))}
-        <div class="muted small">${o.days ? esc(t("daysWord",{n:o.days})) : esc(t("lifetimeWord"))}</div></td>
+        <div class="muted small">${o.days ? t("daysWord",{n:o.days}) : esc(t("lifetimeWord"))}</div></td>
       <td>${inr(o.offer_price_inr)}${Number(o.actual_price_inr) > Number(o.offer_price_inr)
         ? ` <span class="muted small"><s>${inr(o.actual_price_inr)}</s></span>` : ""}</td>
       <td>${esc(o.purchases ?? 0)}</td><td>${esc(o.buyers ?? 0)}</td>
@@ -3242,9 +3344,9 @@ async function loadDash(){
         <th>${t("thPurchases")}</th><th>${t("thBuyers")}</th><th>${t("thRevenue")}</th></tr>
       ${rows}
       <tr><td><b>${t("refRowName")}</b>
-        <div class="muted small">${esc(t("refRowSub",{c:s.referral_claims_total ?? 0,
+        <div class="muted small">${t("refRowSub",{c:s.referral_claims_total ?? 0,
           u:s.referral_users_came ?? 0, i:s.referral_inviters ?? 0,
-          r:s.referral_rewarded_claims ?? 0, d:s.referral_premium_days ?? 0}))}</div></td>
+          r:s.referral_rewarded_claims ?? 0, d:s.referral_premium_days ?? 0})}</div></td>
         <td>₹0</td><td>${esc(s.referral_claims_total ?? 0)}</td>
         <td>${esc(s.referral_users_came ?? 0)}</td><td>₹0</td></tr>
       <tr class="click" title="Open / close the admin gift list" onclick="toggleGiftList()">
@@ -3252,8 +3354,8 @@ async function loadDash(){
         <div class="muted small">${t("giftViewBtn")} <span id="giftArrow">▼</span></div></td><td>₹0</td>
         <td>${esc(s.admin_gifts_total ?? 0)}</td><td>—</td><td>₹0</td></tr>
       </table>
-      <p class="muted small">${esc(t("purchasesTodayLine",
-        {n:s.purchases_today ?? 0, b:s.buyers_total ?? 0}))}</p>
+      <p class="muted small">${t("purchasesTodayLine",
+        {n:s.purchases_today ?? 0, b:s.buyers_total ?? 0})}</p>
       <div id="giftListBox" class="hide">
       <h3 id="giftListH">${myRole === "main" ? t("giftListH") : t("giftListMineH")}</h3>
       <p class="muted small">${myRole === "main" ? t("giftListNote") : t("giftListMineNote")}</p>
@@ -3267,6 +3369,9 @@ async function loadDash(){
     + (cards.length ? `<div class="grid">${cards.join("")}</div>` : "")
     + (can("revenue") ? financeHtml(finance, breakdown) : "")
     + (can("refunds") ? refundsHtml(refunds) : "")
+    + (can("refunds") ? dashSection("duplicate-purchases",
+        "Duplicate purchases", "Loading…",
+        `<p class="muted small">Loading…</p>`) : "")
     + (can("risk_users") ? riskHtml(risk) : "")
     + (can("fake_alerts") ? fakeHtml(fake) : "")
     + (can("retention") ? retentionHtml(retention) : "")
@@ -3276,6 +3381,7 @@ async function loadDash(){
   await vipPromise;
   chartsHtml = await chartsPromise;
   $("tab-dash").innerHTML = insightsHtml + vipHtml + offersHtml + chartsHtml;
+  if(can("refunds")) loadDuplicatePurchases();
   if(can("offer") && s){
     const person = p => `<b>${esc(p?.name || "—")}</b> <span class="badge">${code(p?.code)}</span>
       <div class="muted small">${esc(maskEmail(p?.email_masked))} ·
@@ -3293,8 +3399,8 @@ async function loadDash(){
           gifts.map(g=>`<tr><td>${giver(g.giver)}</td>
             <td>${person(g.receiver)}</td>
             <td><b>${esc(planLabel(g.plan))}</b>
-              <div class="muted small">${g.days ? esc(t("giftDaysLine",{n:g.days})) : esc(t("lifetimeWord"))}
-              · ${esc(st(g.status))}${g.expires_at ? "<br>" + esc(t("giftEndsLine",{d:dt(g.expires_at)})) : ""}</div></td>
+              <div class="muted small">${g.days ? t("giftDaysLine",{n:g.days}) : esc(t("lifetimeWord"))}
+              · ${esc(st(g.status))}${g.expires_at ? "<br>" + t("giftEndsLine",{d:dt(g.expires_at)}) : ""}</div></td>
             <td class="small">${dt(g.gifted_at)}</td>
             <td class="small">${g.reason ? esc(g.reason) : "—"}</td></tr>`).join("")
           + "</table>"
@@ -3310,7 +3416,7 @@ async function loadDash(){
              <th>${t("thWhen")}</th><th>${t("thReward")}</th></tr>` +
           list.map(r=>`<tr><td>${person(r.referrer)}</td><td>${person(r.referred)}</td>
             <td class="small">${dt(r.claimed_at)}</td>
-            <td>${r.status==="rewarded" ? esc(t("rewardGiven",{n:r.reward_days}))
+            <td>${r.status==="rewarded" ? t("rewardGiven",{n:r.reward_days})
               : r.status==="expired" ? esc(t("rewardExpired"))
               : esc(t("rewardPending"))}
               ${r.rewarded_at ? `<div class="muted small">${dt(r.rewarded_at)}</div>` : ""}</td></tr>`).join("")
@@ -3322,7 +3428,6 @@ async function loadDash(){
     }
     return;
   }
-  $("tab-dash").innerHTML = insightsHtml + vipHtml + offersHtml + chartsHtml;
 }
 function userStoryHtml(story){
   if(!story) return `<div class="card user-story-card"><h2>User story</h2>
@@ -3477,7 +3582,7 @@ async function openUser(id){
       ${premiumDaysLeft!=null?`<div class="muted small">${t("sumDaysLeft",{n:premiumDaysLeft})} · ₹${Number(activePurchase.price_inr||0).toLocaleString("en-IN")}</div>`:""}</div>
     <div class="summary-cell"><div class="k">${t("sumReports")}</div>
       <div class="v">${(u.reports_received||[]).length}</div>
-      <div class="muted small">${t("blockedLine",{a:esc(u.blocked_count),b:esc(u.blocked_by_count)})}</div></div>
+      <div class="muted small">${t("blockedLine",{a:u.blocked_count,b:u.blocked_by_count})}</div></div>
     <div class="summary-cell"><div class="k">${t("sumAccount")}</div>
       <div class="v">${accountDays!=null?t("sumAccountDays",{n:accountDays}):"—"}</div>
       <div class="muted small">${dt(u.account_created_at)}${u.is_banned?" · "+t("sumBanned"):""}</div></div>
@@ -3534,7 +3639,7 @@ async function openUser(id){
       ${r.details?"<br>"+esc(r.details):""}${r.admin_note?"<br><span class='muted'>"+t("adminNote")+esc(r.admin_note)+"</span>":""}</div>`):""}
     ${can("reports")?`<h3>${t("reportsGiven",{n:(u.reports_given||[]).length})}</h3>
     ${list(u.reports_given,r=>`<div class="small">${dt(r.created_at)} — <a href="#" onclick="openUser('${aid(r.reported_id)}');return false">${esc(r.reported_name)} (${code(r.reported_code)})</a> · ${esc(r.reason)} · ${esc(st(r.status))}${r.details?" · "+esc(r.details):""}</div>`)}`:""}
-    <p class="muted">${t("blockedLine",{a:esc(u.blocked_count),b:esc(u.blocked_by_count)})}
+    <p class="muted">${t("blockedLine",{a:u.blocked_count,b:u.blocked_by_count})}
     ${u.is_banned?"<br>"+t("banReason")+esc(u.ban_reason||""):""}</p>
 
     <h3>${t("activity")}</h3>
@@ -3844,7 +3949,7 @@ async function toggleVoiceEvidence(id){
           .map(esc).join(" → ");
         return `<div class="chat-msg">
           <span class="badge ${status === "ready" ? "yellow" : "red"}">${esc(statusLabel(status))}</span>
-          ${e.duration_seconds ? `<span class="muted small">${t("voiceEvidenceSeconds",{n:esc(e.duration_seconds)})}</span>` : ""}
+          ${e.duration_seconds ? `<span class="muted small">${t("voiceEvidenceSeconds",{n:e.duration_seconds})}</span>` : ""}
           ${e.created_at ? `<span class="muted small">${dt(e.created_at)}</span>` : ""}
           ${who ? `<div class="small">${who}</div>` : ""}
           ${status === "ready" && eid
@@ -4006,9 +4111,9 @@ async function loadMessages(){
             ${r.has_sensitive?`<span class="badge red">${t("messagesSensitive")}</span>`:""}</td>
           <td class="msg-preview">${preview(r)}</td>
           <td class="small">${dt(r.last_at)}
-            <div class="muted small">${esc(t("messagesTotal",{n:r.total_count ?? 0}))}</div></td>
+            <div class="muted small">${t("messagesTotal",{n:r.total_count ?? 0})}</div></td>
           <td>${Number(r.unread_count) > 0
-            ? `<span class="badge pink">${esc(t("messagesUnread",{n:r.unread_count}))}</span>`
+            ? `<span class="badge pink">${t("messagesUnread",{n:r.unread_count})}</span>`
             : `<span class="muted small">${t("messagesAllRead")}</span>`}</td>
         </tr>`).join("") + "</table>"
       : `<p class="muted">${t("messagesEmpty")}</p>`}
@@ -4041,13 +4146,13 @@ async function loadMessageThread(userId){
       <button id="markReadBtn" class="green" ${unread?"":"disabled"}
         onclick="markMessageThreadRead('${aid(userId)}')">${t("messagesMarkRead")}</button>
       <span class="muted small">${unread
-        ? esc(t("messagesUnread",{n:unread})) : t("messagesAllRead")}</span>
+        ? t("messagesUnread",{n:unread}) : t("messagesAllRead")}</span>
     </div>
     ${rows.length ? rows.map(r=>`<div class="chat-msg${r.is_sensitive?" sensitive":""}${r.read_at?"":" unread"}">
         <div class="chat-body">${esc(r.body ?? "")}</div>
         <div class="muted small">${dt(r.created_at)}
           ${r.is_sensitive?` · <span class="badge red">${t("messagesSensitiveTag")}</span>`:""}
-          ${r.read_at ? " · " + esc(t("messagesReadAt",{d:dt(r.read_at)}))
+          ${r.read_at ? " · " + t("messagesReadAt",{d:dt(r.read_at)})
                       : ` · <span class="badge yellow">${t("messagesUnreadTag")}</span>`}
         </div></div>`).join("")
       : `<p class="muted">${t("messagesThreadEmpty")}</p>`}
@@ -4062,8 +4167,8 @@ function messageOfferHtml(userId, u){
   const now = new Date(), week = new Date(now.getTime() + 7*24*60*60*1000);
   return `<div class="msg-offer">
     <h3>${t("msgOfferH")}</h3>
-    <p class="muted small">${esc(t("msgOfferNote",
-      {name:u.display_name || "—", code:bbmCode(u.bbm_code)}))}</p>
+    <p class="muted small">${t("msgOfferNote",
+      {name:u.display_name || "—", code:bbmCode(u.bbm_code)})}</p>
     <div class="row">
       <div style="flex:1;min-width:170px"><label class="small muted">${t("msgOfferKindL")}</label>
         <select id="msg-offer-kind">
@@ -4550,7 +4655,7 @@ async function ooPickAnim(input){
   ooAnimFile = f; ooAnimFormat = format; clearMsg();
   $("oo-anim-preview").innerHTML =
     `<div id="oo-anim-stage" style="width:160px;height:160px"></div>
-     <div class="muted small">${esc(t("ooAnimReady",{n:f.name, f:format.toUpperCase()}))}
+     <div class="muted small">${t("ooAnimReady",{n:f.name, f:format.toUpperCase()})}
        · ${(f.size/1024).toFixed(0)} KB</div>
      <button type="button" class="ghost" onclick="ooClearAnim()">${t("ooRemoveFile")}</button>`;
   if(format === "json") ooPlayLottiePreview();
@@ -4628,17 +4733,17 @@ async function officialSection(){
   const items = list.map(o => `<div class="card" style="margin:10px 0">
       <b>${esc(o.title)}</b>
       ${o.is_active ? `<span class="badge yellow">ON</span>` : `<span class="badge red">OFF</span>`}
-      <span class="badge pink">${esc(t("ooClaims",{n:o.claims ?? 0}))}</span>
-      ${o.animation_path ? `<span class="badge">${esc(t("ooHasAnim",
-        {f:(o.animation_format || "").toUpperCase()}))}</span>` : ""}
+      <span class="badge pink">${t("ooClaims",{n:o.claims ?? 0})}</span>
+      ${o.animation_path ? `<span class="badge">${t("ooHasAnim",
+        {f:(o.animation_format || "").toUpperCase()})}</span>` : ""}
       ${o.photo_path && ooPhotoUrls[o.photo_path]
         ? `<div style="margin:8px 0"><img src="${esc(ooPhotoUrls[o.photo_path])}" alt=""
              style="width:120px;height:120px;object-fit:cover;border-radius:14px"></div>` : ""}
       <div style="white-space:pre-wrap;margin:6px 0">${esc(o.message)}</div>
       ${o.terms ? `<div class="muted small" style="white-space:pre-wrap"><b>${t("ooTermsWord")}</b> ${esc(o.terms)}</div>` : ""}
-      <div class="muted small">${esc(t("ooFromTo",{a:dt(o.starts_at), b:dt(o.ends_at)}))}</div>
+      <div class="muted small">${t("ooFromTo",{a:dt(o.starts_at), b:dt(o.ends_at)})}</div>
       <div class="muted small">${Number(o.premium_days) > 0
-        ? esc(t("ooDaysLine",{n:o.premium_days})) : t("ooMsgOnly")}
+        ? t("ooDaysLine",{n:o.premium_days}) : t("ooMsgOnly")}
         · ${esc(ooAudienceLabel(o.audience))}
         · ${t("ooSentAt")} ${dt(o.created_at)}</div>
       <div class="row" style="align-items:center;margin-top:8px">
@@ -4717,11 +4822,11 @@ async function toggleOfficialClaims(id, btn){
       ${o.photo_path && ooPhotoUrls[o.photo_path]
         ? `<div style="margin:8px 0"><img src="${esc(ooPhotoUrls[o.photo_path])}" alt=""
              style="width:120px;height:120px;object-fit:cover;border-radius:14px"></div>` : ""}
-      ${o.animation_path ? `<div><span class="badge">${esc(t("ooHasAnim",
-        {f:(o.animation_format || "").toUpperCase()}))}</span></div>` : ""}
+      ${o.animation_path ? `<div><span class="badge">${t("ooHasAnim",
+        {f:(o.animation_format || "").toUpperCase()})}</span></div>` : ""}
       <div style="white-space:pre-wrap">${esc(o.message || o.title || "")}</div>
       ${o.terms ? `<div class="muted small" style="white-space:pre-wrap"><b>${t("ooTermsWord")}</b> ${esc(o.terms)}</div>` : ""}
-      <div class="muted small">${esc(t("ooFromTo",{a:dt(o.starts_at), b:dt(o.ends_at)}))}</div>
+      <div class="muted small">${t("ooFromTo",{a:dt(o.starts_at), b:dt(o.ends_at)})}</div>
     </div>` +
     (claims.length ? claims.map(c => `<div class="card" style="margin:8px 0">
       <b>${esc(ooName(c))}</b> <span class="badge">${esc(ooCode(c))}</span>
@@ -4930,7 +5035,7 @@ async function vipSection(){
         const ends = vipPick(o, ["ends_at","end_at"]);
         return `<tr><td><b>${esc(vipPick(o, ["title","name"]) || "VIP Offer")}</b></td>
           <td>${price === null ? "—" : inr(price)}</td>
-          <td>${days === null ? "—" : Number(days) === 0 ? t("lifetimeWord") : esc(t("vipDaysLine",{n:days}))}</td>
+          <td>${days === null ? "—" : Number(days) === 0 ? t("lifetimeWord") : t("vipDaysLine",{n:days})}</td>
           <td>${sent === null ? "—" : esc(sent)}</td>
           <td>${claimed === null ? "—" : esc(claimed)}</td>
           <td class="small">${dt(starts)} — ${dt(ends)}</td></tr>`;
@@ -5387,7 +5492,7 @@ async function previewPush(){
   const pv = await rpc("admin_push_preview",{p_audience:f.audience, p_city:f.city});
   pushPreviewData = pv;
   $("pushPreviewBox").innerHTML =
-    esc(t("pushPreviewLine",{users:pv.eligible_users, devices:pv.devices, today:pv.sent_today})) +
+    t("pushPreviewLine",{users:pv.eligible_users, devices:pv.devices, today:pv.sent_today}) +
     (pv.blocked_reason ? "<br><b>"+esc(pushBlockedText(pv.blocked_reason))+"</b>" : "");
   return pv;
 }
@@ -5483,6 +5588,7 @@ function readCategory(prefix){
 // every backend function checks is_main_admin() again.
 let subAdminRows = [], subNameReady = true, subCatReady = true, openSubId = null;
 function openSubAdmin(id, edit){
+  if(myRole !== "main") return; // sub-admin detail is Main Admin only
   openSubId = id;
   renderSubAdminDetail(id, true);
   if(edit){
@@ -5498,6 +5604,7 @@ function closeSubAdminDetail(){
   if(el) el.innerHTML = "";
 }
 function renderSubAdminDetail(id, scroll){
+  if(myRole !== "main") return; // full sub-admin email: Main Admin only
   const r = subAdminRows.find(x=>x.user_id===id);
   const box = $("subAdminDetail");
   if(!r || !box) return;
@@ -5855,95 +5962,46 @@ async function refreshSecurityBadge(){
     badge.classList.toggle("hide", count <= 0);
   }catch(e){ badge.classList.add("hide"); /* SQL not run yet: hide badge */ }
 }
-// About > Security (Main Admin only): every security feature added so
-// far, with its honest status. Pending work is never shown as live.
-// No secrets, no keys, no user data on this page.
-const SECURITY_PAGE = [
-["👤 User Security", [
- ["18+ only","Under-18 accounts are blocked on the screen, in the app and on the backend.","Live","live"],
- ["Manual verification (6 selfies)","Benefits start only after a human approves the 6 labelled selfies.","Live","live"],
- ["Admin-granted verification","Verification by BBM ID without selfies; written reason required and logged.","Live","live"],
- ["Report, block and unmatch","Users can report, block and unmatch; reports reach the admin Reports tab.","Live","live"],
- ["Screenshot protection","A male user viewing a female profile gets a blank capture; chat stays open for evidence.","APK 0.0.1 · phone test pending","apk"],
- ["Near Me anonymity","Map shows counts only, never a profile or exact location; profiles reveal only when both agree.","Live on backend · phone test pending","apk"],
- ["Exact location never shown","Only city/area and approximate distance are shown to other users.","Live","live"],
- ["Download my data","User can download their own profile, chats and matches (Help and Safety).","SQL pending + APK 0.0.2","sql"],
- ["Delete account","Delete from Help with a reason; data kept 45 days, reviewed within 24 hours.","Live","live"],
- ["One generic login error","Every login failure shows the same text, so nobody can tell if an account exists.","APK 0.0.2","apk"],
- ["Login lock","Repeated wrong login tries are slowed and locked.","Live","live"],
-]],
-["🗄️ Data Security", [
- ["Contacts 3-layer protection","Raw contacts never leave the phone; only hashes reach the server, re-hashed with a server secret, in a locked table.","Live","live"],
- ["Private photo buckets","Photos, selfies and evidence sit in private buckets behind expiring signed links.","Live","live"],
- ["Signed links expire","Photo links live about 1 hour, voice notes about 5 minutes, evidence about 1 minute.","Live","live"],
- ["Password hashing","Passwords are hashed by the backend; plain passwords are never stored or shown.","Live","live"],
- ["Session token in secure storage","The login token is kept in the phone keystore, not plain storage.","APK 0.0.1 · phone test pending","apk"],
- ["Email and phone masking","Sub-admins see only masked email and the last 3 phone digits.","Live","live"],
- ["Photo checked by real bytes","An upload is recognised by its actual content, so a script renamed as a photo is rejected.","APK 0.0.2","apk"],
- ["Upload rate limits","Photo, selfie and chat-photo uploads are capped per hour so storage cannot be flooded.","SQL pending","sql"],
- ["Date of birth gap","Date of birth can still be read through the table API. Fix is queued; not closed yet.","Fix pending","launch"],
-]],
-["🛡️ Admin Security", [
- ["Fail-closed login gate","No role and no permissions until the backend proves who is logged in.","Live","live"],
- ["Permission ticks","Each sub-admin power is its own tick, OFF by default, hidden in the UI and blocked on the backend.","Live","live"],
- ["Written reason for ban / unban / revoke","No reason, no action — for the Main Admin too; the reason is logged with the admin name.","Live","live"],
- ["Show full (will be logged)","Full email/phone is Main Admin only; every reveal is logged without the value.","Live","live"],
- ["Honeypot traps + Security Alerts","Fake backup and challenge traps catch attackers; alerts land in Security Alerts.","Live","live"],
- ["CSP security header","Outside scripts cannot run on admin and public pages; connections only to the backend.","Live","live"],
- ["Admin timeout","Admin requests stop after 30 seconds instead of hanging.","Live","live"],
- ["Tamper-proof audit log","Hash-chained log; editing or deleting an entry is detected.","SQL pending","sql"],
- ["Suspicious-login alerts","Admin on a new device, or many accounts on one device, raises a Security Alert.","SQL pending","sql"],
- ["Maintenance mode + force update","App Control can pause the app or force old versions to update.","Admin live · SQL pending","sql"],
- ["Backend health dot","Green/red dot on the Dashboard shows whether the backend is alive.","Admin live · SQL pending","sql"],
-]],
-["📱 App / Anti-Copy", [
- ["Core logic on the server","Matching, limits, prices and verification benefits are decided on the server, not in the app.","Live","live"],
- ["Price cannot be tampered","The app only displays prices; the real price always comes from the server.","Live","live"],
- ["Code obfuscation (R8 + minify)","Release code is scrambled so a copy is hard to read.","APK 0.0.2","apk"],
- ["Hermes bytecode","Release build ships bytecode instead of readable script.","APK 0.0.2","apk"],
- ["Debug logging off","Production builds do not log requests.","APK 0.0.2","apk"],
- ["Secret guard","Only the public key is in the app; if a secret ever slips in, the app refuses to run.","APK 0.0.2","apk"],
- ["Admin panel code inside the APK","Data is safe, but the admin design ships inside the app. Remove before public release.","Before launch","launch"],
- ["Domain and trademark","Name protection checked, nothing bought yet.","Before launch","launch"],
- ["Play Integrity (signature lock)","Available free after the Play account exists.","Before launch","launch"],
-]],
-["⚙️ Backend", [
- ["Row Level Security","Every table is locked by row rules; users can only reach their own data.","Live","live"],
- ["SQL injection blocked","All queries are parameterised; search wildcards are escaped.","Live","live"],
- ["IDOR checks","Changing an ID does not open another user's account; the backend checks ownership.","Live","live"],
- ["Photo path ownership","A photo path pointing into another user's folder is rejected.","SQL pending","sql"],
- ["XSS blocked in admin","Script typed into a name or ID cannot run in the admin panel.","Live","live"],
- ["Name / bio script block","Angle brackets in names and bios are rejected on the backend.","SQL pending","sql"],
- ["Mass assignment blocked","Signup cannot smuggle in an admin role.","Live","live"],
- ["Offer / coupon replay lock","One claim per user and per device; the same offer cannot be claimed 100 times.","Live · device lock SQL pending","sql"],
- ["Negative quantity blocked","Negative gift days and prices are rejected.","Admin live · SQL checks pending","sql"],
- ["Rate limits","Swipe, message, verification and block limits are enforced on the server.","Live · some SQL pending","sql"],
- ["Old-data auto cleanup","Old logs, tokens and alerts are cleaned automatically.","SQL pending","sql"],
- ["HTTPS everywhere","All traffic is encrypted in transit; data is encrypted at rest by the platform.","Live","live"],
-]],
-["⏳ Pending / Before Launch", [
- ["4 SQL files to run","In order: security-14-checks, reel-security-extra, production-part4, production-103. All must return true.","SQL pending","sql"],
- ["Date of birth fix","Close the table-API date-of-birth gap without breaking profiles.","Fix pending","launch"],
- ["Remove admin code from APK","Take the Admin Panel out of the public app build.","Before launch","launch"],
- ["CAPTCHA","Turn on only after the app sends the token, or login will break.","Before launch","launch"],
- ["PentAGI test","Run the AI penetration test against our own app once before launch.","Before launch","launch"],
- ["Backups","Free plan has no automatic backup; manual copy now, paid plan after launch.","Before launch","launch"],
- ["Delete dummy profiles","Remove all 130 dummy profiles and demo likes before launch.","Before launch","launch"],
- ["Play Billing webhook check","Verify payment signatures when Play Billing is connected; no fake premium path exists today.","Before launch","launch"],
-]],
-];
+// About > Security (Main Admin only): the list itself lives on the
+// backend (admin_security_page()) and is never written in this public
+// file. Pending work is never shown as live. No secrets on this page.
 async function loadAboutSecurity(){
   if(myRole !== "main") return;
-  const total = SECURITY_PAGE.reduce((n,c)=>n+c[1].length,0);
-  $("tab-about-security").innerHTML = `<div class="card">
+  const box = $("tab-about-security");
+  box.innerHTML = `<div class="card"><h2>🔐 Security</h2>
+    <p class="muted">Loading…</p></div>`;
+  let page;
+  try{ page = await rpc("admin_security_page"); }
+  catch(e){
+    box.innerHTML = `<div class="card"><h2>🔐 Security</h2>
+      <p>⚠️ The security list will come from the backend — run the
+      security patch SQL first, then this page will work.</p>
+      <p class="muted small">${esc(e.message || "")}</p></div>`;
+    return;
+  }
+  const cats = (Array.isArray(page) ? page : [])
+    .filter(c => Array.isArray(c) && Array.isArray(c[1]));
+  if(!cats.length){
+    box.innerHTML = `<div class="card"><h2>🔐 Security</h2>
+      <p>⚠️ The security list will come from the backend — run the
+      security patch SQL first, then this page will work.</p></div>`;
+    return;
+  }
+  const total = cats.reduce((n,c)=>n+c[1].length,0);
+  const clsOk = cls => ["live","apk","sql","launch"].includes(cls)
+    ? cls : "sql";
+  box.innerHTML = `<div class="card">
     <h2>🔐 Security</h2>
     <p class="muted small">Every security feature added so far — ${total} in total.
     Status is honest: pending work is never shown as live. Main Admin only.</p>
-    ${SECURITY_PAGE.map(([cat,rows],i)=>`<details class="sec-cat"${i===0?" open":""}>
+    ${cats.map(([cat,rows],i)=>`<details class="sec-cat"${i===0?" open":""}>
       <summary><span>${esc(cat)}</span><span class="sec-count">${rows.length} features</span></summary>
-      <div class="sec-list">${rows.map(([name,desc,status,cls])=>`<div class="sec-row">
+      <div class="sec-list">${rows.map(row=>{
+        const [name,desc,status,cls] = Array.isArray(row) ? row : [];
+        return `<div class="sec-row">
         <div><b>${esc(name)}</b><div class="sec-desc">${esc(desc)}</div></div>
-        <span class="sec-status ${cls}">${esc(status)}</span></div>`).join("")}</div>
+        <span class="sec-status ${clsOk(cls)}">${esc(status)}</span></div>`;
+      }).join("")}</div>
     </details>`).join("")}
   </div>`;
 }
@@ -6142,7 +6200,7 @@ function logParts(r){
   detail = detail.replace(LOG_UUID, "a user")
     .replace(/\s{2,}/g," ").trim();
   if(detail.toLowerCase() === target.toLowerCase()) detail = "";
-  return {target, detail:maskEmailsInText(detail),
+  return {target:maskEmailsInText(target), detail:maskEmailsInText(detail),
           reason:maskEmailsInText(reason),
           raw:maskEmailsInText(rawDetail)};
 }
@@ -6218,8 +6276,12 @@ async function doReset(){
     const {error} = await sb.auth.updateUser({password:$("resetNew").value});
     if(error) throw error;
     history.replaceState(null, "", location.pathname);
-    await enter();
-    msg(t("passChanged"));
+    // New password = every old session (all devices) is signed out.
+    try{ sessionStorage.setItem("bbmLoginMsg",
+      "Password changed ✅ For safety, every device was signed out. " +
+      "Please log in again with the new password."); }catch(e){}
+    try{ await sb.auth.signOut({scope:"global"}); }catch(e){}
+    location.reload();
   }catch(e){ msg(t("errorPrefix") + e.message); }
   $("resetBtn").disabled = false;
 }
@@ -6247,7 +6309,13 @@ async function doChangePassword(){
     const {error} = await sb.auth.updateUser({password:$("newPass").value});
     if(error) throw error;
     $("oldPass").value = $("newPass").value = $("confirmPass").value = "";
-    msg(t("passChanged"));
+    // New password = every old session (all devices) is signed out,
+    // including this one — the admin logs in again with the new one.
+    try{ sessionStorage.setItem("bbmLoginMsg",
+      "Password changed ✅ For safety, every device was signed out. " +
+      "Please log in again with the new password."); }catch(e){}
+    try{ await sb.auth.signOut({scope:"global"}); }catch(e){}
+    location.reload();
   }catch(e){ msg(t("errorPrefix") + e.message); }
   finally{ $("changePassBtn").disabled = false; }
 }
@@ -6261,6 +6329,10 @@ sb.auth.onAuthStateChange((event)=>{
   }
 });
 applyStaticText();
+try{
+  const loginMsg = sessionStorage.getItem("bbmLoginMsg");
+  if(loginMsg){ sessionStorage.removeItem("bbmLoginMsg"); msg(loginMsg); }
+}catch(e){}
 if(isRecovery){
   $("login").classList.add("hide");
   $("reset").classList.remove("hide");
