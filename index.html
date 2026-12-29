@@ -39,10 +39,10 @@ table{width:100%;border-collapse:collapse}td,th{padding:9px;border-bottom:1px so
 tr.click{cursor:pointer}tr.click:hover{background:#2a1845}
 .badge{display:inline-block;padding:2px 9px;border-radius:99px;background:#3d2266;font-size:12px;margin:2px}
 .badge.pink{background:#ff3e8a}.badge.yellow{background:#ffd23e;color:#24103d}.badge.red{background:#e5484d}
-img.ph{width:110px;height:138px;object-fit:cover;border-radius:14px;background:#2a1845}
-div.ph{width:110px;height:138px;border-radius:14px;background:#2a1845}
-img.selfie{width:130px;height:130px;object-fit:cover;border-radius:14px;background:#2a1845}
-img.maindp{width:200px;height:250px;object-fit:cover;border-radius:14px;background:#2a1845;border:2px solid #ffd23e}
+img.ph{width:110px;height:138px;object-fit:cover;border-radius:16px;background:#2a1845}
+div.ph{width:110px;height:138px;border-radius:16px;background:#2a1845}
+img.selfie{width:130px;height:130px;object-fit:cover;border-radius:16px;background:#2a1845}
+img.maindp{width:200px;height:250px;object-fit:cover;border-radius:16px;background:#2a1845;border:2px solid #ffd23e}
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start}
 #msg{white-space:pre-wrap;background:#2a1845;border-radius:12px;padding:12px;display:none;margin:12px 0}
 .switch{font-size:20px;padding:16px 22px}
@@ -1504,6 +1504,81 @@ body.sub .dq-open{color:#ff8fb8}
   .users-pager button{flex:1 1 0;min-width:0;min-height:52px;
     font-size:15px;border-radius:14px}
   .users-page-info{order:-1;flex:1 1 100%;font-size:15px}
+}
+</style>
+
+<style id="design-audit-10">
+/* ---------- 10-point design audit (2026-12-29) ----------
+   Checked on every screen (login, reset, Dashboard, Users, Photos,
+   Verification, Reports, Messages, Delete Requests, Offer, Push,
+   Security Alerts, Admin Log, Sub-Admins, Settings, About > Security):
+   centre alignment is only where it belongs (login, badges, pager),
+   headings are already short, data is real backend data with realistic
+   placeholders. This layer only fixes the small safe gaps found:
+   one glass gradient recipe per theme, flatter nested cards, even
+   card padding, one icon box size, fixed image ratios/radius,
+   keyboard focus + Enter/Space on clickable rows, press feedback
+   and a loading spinner. Old colours stay exactly (Main plum
+   #150a24 / pink #ff3e8a / yellow #ffd23e glass, sub-admin
+   black/pink), header/sidebar/layout/copy/features unchanged. */
+/* 2. Colour/gradient: one glass recipe for every card family. */
+.card,.chart-card,.mini-stat,.summary-cell,.vip-stat,.dash-section,
+.evidence-box,.log-card{
+  background:linear-gradient(145deg,rgba(255,255,255,.05),
+    rgba(255,255,255,.01) 42%),rgba(26,13,46,.78)}
+body.sub .card,body.sub .chart-card,body.sub .mini-stat,
+body.sub .summary-cell,body.sub .vip-stat,body.sub .dash-section,
+body.sub .evidence-box,body.sub .log-card{
+  background:linear-gradient(145deg,rgba(255,255,255,.045),
+    rgba(255,255,255,.01) 42%),rgba(10,10,13,.82)}
+/* 3. Headings: balanced wrap, no orphan word on long titles. */
+h1,h2,h3,h4{text-wrap:balance}
+/* 4. Spacing/padding: same inner padding for same-size cards. */
+.grid .card,.log-card{padding:16px}
+.dash-quick-card{padding:14px}
+.tab-loading,.tab-error{padding:20px}
+@media (max-width:768px){
+  .grid .card,.log-card{padding:14px}
+  .tab-loading,.tab-error{padding:16px 14px}
+}
+/* 5. Nested cards: inner cards sit flat, no second glass/shadow. */
+.card .evidence-box,.card .mini-stat,.card .summary-cell,
+.card .vip-stat,.dash-section .chart-card,.dash-section .mini-stat,
+#dash-section-charts .chart-card{
+  background:rgba(255,255,255,.03);border-color:rgba(255,255,255,.08);
+  box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+body.sub .card .evidence-box,body.sub .card .mini-stat,
+body.sub .card .summary-cell,body.sub .card .vip-stat,
+body.sub .dash-section .chart-card,body.sub .dash-section .mini-stat,
+body.sub #dash-section-charts .chart-card{
+  background:rgba(255,255,255,.025);border-color:rgba(255,255,255,.07)}
+/* 6. Icons: one fixed box so every nav glyph lines up the same. */
+nav button::before{width:20px;height:20px;flex:none;
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:15px;line-height:1;text-align:center}
+/* 8. Images: fixed ratio on every screen, one radius (16px). */
+img.ph,img.maindp{aspect-ratio:4/5;object-fit:cover;border-radius:16px}
+img.selfie{aspect-ratio:1/1;object-fit:cover;border-radius:16px}
+/* 9. Keyboard: visible focus on rows, summaries and every control. */
+button:focus-visible,a:focus-visible,input:focus-visible,
+select:focus-visible,textarea:focus-visible,summary:focus-visible,
+tr.click:focus-visible,[tabindex]:focus-visible{
+  outline:2px solid #ff3e8a;outline-offset:2px}
+tr.click:focus-visible{outline-offset:-2px}
+/* 10. Tap feedback + loading state. */
+html{-webkit-tap-highlight-color:transparent}
+a:active{opacity:.75}
+summary:active,tr.click:active{background:rgba(255,62,138,.10)}
+button:disabled{cursor:not-allowed}
+.tab-loading p{display:flex;align-items:center;gap:10px}
+.tab-loading p::before{content:"";width:16px;height:16px;flex:none;
+  border-radius:50%;border:2px solid rgba(255,62,138,.30);
+  border-top-color:#ffd23e;animation:audit-spin .8s linear infinite}
+body.sub .tab-loading p::before{border-top-color:#ff3e8a}
+@keyframes audit-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){
+  .tab-loading p::before{animation:none}
+  a:active{opacity:1}
 }
 </style>
 </head>
@@ -3709,7 +3784,7 @@ async function loadDash(){
           r:s.referral_rewarded_claims ?? 0, d:s.referral_premium_days ?? 0})}</div></td>
         <td>₹0</td><td>${esc(s.referral_claims_total ?? 0)}</td>
         <td>${esc(s.referral_users_came ?? 0)}</td><td>₹0</td></tr>
-      <tr class="click" title="Open / close the admin gift list" onclick="toggleGiftList()">
+      <tr class="click" tabindex="0" title="Open / close the admin gift list" onclick="toggleGiftList()">
         <td><b>${t("giftRowName")}</b>
         <div class="muted small">${t("giftViewBtn")} <span id="giftArrow">▼</span></div></td><td>₹0</td>
         <td>${esc(s.admin_gifts_total ?? 0)}</td><td>—</td><td>₹0</td></tr>
@@ -3894,8 +3969,8 @@ async function renderUsersPage(){
     </div>` + (usersTotalExact ? "" :
     `<p class="muted small users-pager-note">Showing the first ${usersRows.length} users. Search or filter to narrow the list.</p>`);
   $("usersList").innerHTML = `<table class="users-table"><tr><th>${t("thPhoto")}</th><th>${t("thUser")}</th><th>${t("thCity")}</th><th>${t("thStatus")}</th><th>${t("thReports")}</th><th>${t("thAccount")}</th><th></th></tr>` +
-    pageRows.map(r=>`<tr class="click" onclick="${canDetail ? `openUser('${aid(r.user_id)}')` : `openUserStory('${aid(r.user_id)}')`}">
-      <td class="cell-photo">${urls[r.main_photo_path]?`<img class="ph" style="width:54px;height:68px" src="${esc(urls[r.main_photo_path])}">`:"—"}</td>
+    pageRows.map(r=>`<tr class="click" tabindex="0" onclick="${canDetail ? `openUser('${aid(r.user_id)}')` : `openUserStory('${aid(r.user_id)}')`}">
+      <td class="cell-photo">${urls[r.main_photo_path]?`<img class="ph" alt="" style="width:54px;height:68px" src="${esc(urls[r.main_photo_path])}">`:"—"}</td>
       <td class="cell-user"><b>${esc(r.display_name)}</b>, ${esc(r.age)}<br><span class="badge">${code(r.admin_code)}</span>
       <span class="badge">${r.gender==="billi"?"Female":"Male"}</span>${r.is_verified?'<span class="badge yellow">✓ Verified</span>':""}${r.is_premium?'<span class="badge pink">Premium</span>':""}${r.is_vip?'<span class="badge pink">VIP</span>':""}${r.is_banned?'<span class="badge red">Banned</span>':""}</td>
       <td data-label="${t("thCity")}">${esc(r.area?r.area+", ":"")}${esc(r.city)}</td>
@@ -4047,7 +4122,7 @@ async function openUser(id){
       ${can("premium")?`<button class="ghost" onclick="document.getElementById('detailGift')?.scrollIntoView({behavior:'smooth',block:'start'})">Gift Premium</button>`:""}
       ${can("ban")?`<button class="ghost" onclick="document.getElementById('detailBan')?.scrollIntoView({behavior:'smooth',block:'start'})">Ban / Unban</button>`:""}
     </div>
-    ${can("photos")?`<div class="row">${(u.photos||[]).map(p=>`<div>${urls[p.storage_path]?`<img class="ph" src="${esc(urls[p.storage_path])}">`:"<div class='ph'></div>"}
+    ${can("photos")?`<div class="row">${(u.photos||[]).map(p=>`<div>${urls[p.storage_path]?`<img class="ph" alt="" src="${esc(urls[p.storage_path])}">`:"<div class='ph'></div>"}
       <div class="small">${p.is_main?"★ Main · ":""}${esc(st(p.status))}${p.reason?"<br>"+esc(p.reason):""}</div></div>`).join("") || "<p class='muted'>"+t("noPhoto")+"</p>"}</div>`:""}
 
     <h3>${t("accountLogin")}</h3>
@@ -4234,7 +4309,7 @@ async function loadPhotos(){
     (rows.length?listFilterHtml("tab-photos","Filter by name or city",
       `<option value="">All photos</option><option value="main">Main photo only</option>`)
       +`<div class="row">`+rows.map(r=>`<div class="card filter-item" data-tags="${r.is_main?"main":""}" style="margin:0">
-      ${urls[r.storage_path]?`<img class="ph" src="${esc(urls[r.storage_path])}">`:""}
+      ${urls[r.storage_path]?`<img class="ph" alt="" src="${esc(urls[r.storage_path])}">`:""}
       <div><b>${esc(r.display_name)}</b> · ${r.gender==="billi"?"Female":"Male"} · ${esc(r.city)}${r.is_main?" · ★ Main":""}</div>
       <div class="muted small">${dt(r.created_at)}</div>
       <div class="row"><button class="green" title="Approve this photo" onclick="reviewPhoto('${aid(r.photo_id)}',true)">Approve</button>
@@ -4264,9 +4339,9 @@ async function loadVerify(){
     const dpUrls=r.main_dp_path?await signed("profile-photos",[r.main_dp_path]):{};
     html += `<div class="card filter-item" data-tags="${r.gender==="billi"?"billi":"billa"}"><b>${esc(r.display_name)}</b> · ${r.gender==="billi"?"Female":"Male"} · ${esc(r.city)}
       <span class="muted small">${dt(r.created_at)}</span>
-      <div class="row"><div>${dpUrls[r.main_dp_path]?`<img class="maindp" src="${esc(dpUrls[r.main_dp_path])}">`:`<p class="muted">${t("noMainDp")}</p>`}
+      <div class="row"><div>${dpUrls[r.main_dp_path]?`<img class="maindp" alt="" src="${esc(dpUrls[r.main_dp_path])}">`:`<p class="muted">${t("noMainDp")}</p>`}
         <div class="small"><b>${t("mainDpLabel")}</b>${r.main_dp_status&&r.main_dp_status!=="approved"?`<br><span class="muted">${t("mainDpPending")}</span>`:""}</div></div>
-      ${steps.map(([step,path])=>`<div>${urls[path]?`<img class="selfie" src="${esc(urls[path])}">`:""}
+      ${steps.map(([step,path])=>`<div>${urls[path]?`<img class="selfie" alt="" src="${esc(urls[path])}">`:""}
         <div class="small">${esc(step)}</div></div>`).join("")}</div>
       <div class="row"><button class="green" title="Approve verification and give the ✓ badge" onclick="reviewVerify('${aid(r.request_id)}',true)">Approve ✓</button>
       <button class="red" title="Reject verification (reason asked)" onclick="reviewVerify('${aid(r.request_id)}',false)">Reject</button></div></div>`;
@@ -4347,7 +4422,7 @@ async function toggleReportEvidence(id){
           <span class="muted small">${dt(m.created_at)}</span>
           ${m.body ? `<div class="chat-body">${esc(m.body)}</div>` : ""}
           ${m.photo_path && urls[m.photo_path]
-            ? `<div><img class="ph" src="${esc(urls[m.photo_path])}"></div>` : ""}
+            ? `<div><img class="ph" alt="" src="${esc(urls[m.photo_path])}"></div>` : ""}
           ${m.photo_path && !urls[m.photo_path]
             ? `<div class="muted small">Chat photo</div>` : ""}
         </div>`).join("")
@@ -4549,7 +4624,7 @@ async function loadMessages(){
     ${messagesRows.length
       ? `<table><tr><th>${t("thUser")}</th><th>${t("messagesThLast")}</th>
            <th>${t("messagesThWhen")}</th><th>${t("messagesThUnread")}</th></tr>` +
-        messagesRows.map(r=>`<tr class="click filter-item" data-tags="${Number(r.unread_count)>0?"unread":"read"}" title="Open this message thread" onclick="openMessageThread('${aid(r.user_id)}')">
+        messagesRows.map(r=>`<tr class="click filter-item" tabindex="0" data-tags="${Number(r.unread_count)>0?"unread":"read"}" title="Open this message thread" onclick="openMessageThread('${aid(r.user_id)}')">
           <td><b>${esc(r.display_name || "—")}</b><br>
             <span class="badge">${esc(bbmCode(r.bbm_code))}</span>
             ${r.has_sensitive?`<span class="badge red">${t("messagesSensitive")}</span>`:""}</td>
@@ -5076,7 +5151,7 @@ function ooPickPhoto(input){
   if(!ooPhotoOk(f)){ msg(t("ooPhotoBad")); input.value = ""; return; }
   ooPhotoFile = f; clearMsg();
   $("oo-photo-preview").innerHTML =
-    `<img src="${URL.createObjectURL(f)}" alt="" style="width:140px;height:140px;object-fit:cover;border-radius:14px">
+    `<img src="${URL.createObjectURL(f)}" alt="" style="width:140px;height:140px;object-fit:cover;border-radius:16px">
      <div class="muted small">${esc(f.name)} · ${(f.size/1024).toFixed(0)} KB</div>
      <button type="button" class="ghost" onclick="ooClearPhoto()">${t("ooRemoveFile")}</button>`;
 }
@@ -5182,7 +5257,7 @@ async function officialSection(){
         {f:(o.animation_format || "").toUpperCase()})}</span>` : ""}
       ${o.photo_path && ooPhotoUrls[o.photo_path]
         ? `<div style="margin:8px 0"><img src="${esc(ooPhotoUrls[o.photo_path])}" alt=""
-             style="width:120px;height:120px;object-fit:cover;border-radius:14px"></div>` : ""}
+             style="width:120px;height:120px;object-fit:cover;border-radius:16px"></div>` : ""}
       <div style="white-space:pre-wrap;margin:6px 0">${esc(o.message)}</div>
       ${o.terms ? `<div class="muted small" style="white-space:pre-wrap"><b>${t("ooTermsWord")}</b> ${esc(o.terms)}</div>` : ""}
       <div class="muted small">${t("ooFromTo",{a:dt(o.starts_at), b:dt(o.ends_at)})}</div>
@@ -5265,7 +5340,7 @@ async function toggleOfficialClaims(id, btn){
       <b>Bagad Billa - Official</b>
       ${o.photo_path && ooPhotoUrls[o.photo_path]
         ? `<div style="margin:8px 0"><img src="${esc(ooPhotoUrls[o.photo_path])}" alt=""
-             style="width:120px;height:120px;object-fit:cover;border-radius:14px"></div>` : ""}
+             style="width:120px;height:120px;object-fit:cover;border-radius:16px"></div>` : ""}
       ${o.animation_path ? `<div><span class="badge">${t("ooHasAnim",
         {f:(o.animation_format || "").toUpperCase()})}</span></div>` : ""}
       <div style="white-space:pre-wrap">${esc(o.message || o.title || "")}</div>
@@ -6188,7 +6263,7 @@ async function loadSubAdmins(){
         const nm = String(r.name || "").trim();
         const cat = String(r.category || "").trim();
         const on = PERMS.filter(k=>r.permissions && r.permissions[k] === true);
-        return `<tr class="click" onclick="openSubAdmin('${aid(r.user_id)}')">
+        return `<tr class="click" tabindex="0" onclick="openSubAdmin('${aid(r.user_id)}')">
         <td><b id="sub-${aid(r.user_id)}-listName">${esc(nm || r.email)}</b>
           ${catReady ? `<span id="sub-${aid(r.user_id)}-listTag" class="badge pink${cat ? "" : " hide"}">${esc(cat)}</span>` : ""}</td>
         <td class="small">${esc(r.email)}</td>
@@ -6992,6 +7067,20 @@ if(isRecovery){
   setInterval(sync, 2000);
   sync();
 })();
+</script>
+
+<script>
+/* 10-point design audit: clickable table rows (Users, Messages,
+   Sub-Admins, gift list) open with Enter/Space from the keyboard,
+   exactly like a mouse click. No handler or feature changed. */
+document.addEventListener("keydown", function(e){
+  if(e.key !== "Enter" && e.key !== " ") return;
+  var row = e.target;
+  if(!row || !row.classList || !row.classList.contains("click")) return;
+  if(row.tagName !== "TR") return;
+  e.preventDefault();
+  row.click();
+});
 </script>
 </body>
 </html>
