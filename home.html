@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>Billa Billi Match</title>
 <meta name="description" content="Billa Billi Match is an 18+ dating app for real people, with a fun Hinglish style. Coming soon.">
 <meta name="theme-color" content="#160a2e">
@@ -157,19 +157,25 @@ section{padding:72px 0 8px}
 .tile .icon svg{width:22px;height:22px}
 .tile h3{font-size:19px;margin-bottom:8px;position:relative}
 .tile p{color:var(--muted);font-size:15px;position:relative}
-.rings{display:flex;align-items:center;gap:22px;margin-top:18px;position:relative}
-.ring-visual{position:relative;width:132px;height:132px;flex:none}
-.ring-visual i{position:absolute;border-radius:50%;border:1.5px dashed rgba(255,79,163,.55)}
-.ring-visual i:nth-child(1){inset:0}
-.ring-visual i:nth-child(2){inset:22px;border-color:rgba(255,210,63,.55)}
-.ring-visual i:nth-child(3){inset:44px;border-style:solid;border-color:rgba(255,255,255,.35);background:rgba(255,79,163,.14)}
-.ring-visual b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
-  width:12px;height:12px;border-radius:50%;background:var(--pink)}
-.ring-legend{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:14px;color:var(--muted)}
-.ring-legend li{display:flex;align-items:center;gap:10px}
-.ring-legend .sw{width:12px;height:12px;border-radius:50%;flex:none;border:2px dashed rgba(255,79,163,.7)}
-.ring-legend li:nth-child(2) .sw{border-color:rgba(255,210,63,.7)}
-.ring-legend li:nth-child(3) .sw{border-style:solid;border-color:rgba(255,255,255,.5)}
+.rings{margin-top:18px;position:relative}
+.near-map{position:relative;aspect-ratio:3/2;border-radius:14px;overflow:hidden;
+  border:1px solid var(--line);background:#e9e2d4}
+.near-map .tiles{position:absolute;inset:0;display:grid;
+  grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr)}
+.near-map .tiles img{width:100%;height:100%;display:block;object-fit:cover}
+.near-map .ring-overlay{position:absolute;inset:0;width:100%;height:100%}
+.near-map .count-chip{position:absolute;transform:translate(-50%,-50%);
+  background:rgba(27,11,54,.92);color:#fff;font-size:11px;font-weight:700;line-height:1;
+  padding:5px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.35);
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.near-map .map-credit{position:absolute;right:6px;bottom:6px;z-index:2;
+  background:rgba(255,255,255,.88);color:#333;font-size:10px;line-height:1.2;
+  padding:2px 6px;border-radius:6px;text-decoration:none}
+.ring-legend{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px;color:var(--muted)}
+.ring-legend li{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.ring-legend .sw{width:12px;height:12px;border-radius:50%;flex:none;border:2px dashed rgba(255,79,163,.85)}
+.ring-legend li:nth-child(2) .sw{border-color:rgba(255,210,63,.9)}
+.ring-legend li:nth-child(3) .sw{border-style:solid;border-color:rgba(255,255,255,.65)}
 
 /* steps */
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:36px}
@@ -236,7 +242,6 @@ footer{margin-top:80px;border-top:1px solid var(--line);padding:40px 0 48px;back
   .bento{grid-template-columns:1fr}
   .tile.wide{grid-column:span 1}
   .safety{grid-template-columns:1fr}
-  .rings{flex-direction:column;align-items:flex-start}
   section{padding-top:56px}
   .brand{font-size:14px;gap:7px}
   .brand .mark{width:30px;height:30px}
@@ -396,11 +401,33 @@ footer{margin-top:80px;border-top:1px solid var(--line);padding:40px 0 48px;back
           <p data-hinglish="Map par sirf ginti dikhti hai, kisi ki exact jagah nahi. Mashhoor jagahon ke paas ki ginti bhi dikhti hai."
              data-hi="मानचित्र पर केवल गिनती दिखती है, किसी की सटीक जगह नहीं। प्रसिद्ध स्थानों के पास की गिनती भी दिखती है।">The map shows counts only, never anyone's exact place. Counts near famous places are shown too.</p>
           <div class="rings">
-            <div class="ring-visual" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+            <div class="near-map" role="img" aria-label="Example Near Me street map with count rings for 0 to 10, 10 to 20 and 20 to 30 kilometres. No exact place is shown.">
+              <div class="tiles" aria-hidden="true">
+                <img src="https://tile.openstreetmap.org/12/2925/1707.png" alt="" loading="lazy" decoding="async" referrerpolicy="strict-origin-when-cross-origin" draggable="false">
+                <img src="https://tile.openstreetmap.org/12/2926/1707.png" alt="" loading="lazy" decoding="async" referrerpolicy="strict-origin-when-cross-origin" draggable="false">
+                <img src="https://tile.openstreetmap.org/12/2927/1707.png" alt="" loading="lazy" decoding="async" referrerpolicy="strict-origin-when-cross-origin" draggable="false">
+                <img src="https://tile.openstreetmap.org/12/2925/1708.png" alt="" loading="lazy" decoding="async" referrerpolicy="strict-origin-when-cross-origin" draggable="false">
+                <img src="https://tile.openstreetmap.org/12/2926/1708.png" alt="" loading="lazy" decoding="async" referrerpolicy="strict-origin-when-cross-origin" draggable="false">
+                <img src="https://tile.openstreetmap.org/12/2927/1708.png" alt="" loading="lazy" decoding="async" referrerpolicy="strict-origin-when-cross-origin" draggable="false">
+              </div>
+              <svg class="ring-overlay" viewBox="0 0 300 200" aria-hidden="true">
+                <circle cx="170" cy="101" r="88" fill="rgba(59,20,95,.08)" stroke="rgba(18,7,34,.55)" stroke-width="5"/>
+                <circle cx="170" cy="101" r="88" fill="none" stroke="#ffffff" stroke-width="2"/>
+                <circle cx="170" cy="101" r="60" fill="rgba(255,210,63,.10)" stroke="rgba(18,7,34,.55)" stroke-width="5" stroke-dasharray="6 5"/>
+                <circle cx="170" cy="101" r="60" fill="none" stroke="#ffd23f" stroke-width="2" stroke-dasharray="6 5"/>
+                <circle cx="170" cy="101" r="32" fill="rgba(255,79,163,.16)" stroke="rgba(18,7,34,.55)" stroke-width="5" stroke-dasharray="5 4"/>
+                <circle cx="170" cy="101" r="32" fill="none" stroke="#ff4fa3" stroke-width="2.4" stroke-dasharray="5 4"/>
+                <circle cx="170" cy="101" r="7" fill="#ff4fa3" stroke="#ffffff" stroke-width="2.5"/>
+              </svg>
+              <span class="count-chip" style="left:63.5%;top:38%" aria-hidden="true">128</span>
+              <span class="count-chip" style="left:43.8%;top:27.5%" aria-hidden="true">342</span>
+              <span class="count-chip" style="left:80.7%;top:75.7%" aria-hidden="true">517</span>
+              <a class="map-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
+            </div>
             <ul class="ring-legend">
-              <li><span class="sw"></span>0–10 km</li>
-              <li><span class="sw"></span>10–20 km</li>
-              <li><span class="sw"></span>20–30 km</li>
+              <li><span class="sw"></span>0–10 km · 128</li>
+              <li><span class="sw"></span>10–20 km · 342</li>
+              <li><span class="sw"></span>20–30 km · 517</li>
             </ul>
           </div>
         </article>
