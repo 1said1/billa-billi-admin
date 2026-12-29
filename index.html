@@ -316,7 +316,7 @@ body.sub .burger-btn{background:#141419}
 :root{--pink:#ff3e8a;--ink:#fff;--mut:#c9b8e8;
   --line:#3d2266;--soft:#2a1845;--shadow:0 10px 30px rgba(0,0,0,.35)}
 html{scroll-behavior:smooth}
-body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 button{transition:background .18s,color .18s,border-color .18s,box-shadow .18s,transform .18s}
 button:hover:not(:disabled){transform:translateY(-1px)}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,
@@ -821,6 +821,20 @@ body.sub .cmdk{background:rgba(8,8,11,.97)}
 .list-filter input{flex:2;min-width:180px;margin:0}
 .list-filter select{flex:1;min-width:150px;margin:0}
 .filter-item.hide{display:none!important}
+/* App Control (Main Admin only, inside burger > Settings, collapsed)
+   + Dashboard backend health line. Same plum/pink/yellow glass. */
+.app-control{padding:8px 10px 10px;border-top:1px solid #3d2266;margin-top:4px}
+.app-control label{display:block;margin-top:8px}
+.app-control textarea,.app-control input{margin:4px 0 0;padding:9px;font-size:14px}
+.app-control-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;font-weight:700}
+.settings-menu .app-control button.onoff{display:inline-flex;width:auto;background:transparent;padding:4px 0}
+.settings-menu .app-control button.onoff:hover,.settings-menu .app-control button.onoff:focus{background:transparent}
+.settings-menu .app-control #appControlSaveBtn{background:#ff3e8a;text-align:center;margin-top:10px}
+.settings-menu .app-control #appControlSaveBtn:hover,.settings-menu .app-control #appControlSaveBtn:focus{background:#ff3e8a}
+.app-control-status{margin:8px 0 0;overflow-wrap:anywhere}
+.health-line{display:flex;align-items:center;gap:7px;margin:4px 2px 10px}
+.health-dot{width:10px;height:10px;border-radius:50%;flex:none;background:#e5484d;box-shadow:0 0 0 3px rgba(229,72,77,.18)}
+.health-dot.ok{background:#1f9d63;box-shadow:0 0 0 3px rgba(31,157,99,.18)}
 
 </style>
 </head>
@@ -836,6 +850,14 @@ body.sub .cmdk{background:rgba(8,8,11,.97)}
 <button id="settingsLogBtn" role="menuitem" title="Open the Admin Log" data-settings-t="log" onclick="showSettingsSection('log')">Admin Log</button>
 <button id="settingsSubAdminsBtn" role="menuitem" title="Manage sub-admins (Main Admin only)" data-settings-t="subadmins" onclick="showSettingsSection('subadmins')">Sub-Admins</button>
 <button id="settingsPasswordBtn" role="menuitem" title="Change your admin password" data-settings-t="settings" onclick="showSettingsSection('settings')">Change password</button>
+<button id="settingsAppControlBtn" class="hide" role="menuitem" title="App Control — maintenance mode and minimum app version (Main Admin only)" aria-haspopup="true" aria-expanded="false" aria-controls="appControlBox" onclick="toggleAppControl(event)">🛠️ App Control <span id="appControlArrow">▼</span></button>
+<div id="appControlBox" class="app-control hide">
+<div class="app-control-row"><span>Maintenance mode</span><button type="button" id="appControlMaintToggle" class="onoff" role="switch" aria-checked="false" aria-label="Maintenance mode" title="Maintenance mode ON / OFF" onclick="toggleMaintenanceDraft()"><span class="track"><span class="knob"></span></span><span class="state" id="appControlMaintState">OFF</span></button></div>
+<label class="small muted">Maintenance message<textarea id="appControlMaintMsg" rows="2" maxlength="300" placeholder="Shown in the app while maintenance is ON"></textarea></label>
+<label class="small muted">Minimum app version<input id="appControlMinVersion" inputmode="decimal" autocomplete="off" placeholder="e.g. 0.0.2"></label>
+<button type="button" id="appControlSaveBtn" title="Save App Control settings" onclick="saveAppControl()">Save</button>
+<p id="appControlStatus" class="muted small app-control-status"></p>
+</div>
 </div>
 </div>
 <button id="logoutBtn" class="ghost burger-logout" title="Log out of the admin panel" onclick="doLogout()">Logout</button>
@@ -1076,6 +1098,9 @@ function applyTabVisibility(){
   });
   $("settingsLogBtn").classList.toggle("hide", !can("admin_log"));
   $("settingsSubAdminsBtn").classList.toggle("hide", myRole !== "main");
+  // App Control is Main Admin only — a sub-admin never sees it.
+  $("settingsAppControlBtn").classList.toggle("hide", myRole !== "main");
+  if(myRole !== "main") $("appControlBox").classList.add("hide");
   const deep = $("deepFilters");
   if(deep) deep.classList.toggle("hide", !can("deep_search"));
   const qf = $("qFilter");
@@ -2557,9 +2582,167 @@ function subWorkHtml(w){
     + (rows ? `<table><tr><th>Admin</th><th>Total work</th><th>Verification</th><th>Photos</th><th>Reports</th><th>Other</th></tr>${rows}</table>`
             : `<p class="muted small">No admin work recorded yet.</p>`));
 }
+/* App Control (Main Admin only, burger > Settings, collapsed):
+   maintenance mode + message and minimum app version, saved through
+   set_app_config; current values come from get_app_config. The
+   backend also has a feature_flags key — no UI for it yet (not
+   needed now). If that SQL has not been run yet, this section shows
+   a plain note instead of breaking; Save stays blocked until the
+   current settings have loaded once, so a blind Save can never
+   overwrite the real config with the empty defaults. */
+let appControlLoaded = false;
+let appControlMaintOn = false;
+let appControlSavedMaintOn = false;
+function appControlStatus(text){
+  const el = $("appControlStatus");
+  if(el) el.textContent = text || "";
+}
+function renderMaintenanceDraft(){
+  const btn = $("appControlMaintToggle");
+  if(btn) btn.setAttribute("aria-checked", appControlMaintOn ? "true" : "false");
+  const state = $("appControlMaintState");
+  if(state) state.textContent = appControlMaintOn ? "ON" : "OFF";
+}
+function toggleMaintenanceDraft(){
+  if(myRole !== "main") return;
+  appControlMaintOn = !appControlMaintOn;
+  renderMaintenanceDraft();
+}
+// get_app_config may return a key/value object or key/value rows;
+// the maintenance value may be a plain boolean or {enabled, message}.
+function appConfigValue(cfg, key){
+  if(Array.isArray(cfg)){
+    const row = cfg.find(r => r && (r.key === key || r.name === key));
+    return row ? (row.value ?? row.config_value ?? null) : null;
+  }
+  if(cfg && typeof cfg === "object") return cfg[key] ?? null;
+  return null;
+}
+function parseAppConfig(cfg){
+  let maint = appConfigValue(cfg, "maintenance_mode");
+  if(typeof maint === "string"){
+    try{ maint = JSON.parse(maint); }catch(e){ maint = maint === "true"; }
+  }
+  let on = false, message = "";
+  if(typeof maint === "boolean") on = maint;
+  else if(maint && typeof maint === "object"){
+    on = maint.enabled === true || maint.on === true
+      || maint.active === true || maint.is_on === true;
+    message = String(maint.message ?? maint.text ?? "");
+  }
+  let minVersion = appConfigValue(cfg, "min_app_version");
+  if(typeof minVersion === "string"){
+    try{
+      const parsed = JSON.parse(minVersion);
+      if(parsed && typeof parsed === "object") minVersion = parsed;
+      else if(typeof parsed === "string") minVersion = parsed;
+    }catch(e){ /* plain version text like 0.0.2 */ }
+  }
+  if(minVersion && typeof minVersion === "object")
+    minVersion = minVersion.version ?? minVersion.min ?? "";
+  return {on, message, minVersion: String(minVersion ?? "")};
+}
+async function loadAppControl(){
+  if(myRole !== "main") return;
+  appControlStatus("Loading current settings…");
+  try{
+    const cfg = await rpc("get_app_config");
+    const parsed = parseAppConfig(cfg);
+    appControlMaintOn = parsed.on;
+    appControlSavedMaintOn = parsed.on;
+    $("appControlMaintMsg").value = parsed.message;
+    $("appControlMinVersion").value = parsed.minVersion;
+    renderMaintenanceDraft();
+    appControlLoaded = true;
+    appControlStatus(parsed.on
+      ? "⚠️ Maintenance mode is ON right now."
+      : "Maintenance mode is OFF.");
+  }catch(e){
+    appControlLoaded = false;
+    appControlStatus("⚠️ App Control backend SQL has not been run yet. "
+      + "Run that SQL in the Supabase SQL Editor, then open this again.");
+  }
+}
+function toggleAppControl(event){
+  if(event) event.stopPropagation();
+  if(myRole !== "main") return;
+  const box = $("appControlBox");
+  const willOpen = box.classList.contains("hide");
+  box.classList.toggle("hide", !willOpen);
+  $("settingsAppControlBtn").setAttribute("aria-expanded", String(willOpen));
+  $("appControlArrow").textContent = willOpen ? "▲" : "▼";
+  if(willOpen && !appControlLoaded) loadAppControl();
+}
+async function setAppConfigKey(key, value){
+  const {error} = await sb.rpc("set_app_config", {p_key:key, p_value:value});
+  if(!error) return;
+  // Only if that exact function signature is missing, try the other
+  // shapes the backend may use; a real validation error is shown as-is.
+  const missing = error.code === "PGRST202"
+    || /could not find the function|does not exist/i.test(error.message || "");
+  if(!missing) throw new Error(error.message);
+  const whole = await sb.rpc("set_app_config", {p_config:{[key]:value}});
+  if(!whole.error) return;
+  throw new Error(error.message);
+}
+async function saveAppControl(){
+  if(myRole !== "main") return;
+  if(!appControlLoaded){
+    appControlStatus("⚠️ Current settings have not loaded yet, so Save is "
+      + "blocked. Run the App Control SQL in Supabase, then open this again.");
+    loadAppControl();
+    return;
+  }
+  const message = $("appControlMaintMsg").value.trim().slice(0, 300);
+  const minVersion = $("appControlMinVersion").value.trim();
+  if(minVersion && !/^\d+(\.\d+){1,3}$/.test(minVersion)){
+    appControlStatus("⚠️ Minimum app version should look like 0.0.2 "
+      + "(numbers and dots only), or stay empty.");
+    return;
+  }
+  if(appControlMaintOn && !appControlSavedMaintOn
+     && !confirm("Turn maintenance mode ON? Users will see the "
+       + "maintenance message in the app.")) return;
+  const btn = $("appControlSaveBtn");
+  btn.disabled = true;
+  appControlStatus("Saving…");
+  try{
+    await setAppConfigKey("maintenance_mode",
+      {enabled:appControlMaintOn, message});
+    await setAppConfigKey("min_app_version", minVersion);
+    appControlSavedMaintOn = appControlMaintOn;
+    appControlStatus(appControlMaintOn
+      ? "Saved ✅ Maintenance mode is ON."
+      : "Saved ✅ Maintenance mode is OFF.");
+    msg("App Control saved.");
+  }catch(e){
+    appControlStatus("⚠️ Not saved: " + e.message
+      + " If the App Control SQL has not been run yet, run it in the "
+      + "Supabase SQL Editor, then Save again.");
+  }finally{ btn.disabled = false; }
+}
+/* Dashboard backend health: one small line, green/red dot, checked
+   time in IST. A failed ping (including SQL not run yet) is red —
+   never a crash and never a big card. */
+async function checkBackendHealth(){
+  let ok = false;
+  try{
+    const data = await rpc("health_check");
+    ok = !(data === false || data?.ok === false
+      || ["error","down","fail","failed"].includes(
+           String(data?.status ?? "").toLowerCase()));
+  }catch(e){ ok = false; }
+  const checked = new Date().toLocaleTimeString("en-IN",
+    {timeZone:"Asia/Kolkata", hour:"2-digit", minute:"2-digit",
+     second:"2-digit", hour12:true}) + " IST";
+  return `<p class="health-line muted small">`
+    + `<span class="health-dot${ok ? " ok" : ""}"></span>`
+    + `Backend ${ok ? "healthy" : "not responding"} · checked ${checked}</p>`;
+}
 async function loadDash(){
-  const [today, live, s, finance, breakdown, refunds, risk, fake,
+  const [healthHtml, today, live, s, finance, breakdown, refunds, risk, fake,
          retention, campaigns, experiments, subWork] = await Promise.all([
+    checkBackendHealth(),
     can("dashboard") ? rpcSafe("admin_today_overview") : null,
     can("live") ? rpcSafe("admin_live_status") : null,
     can("dashboard") ? rpcSafe("admin_dashboard_stats") : null,
@@ -2656,8 +2839,8 @@ async function loadDash(){
       </div>
       <h3>${t("refListH")}</h3><div id="refList"><p class="muted small">…</p></div>`);
   }
-  const insightsHtml =
-    (can("dashboard") ? todayHtml(today) : "")
+  const insightsHtml = healthHtml
+    + (can("dashboard") ? todayHtml(today) : "")
     + (can("live") ? liveHtml(live) : "")
     + (cards.length ? `<div class="grid">${cards.join("")}</div>` : "")
     + (can("revenue") ? financeHtml(finance, breakdown) : "")
