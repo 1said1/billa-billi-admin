@@ -58,7 +58,19 @@ p{margin:0}
 .langbar button:active{transform:scale(.98)}
 
 /* ---------- hero ---------- */
-.hero{padding:72px 0 56px}
+.hero{padding:72px 0 56px;position:relative}
+h1 .w{display:inline-block;will-change:transform}
+/* hero story animation overlay: billa cat + heart, never blocks taps/scroll */
+.hero-anim{position:absolute;inset:0;z-index:6;pointer-events:none}
+.hero-cat{position:absolute;left:0;top:0;width:clamp(84px,10vw,118px);opacity:0;
+  will-change:transform,opacity;filter:drop-shadow(0 14px 22px rgba(0,0,0,.45))}
+.hero-cat svg{display:block;width:100%;height:auto;overflow:visible}
+.hero-cat .cat-head{transform-box:fill-box;transform-origin:50% 88%}
+.hero-cat .cat-tail{transform-box:fill-box;transform-origin:8% 92%}
+.hero-heart{position:absolute;left:0;top:0;width:54px;opacity:0;will-change:transform,opacity;
+  filter:drop-shadow(0 8px 16px rgba(225,29,72,.5))}
+.hero-heart svg{display:block;width:100%;height:auto;overflow:visible}
+@media (prefers-reduced-motion:reduce){.hero-anim{display:none}}
 .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
 .badge{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;
   background:rgba(255,210,63,.13);border:1px solid rgba(255,210,63,.45);
@@ -213,8 +225,9 @@ section{padding:72px 0 8px}
 #demoPass{background:rgba(255,255,255,.08);border:1px solid var(--line);color:var(--muted)}
 #demoDeal{background:var(--pink);border:1px solid var(--pink);color:#fff}
 .demo-note{font-size:13px;color:var(--faint);text-align:center;max-width:300px;line-height:1.5}
-.demo-credit{font-size:12px;color:var(--faint);text-align:center;line-height:1.5}
-.demo-credit a{color:var(--muted)}
+.foot-credit{margin-top:26px;font-size:12px;color:var(--faint);line-height:1.7}
+.foot-credit a{color:var(--muted);text-decoration:none;border-bottom:1px dotted rgba(255,255,255,.3)}
+.foot-credit a:hover{color:var(--text)}
 @media (max-width:900px){
   .swipe-layout{gap:20px}
 }
@@ -385,7 +398,7 @@ footer{margin-top:80px;border-top:1px solid var(--line);padding:40px 0 48px;back
     <div class="wrap hero-grid">
       <div>
         <span class="badge"><span class="dot" aria-hidden="true"></span><span data-hinglish="18+ only · Jald aa raha hai" data-hi="केवल 18+ · जल्द आ रहा है">18+ only · Coming soon</span></span>
-        <h1>Billa Billi <span class="pink">Match</span></h1>
+        <h1><span class="w w-billa">Billa</span> <span class="w w-billi">Billi</span> <span class="w pink w-match">Match</span></h1>
         <p class="lede" data-hinglish="Asli logon ke liye ek dating app, mazedaar Hinglish style ke saath. Profile banao, aas-paas ki profiles dekho, match karo aur chat karo. App abhi launch nahi hua hai, jald aa raha hai."
            data-hi="असली लोगों के लिए एक डेटिंग ऐप, मज़ेदार हिंग्लिश शैली के साथ। प्रोफ़ाइल बनाइए, आस-पास की प्रोफ़ाइल देखिए, मैच कीजिए और चैट कीजिए। ऐप अभी लॉन्च नहीं हुआ है, जल्द आ रहा है।">A dating app for real people, with a fun Hinglish style. Create your profile, discover profiles near you, match, and chat. The app has not launched yet, it is coming soon.</p>
         <div class="hero-cta">
@@ -459,6 +472,38 @@ footer{margin-top:80px;border-top:1px solid var(--line);padding:40px 0 48px;back
         </div>
       </div>
     </div>
+    <!-- billa story animation actors (JS moves them; title ends clean) -->
+    <div class="hero-anim" aria-hidden="true">
+      <div class="hero-heart" id="heroHeart"><svg viewBox="0 0 100 92"><path d="M50 84 C20 62 6 44 6 27 C6 12 17 4 29 4 C39 4 47 10 50 18 C53 10 61 4 71 4 C83 4 94 12 94 27 C94 44 80 62 50 84Z" fill="#e11d48"/></svg></div>
+      <div class="hero-cat" id="heroCat">
+        <svg viewBox="0 0 160 152">
+          <g class="cat-tail"><path d="M112 118 q40 4 38 -30 q-1 -18 -16 -22" fill="none" stroke="#f59e0b" stroke-width="13" stroke-linecap="round"/><path d="M134 66 q10 2 16 10" fill="none" stroke="#d97706" stroke-width="13" stroke-linecap="round"/></g>
+          <ellipse cx="80" cy="116" rx="40" ry="30" fill="#f59e0b"/>
+          <ellipse cx="80" cy="124" rx="24" ry="19" fill="#fef3c7"/>
+          <ellipse cx="52" cy="143" rx="15" ry="8" fill="#f59e0b"/>
+          <ellipse cx="108" cy="143" rx="15" ry="8" fill="#f59e0b"/>
+          <path d="M46 108 q-16 8 -12 24" fill="none" stroke="#f59e0b" stroke-width="13" stroke-linecap="round"/>
+          <path d="M114 104 q18 -8 16 -28" fill="none" stroke="#f59e0b" stroke-width="13" stroke-linecap="round"/>
+          <circle cx="130" cy="72" r="10" fill="#fbbf24"/>
+          <g class="cat-head">
+            <path d="M36 42 L46 6 L72 30 Z" fill="#f59e0b"/>
+            <path d="M88 30 L114 6 L124 42 Z" fill="#f59e0b"/>
+            <path d="M44 36 L50 17 L64 29 Z" fill="#ffb3d4"/>
+            <path d="M96 29 L110 17 L116 36 Z" fill="#ffb3d4"/>
+            <ellipse cx="80" cy="60" rx="54" ry="47" fill="#fbbf24"/>
+            <path d="M58 22 q4 10 1 18 M80 18 q4 10 1 18" stroke="#d97706" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+            <rect x="30" y="44" width="42" height="28" rx="10" fill="#1f1230"/>
+            <rect x="88" y="44" width="42" height="28" rx="10" fill="#1f1230"/>
+            <rect x="68" y="52" width="24" height="7" rx="3.5" fill="#1f1230"/>
+            <path d="M38 50 l14 16 M96 50 l14 16" stroke="rgba(255,255,255,.35)" stroke-width="5" stroke-linecap="round"/>
+            <ellipse cx="80" cy="90" rx="23" ry="16" fill="#fef3c7"/>
+            <path d="M73 83 q7 -5 14 0 q-2 8 -7 8 q-5 0 -7 -8" fill="#ff4fa3"/>
+            <path d="M80 91 q0 8 -9 8 M80 91 q0 8 9 8" stroke="#7c4a12" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <path d="M28 82 h-20 M30 92 l-19 6 M132 82 h20 M130 92 l19 6" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".85"/>
+          </g>
+        </svg>
+      </div>
+    </div>
   </div>
 
   <!-- marquee -->
@@ -488,35 +533,35 @@ footer{margin-top:80px;border-top:1px solid var(--line);padding:40px 0 48px;back
               <p class="demo-note" data-hinglish="Ye sirf namuna (sample) profile hain, asli user nahi hain."
                  data-hi="ये केवल नमूना प्रोफ़ाइल हैं, असली उपयोगकर्ता नहीं हैं।">These are sample profiles for demo only, not real users.</p>
               <div class="deck-stage" id="deckStage" role="group" aria-label="Sample profiles. Drag the card, or use the Pass and Make a Deal buttons.">
-              <article class="demo-card" data-photo-page="https://unsplash.com/photos/woman-in-white-off-shoulder-dress-uR51HXLO7G0">
+              <article class="demo-card">
                 <img src="sample-photos/sample-1.svg" alt="Sample profile photo from Unsplash" loading="lazy" decoding="async" referrerpolicy="strict-origin-when-cross-origin" draggable="false">
                 <span class="demo-chip" data-hinglish="Namuna profile" data-hi="नमूना प्रोफ़ाइल">Sample profile</span>
                 <span class="demo-stamp stamp-pass" aria-hidden="true">Pass</span>
                 <span class="demo-stamp stamp-deal" aria-hidden="true">Make a Deal</span>
                 <div class="demo-meta"><b>Aisha, 26</b><span>Gurugram</span></div>
               </article>
-              <article class="demo-card" data-photo-page="https://unsplash.com/photos/young-woman-leaning-against-metal-railing-gNDsuaRMQ6s">
+              <article class="demo-card">
                 <img src="sample-photos/sample-2.svg" alt="Sample profile photo from Unsplash" loading="lazy" decoding="async" referrerpolicy="strict-origin-when-cross-origin" draggable="false">
                 <span class="demo-chip" data-hinglish="Namuna profile" data-hi="नमूना प्रोफ़ाइल">Sample profile</span>
                 <span class="demo-stamp stamp-pass" aria-hidden="true">Pass</span>
                 <span class="demo-stamp stamp-deal" aria-hidden="true">Make a Deal</span>
                 <div class="demo-meta"><b>Meera, 24</b><span>Delhi</span></div>
               </article>
-              <article class="demo-card" data-photo-page="https://unsplash.com/photos/woman-in-white-crew-neck-t-shirt-and-red-skirt-z_-YL-n1o5o">
+              <article class="demo-card">
                 <img src="sample-photos/sample-3.svg" alt="Sample profile photo from Unsplash" loading="lazy" decoding="async" referrerpolicy="strict-origin-when-cross-origin" draggable="false">
                 <span class="demo-chip" data-hinglish="Namuna profile" data-hi="नमूना प्रोफ़ाइल">Sample profile</span>
                 <span class="demo-stamp stamp-pass" aria-hidden="true">Pass</span>
                 <span class="demo-stamp stamp-deal" aria-hidden="true">Make a Deal</span>
                 <div class="demo-meta"><b>Sana, 25</b><span>Mumbai</span></div>
               </article>
-              <article class="demo-card" data-photo-page="https://unsplash.com/photos/blonde-woman-in-black-top-portrait-et_78QkMMQs">
+              <article class="demo-card">
                 <img src="sample-photos/sample-4.svg" alt="Sample profile photo from Unsplash" loading="lazy" decoding="async" referrerpolicy="strict-origin-when-cross-origin" draggable="false">
                 <span class="demo-chip" data-hinglish="Namuna profile" data-hi="नमूना प्रोफ़ाइल">Sample profile</span>
                 <span class="demo-stamp stamp-pass" aria-hidden="true">Pass</span>
                 <span class="demo-stamp stamp-deal" aria-hidden="true">Make a Deal</span>
                 <div class="demo-meta"><b>Tara, 27</b><span>Bengaluru</span></div>
               </article>
-              <article class="demo-card" data-photo-page="https://unsplash.com/photos/woman-wearing-pink-pullover-hoodie-standing-near-wall-dN67hPE5KWY">
+              <article class="demo-card">
                 <img src="sample-photos/sample-5.svg" alt="Sample profile photo from Unsplash" loading="lazy" decoding="async" referrerpolicy="strict-origin-when-cross-origin" draggable="false">
                 <span class="demo-chip" data-hinglish="Namuna profile" data-hi="नमूना प्रोफ़ाइल">Sample profile</span>
                 <span class="demo-stamp stamp-pass" aria-hidden="true">Pass</span>
@@ -528,8 +573,6 @@ footer{margin-top:80px;border-top:1px solid var(--line);padding:40px 0 48px;back
                 <button type="button" id="demoPass">&#10005; Pass</button>
                 <button type="button" id="demoDeal">&#9829; Make a Deal</button>
               </div>
-              <p class="demo-credit"><span data-hinglish="Namuna photo:" data-hi="नमूना फ़ोटो:">Sample photo:</span>
-                <a id="demoCredit" href="https://unsplash.com/photos/woman-in-white-off-shoulder-dress-uR51HXLO7G0" target="_blank" rel="noopener">Unsplash</a></p>
             </div>
           </div>
         </article>
@@ -738,6 +781,12 @@ footer{margin-top:80px;border-top:1px solid var(--line);padding:40px 0 48px;back
         <a href="mailto:cptlcrnr@gmail.com" data-hinglish="Humse sampark karo" data-hi="हमसे संपर्क करें">Contact us</a>
       </nav>
     </div>
+    <p class="foot-credit"><span data-hinglish="Photo credit: namuna profile ki photos Unsplash se hain —" data-hi="फ़ोटो क्रेडिट: नमूना प्रोफ़ाइल की फ़ोटो Unsplash से हैं —">Photo credits: sample profile photos are from Unsplash —</span>
+      <a href="https://unsplash.com/photos/woman-in-white-off-shoulder-dress-uR51HXLO7G0" target="_blank" rel="noopener">Photo 1</a> ·
+      <a href="https://unsplash.com/photos/young-woman-leaning-against-metal-railing-gNDsuaRMQ6s" target="_blank" rel="noopener">Photo 2</a> ·
+      <a href="https://unsplash.com/photos/woman-in-white-crew-neck-t-shirt-and-red-skirt-z_-YL-n1o5o" target="_blank" rel="noopener">Photo 3</a> ·
+      <a href="https://unsplash.com/photos/blonde-woman-in-black-top-portrait-et_78QkMMQs" target="_blank" rel="noopener">Photo 4</a> ·
+      <a href="https://unsplash.com/photos/woman-wearing-pink-pullover-hoodie-standing-near-wall-dN67hPE5KWY" target="_blank" rel="noopener">Photo 5</a></p>
     <div class="foot-base">
       <span>© 2026 Billa Billi Match</span>
       <span><span data-hinglish="Sawaal hai? Email karo" data-hi="प्रश्न है? ईमेल करें">Questions? Email</span> <a href="mailto:cptlcrnr@gmail.com">cptlcrnr@gmail.com</a></span>
@@ -881,13 +930,238 @@ footer{margin-top:80px;border-top:1px solid var(--line);padding:40px 0 48px;back
   })();
 
 
+  /* ---------- hero story animation ----------
+     Billa (male cat) pops out of the phone card, looks around
+     for 3-4s, grabs the "Billi" word and runs back into the
+     card. The card vibrates, "Billi" spins out, bumps "Match"
+     and settles in its place. "Match" squeezes, flies up
+     leaving a red heart behind, and lands back in its place.
+     One cycle is ~11s, then the title rests clean for 9s.
+     Positions are measured live, so desktop and mobile both
+     work. Pointer events are off, scroll is never blocked,
+     the phone tilt keeps running underneath. Pauses (and
+     resets to the clean title) off screen / hidden tab. */
+  (function () {
+    var hero = document.querySelector(".hero");
+    var billi = document.querySelector(".w-billi");
+    var match = document.querySelector(".w-match");
+    var card = document.querySelector(".swipe-card");
+    var cat = document.getElementById("heroCat");
+    var heart = document.getElementById("heroHeart");
+    if (reduced || !hero || !billi || !match || !card || !cat || !heart ||
+        !Element.prototype.animate) return;
+    var head = cat.querySelector(".cat-head");
+    var tail = cat.querySelector(".cat-tail");
+    var actors = [cat, heart, billi, match, card, head, tail];
+    var gen = 0, running = false, visible = true, timer = 0;
+
+    function rect(el) {
+      var r = el.getBoundingClientRect(), h = hero.getBoundingClientRect();
+      return { left: r.left - h.left, top: r.top - h.top,
+               width: r.width, height: r.height,
+               cx: r.left - h.left + r.width / 2,
+               cy: r.top - h.top + r.height / 2 };
+    }
+    function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+    function reset() {
+      actors.forEach(function (el) {
+        if (!el) return;
+        el.getAnimations().forEach(function (a) { a.cancel(); });
+        el.style.transform = ""; el.style.opacity = "";
+      });
+    }
+    function stop() { gen++; running = false; clearTimeout(timer); reset(); }
+    function schedule(ms) {
+      clearTimeout(timer);
+      timer = setTimeout(function () { if (visible && !document.hidden && !running) cycle(); }, ms);
+    }
+    function play(el, frames, opts, g) {
+      var a = el.animate(frames, opts);
+      return a.finished.then(function () {
+        if (g !== gen) throw new Error("cancelled");
+      });
+    }
+
+    function cycle() {
+      var g = ++gen;
+      running = true;
+      reset();
+      var b = rect(billi), m = rect(match), c = rect(card);
+      var heroW = hero.getBoundingClientRect().width;
+      var cw = cat.offsetWidth, ch = cat.offsetHeight;
+      function catAt(cx, cy, rot, scale, opacity) {
+        cx = clamp(cx, cw / 2 + 2, heroW - cw / 2 - 2);
+        return { transform: "translate(" + (cx - cw / 2) + "px," + (cy - ch / 2) +
+                   "px) rotate(" + rot + "deg) scale(" + scale + ")",
+                 opacity: opacity };
+      }
+      var perchX = c.cx - cw * 0.32, perchY = c.top + ch * 0.22;
+      var grabX = b.cx + b.width * 0.30, grabY = b.cy + ch * 0.34;
+      var EASE = "cubic-bezier(.22,.61,.36,1)";
+
+      /* 1) billa pops out of the card */
+      play(cat, [
+        catAt(c.cx, c.cy, -12, 0.15, 0),
+        Object.assign(catAt(perchX, perchY - 30, 5, 1.07, 1), { offset: 0.55 }),
+        Object.assign(catAt(perchX, perchY + 7, -3, 0.95, 1), { offset: 0.8 }),
+        catAt(perchX, perchY, 0, 1, 1)
+      ], { duration: 850, easing: EASE, fill: "forwards" }, g)
+
+      /* 2) looks around idhar-udhar for ~3.5s */
+      .then(function () {
+        return Promise.all([
+          play(head, [
+            { transform: "rotate(0deg)" },
+            { transform: "rotate(-15deg) translateX(-5px)", offset: 0.16 },
+            { transform: "rotate(-15deg) translateX(-5px)", offset: 0.34 },
+            { transform: "rotate(14deg) translateX(5px)", offset: 0.52 },
+            { transform: "rotate(14deg) translateX(5px)", offset: 0.68 },
+            { transform: "rotate(-7deg) translateY(-4px)", offset: 0.84 },
+            { transform: "rotate(-10deg)", offset: 1 }
+          ], { duration: 3500, easing: "ease-in-out", fill: "forwards" }, g),
+          play(tail, [
+            { transform: "rotate(0deg)" }, { transform: "rotate(13deg)", offset: 0.25 },
+            { transform: "rotate(-8deg)", offset: 0.5 }, { transform: "rotate(13deg)", offset: 0.75 },
+            { transform: "rotate(0deg)" }
+          ], { duration: 3500, easing: "ease-in-out", fill: "forwards" }, g),
+          play(cat, [
+            catAt(perchX, perchY, 0, 1, 1),
+            catAt(perchX - 7, perchY + 3, -4, 1, 1),
+            catAt(perchX + 7, perchY + 3, 4, 1, 1),
+            catAt(perchX, perchY - 4, -3, 1.02, 1),
+            catAt(perchX, perchY, -5, 1, 1)
+          ], { duration: 3500, easing: "ease-in-out", fill: "forwards" }, g)
+        ]);
+      })
+
+      /* 3) dashes up, grabs "Billi", runs back into the card */
+      .then(function () {
+        return play(cat, [
+          catAt(perchX, perchY, -5, 1, 1),
+          Object.assign(catAt((perchX + grabX) / 2, Math.min(perchY, grabY) - 64, -13, 1.04, 1), { offset: 0.55 }),
+          catAt(grabX, grabY, -7, 1, 1)
+        ], { duration: 680, easing: EASE, fill: "forwards" }, g);
+      })
+      .then(function () {
+        return play(billi, [
+          { transform: "rotate(0deg)" },
+          { transform: "rotate(-3.5deg) translateY(-4px)", offset: 0.4 },
+          { transform: "rotate(2.5deg)", offset: 0.7 },
+          { transform: "rotate(-2deg)", offset: 1 }
+        ], { duration: 300, easing: "ease-in-out", fill: "forwards" }, g);
+      })
+      .then(function () {
+        var dx = c.cx - b.cx, dy = c.cy - b.cy;
+        return Promise.all([
+          play(cat, [
+            catAt(grabX, grabY, -7, 1, 1),
+            Object.assign(catAt((grabX + c.cx) / 2, Math.min(grabY, c.cy) - 56, 9, 0.94, 1), { offset: 0.5 }),
+            catAt(c.cx, c.cy, 14, 0.16, 0)
+          ], { duration: 920, easing: "cubic-bezier(.5,.05,.7,.4)", fill: "forwards" }, g),
+          play(billi, [
+            { transform: "rotate(-2deg)", opacity: 1 },
+            { transform: "translate(" + dx / 2 + "px," + (dy / 2 - 52) + "px) rotate(-9deg) scale(.72)", opacity: 1, offset: 0.5 },
+            { transform: "translate(" + dx + "px," + dy + "px) rotate(-12deg) scale(.22)", opacity: 0 }
+          ], { duration: 920, easing: "cubic-bezier(.5,.05,.7,.4)", fill: "forwards" }, g)
+        ]);
+      })
+
+      /* 4) the card vibrates */
+      .then(function () {
+        var frames = [{ transform: "translate(0,0) rotate(0deg)" }];
+        for (var i = 1; i <= 10; i++) {
+          var s = i % 2 ? 1 : -1, amp = 1 + i * 0.45;
+          frames.push({ transform: "translate(" + (s * amp) + "px," + (s * amp * 0.5) +
+                        "px) rotate(" + (s * amp * 0.28) + "deg) scale(1.012)",
+                        offset: i / 11 });
+        }
+        frames.push({ transform: "translate(0,0) rotate(0deg) scale(1)" });
+        return play(card, frames, { duration: 980, easing: "ease-in-out", fill: "forwards" }, g);
+      })
+
+      /* 5) "Billi" spins out, bumps "Match", settles in place */
+      .then(function () {
+        var dx = c.cx - b.cx, dy = c.cy - b.cy;
+        var pushX = (m.left - b.width * 0.94) - b.left, pushY = m.top - b.top;
+        var arcX = (c.cx + b.cx) / 2 - b.cx;
+        var arcY = Math.min(c.top, b.top) - b.cy - 74;
+        return Promise.all([
+          play(billi, [
+            { transform: "translate(" + dx + "px," + dy + "px) rotate(0deg) scale(.22)", opacity: 0 },
+            { transform: "translate(" + dx + "px," + (c.top - b.cy - 26) + "px) rotate(50deg) scale(.7)", opacity: 1, offset: 0.13 },
+            { transform: "translate(" + arcX + "px," + arcY + "px) rotate(205deg) scale(1.06)", opacity: 1, offset: 0.4 },
+            { transform: "translate(" + pushX + "px," + pushY + "px) rotate(360deg) scale(1)", opacity: 1, offset: 0.6 },
+            { transform: "translate(" + (pushX + 15) + "px," + pushY + "px) rotate(360deg) scale(1)", opacity: 1, offset: 0.69 },
+            { transform: "translate(-9px,0) rotate(360deg) scale(1)", opacity: 1, offset: 0.86 },
+            { transform: "translate(0,0) rotate(360deg) scale(1)", opacity: 1 }
+          ], { duration: 2350, easing: EASE, fill: "forwards" }, g),
+          play(match, [
+            { transform: "translate(0,0) rotate(0deg)" },
+            { transform: "translate(32px,-5px) rotate(6.5deg)", offset: 0.45 },
+            { transform: "translate(15px,0) rotate(2.5deg)", offset: 0.75 },
+            { transform: "translate(16px,0) rotate(2deg)" }
+          ], { duration: 760, delay: 1360, easing: EASE, fill: "forwards" }, g)
+        ]);
+      })
+
+      /* 6+7) "Match" squeezes, flies up leaving a red heart,
+              then flies back and lands in its place */
+      .then(function () {
+        var hx = m.cx - 27, hy = m.cy - 25;
+        var up = Math.max(64, m.cy - 58);
+        return Promise.all([
+          play(match, [
+            { transform: "translate(16px,0) rotate(2deg) scale(1,1)" },
+            { transform: "translate(16px,7px) rotate(-3deg) scale(.5,1.3)", offset: 0.17 },
+            { transform: "translate(34px," + (-up * 0.78) + "px) rotate(-14deg) scale(1.09,.9)", offset: 0.4 },
+            { transform: "translate(-42px," + (-up) + "px) rotate(11deg) scale(1,1)", offset: 0.6 },
+            { transform: "translate(-13px," + (-up * 0.42) + "px) rotate(-5deg) scale(1,1)", offset: 0.79 },
+            { transform: "translate(0,5px) rotate(0deg) scale(1.13,.85)", offset: 0.91 },
+            { transform: "translate(0,0) rotate(0deg) scale(1,1)" }
+          ], { duration: 2150, easing: EASE, fill: "forwards" }, g),
+          play(heart, [
+            { transform: "translate(" + hx + "px," + hy + "px) scale(0)", opacity: 0 },
+            { transform: "translate(" + hx + "px," + hy + "px) scale(1.18)", opacity: 1, offset: 0.22 },
+            { transform: "translate(" + hx + "px," + (hy - 14) + "px) scale(1)", opacity: 1, offset: 0.68 },
+            { transform: "translate(" + hx + "px," + (hy - 52) + "px) scale(.92)", opacity: 0 }
+          ], { duration: 1850, delay: 430, easing: EASE, fill: "forwards" }, g)
+        ]);
+      })
+
+      .then(function () {
+        if (g !== gen) return;
+        reset();               /* title fully clean in its place */
+        running = false;
+        schedule(9000);        /* rest, then play again */
+      })
+      .catch(function () { /* cancelled: stop() already reset */ });
+    }
+
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (en) {
+        visible = en[0].isIntersecting;
+        if (!visible && running) stop();
+        else if (visible && !running) schedule(450);
+      }, { threshold: 0.22 }).observe(hero);
+    }
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden && running) stop();
+      else if (!document.hidden && visible && !running) schedule(450);
+    });
+    var rz = 0;
+    window.addEventListener("resize", function () {
+      clearTimeout(rz);
+      rz = setTimeout(function () { if (running) stop(); if (visible) schedule(700); }, 180);
+    });
+    schedule(750);
+  })();
+
   /* ---------- dummy swipe deck (sample profiles, auto + manual swipe) ----------
      Sample photos are the five Unsplash photos chosen for this page,
      kept with the page in sample-photos/ at 640px wide (Unsplash's
      download link answers browsers with a bot check, so hotlinking it
-     broke the cards). The credit link under the deck points at the
-     Unsplash photo page of the photo that
-     is currently on top. Auto-swipe runs every 10-15 seconds, left or
+     broke the cards). Photo credits for all five live in the
+     footer. Auto-swipe runs every 10-15 seconds, left or
      right at random, only while the deck is on screen and the tab is
      visible. It does NOT pause on hover or keyboard focus: a resting
      mouse, or focus left on a button after a tap, used to stop it for
@@ -898,7 +1172,6 @@ footer{margin-top:80px;border-top:1px solid var(--line);padding:40px 0 48px;back
     if (!deck || !stage) return;
     var order = Array.prototype.slice.call(stage.querySelectorAll(".demo-card"));
     if (!order.length) return;
-    var credit = document.getElementById("demoCredit");
     var passBtn = document.getElementById("demoPass");
     var dealBtn = document.getElementById("demoDeal");
     var animating = false, dragging = false;
@@ -925,7 +1198,6 @@ footer{margin-top:80px;border-top:1px solid var(--line);padding:40px 0 48px;back
         }
         card.querySelectorAll(".demo-stamp").forEach(function (st) { st.style.opacity = "0"; });
       });
-      if (credit && order[0].dataset.photoPage) credit.href = order[0].dataset.photoPage;
     }
 
     function canAuto() {
