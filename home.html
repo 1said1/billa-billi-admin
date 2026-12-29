@@ -1,103 +1,595 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'">
-  <title>Billa Billi Match</title>
-  <meta name="description" content="Billa Billi Match is an 18+ dating app for real people, with a fun Hinglish style.">
-  <style>
-    :root { color-scheme: dark; }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 24px;
-      background: radial-gradient(circle at top, #3b145f 0, #160a2e 48%, #0d061d 100%);
-      color: #fff7fb;
-      font-family: Arial, Helvetica, sans-serif;
-      line-height: 1.6;
-    }
-    main {
-      width: min(760px, 100%);
-      padding: clamp(28px, 6vw, 56px);
-      border: 1px solid rgba(255,255,255,.16);
-      border-radius: 28px;
-      background: rgba(255,255,255,.07);
-      box-shadow: 0 24px 70px rgba(0,0,0,.35);
-      text-align: center;
-    }
-    .badge {
-      display: inline-block;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: #ffd23f;
-      color: #24103d;
-      font-weight: 700;
-      font-size: 14px;
-    }
-    h1 { margin: 18px 0 8px; font-size: clamp(40px, 8vw, 68px); line-height: 1.05; }
-    h1 span { color: #ff4fa3; }
-    p { margin: 14px auto; max-width: 620px; color: #eadff5; font-size: 18px; }
-    .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 28px; }
-    a {
-      color: #fff;
-      text-decoration: none;
-      font-weight: 700;
-      padding: 11px 18px;
-      border: 1px solid rgba(255,255,255,.28);
-      border-radius: 999px;
-      background: rgba(255,255,255,.08);
-    }
-    a:hover, a:focus { background: #ff4fa3; }
-    .small { font-size: 14px; color: #cbbbd9; }
-  
-    .langbar { display: flex; justify-content: flex-end; gap: 6px; margin: 0 0 18px; flex-wrap: wrap; }
-    .langbar button {
-      font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
-      color: #eadff5; background: rgba(255,255,255,.08);
-      border: 1px solid rgba(255,255,255,.28); border-radius: 999px; padding: 5px 12px;
-    }
-    .langbar button.on { background: #ff4fa3; color: #fff; border-color: #ff4fa3; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Billa Billi Match</title>
+<meta name="description" content="Billa Billi Match is an 18+ dating app for real people, with a fun Hinglish style. Coming soon.">
+<meta name="theme-color" content="#160a2e">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#120722; --bg2:#1b0b36; --plum:#3b145f; --card:rgba(255,255,255,.055);
+  --line:rgba(255,255,255,.13); --text:#fff7fb; --muted:#d8c8e8; --faint:#b7a3cc;
+  --pink:#ff4fa3; --pink-soft:rgba(255,79,163,.14); --yellow:#ffd23f; --green:#3ddc84;
+  --r-card:16px; --r-ctl:12px; --ease:cubic-bezier(.22,.61,.36,1);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;
+  line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+.wrap{width:min(1120px,100% - 40px);margin-inline:auto}
+h1,h2,h3{line-height:1.12;margin:0;font-weight:600;letter-spacing:-.01em}
+p{margin:0}
+:focus-visible{outline:2px solid var(--yellow);outline-offset:3px;border-radius:6px}
+
+/* ---------- background: soft aurora (React Bits style, vanilla CSS) ---------- */
+.aurora{position:fixed;inset:0;z-index:-2;overflow:hidden;background:
+  radial-gradient(1100px 620px at 85% -10%,#3b145f 0,transparent 60%),
+  radial-gradient(900px 560px at -10% 30%,#2a0e4a 0,transparent 55%),
+  linear-gradient(180deg,#180a33 0,var(--bg) 46%,#0d0519 100%)}
+.aurora i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.5;will-change:transform}
+.aurora i:nth-child(1){width:520px;height:520px;left:-140px;top:-180px;background:#5b21b6;animation:drift 26s var(--ease) infinite alternate}
+.aurora i:nth-child(2){width:420px;height:420px;right:-120px;top:6%;background:#9d2468;opacity:.34;animation:drift 32s var(--ease) infinite alternate-reverse}
+.aurora i:nth-child(3){width:380px;height:380px;left:38%;top:58%;background:#3b145f;opacity:.4;animation:drift 38s var(--ease) infinite alternate}
+@keyframes drift{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(70px,46px,0) scale(1.12)}}
+#particles{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.55}
+
+/* ---------- top bar ---------- */
+.topbar{position:sticky;top:0;z-index:50;background:rgba(18,7,34,.82);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line)}
+.topbar .wrap{display:flex;align-items:center;gap:16px;min-height:64px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:600;font-size:17px;white-space:nowrap}
+.brand .mark{width:36px;height:36px;flex:none}
+.brand em{font-style:normal;color:var(--pink)}
+.nav{display:flex;gap:4px;margin-left:auto}
+.nav a{text-decoration:none;color:var(--muted);font-size:15px;padding:10px 12px;border-radius:10px}
+.nav a:hover{color:var(--text);background:rgba(255,255,255,.06)}
+.langbar{display:flex;gap:6px;margin-left:8px}
+.langbar button{font:inherit;font-size:13px;font-weight:600;cursor:pointer;min-height:36px;
+  color:var(--muted);background:rgba(255,255,255,.06);
+  border:1px solid var(--line);border-radius:999px;padding:6px 12px}
+.langbar button.on{background:var(--pink);color:#fff;border-color:var(--pink)}
+.langbar button:active{transform:scale(.98)}
+
+/* ---------- hero ---------- */
+.hero{padding:72px 0 56px}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;
+  background:rgba(255,210,63,.13);border:1px solid rgba(255,210,63,.45);
+  color:var(--yellow);font-weight:600;font-size:14px}
+.badge .dot{width:8px;height:8px;border-radius:50%;background:var(--yellow);animation:pulse 2.2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+h1{font-size:clamp(44px,7vw,76px);margin-top:20px}
+h1 .pink{color:var(--pink)}
+.lede{margin-top:20px;font-size:19px;color:var(--muted);max-width:34em}
+.hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;
+  padding:12px 22px;border-radius:var(--r-ctl);text-decoration:none;font-weight:600;font-size:16px;
+  border:1px solid var(--line);transition:background .2s var(--ease),transform .15s var(--ease)}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--pink);border-color:var(--pink);color:#fff}
+.btn-primary:hover{background:#ff6db1}
+.btn-ghost{background:rgba(255,255,255,.05);color:var(--text)}
+.btn-ghost:hover{background:rgba(255,255,255,.1)}
+.hero-note{margin-top:18px;font-size:14px;color:var(--faint)}
+
+/* stats with Count Up */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:44px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);padding:16px}
+.stat b{display:block;font-size:30px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.1}
+.stat b .suf{color:var(--pink)}
+.stat span{display:block;margin-top:4px;font-size:13px;color:var(--faint);line-height:1.45}
+
+/* ---------- phone mockup (Tilted Card style) ---------- */
+.phone-zone{display:flex;justify-content:center;perspective:1200px}
+.phone{width:min(320px,86vw);border-radius:40px;padding:12px;position:relative;
+  background:linear-gradient(160deg,#2c1150,#170833);
+  border:1px solid rgba(255,255,255,.2);
+  box-shadow:0 40px 90px rgba(0,0,0,.55),0 0 0 6px rgba(255,255,255,.03);
+  transform-style:preserve-3d;transition:transform .35s var(--ease)}
+.screen{border-radius:30px;overflow:hidden;background:#1d0b3a;border:1px solid rgba(255,255,255,.09)}
+.screen-top{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px}
+.screen-top b{font-size:16px;font-weight:600}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;
+  padding:4px 10px;border-radius:999px;background:var(--pink-soft);color:#ffb3d4;border:1px solid rgba(255,79,163,.4)}
+.swipe-card{margin:2px 14px 0;border-radius:22px;overflow:hidden;position:relative;
+  background:linear-gradient(165deg,#ffd9e8 0,#ffb3d4 55%,#ff8fbf 100%);aspect-ratio:4/4.6}
+.swipe-card svg{position:absolute;inset:0;width:100%;height:100%}
+.card-meta{position:absolute;left:16px;bottom:14px;color:#2a0e2e;text-shadow:0 1px 0 rgba(255,255,255,.35)}
+.card-meta b{font-size:20px;font-weight:600;display:flex;align-items:center;gap:6px}
+.card-meta span{font-size:13px;color:#5b2a4a}
+.verified-tick{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;
+  background:var(--green);color:#06281a;font-size:11px;font-weight:700;text-shadow:none}
+.card-actions{display:flex;gap:12px;padding:16px 14px 8px}
+.card-actions span{flex:1;text-align:center;padding:13px 0;border-radius:999px;font-weight:600;font-size:15px}
+.act-pass{background:rgba(255,255,255,.08);border:1px solid var(--line);color:var(--muted)}
+.act-deal{background:var(--pink);color:#fff}
+.tabbar{display:flex;border-top:1px solid var(--line);margin-top:8px}
+.tabbar span{flex:1;text-align:center;padding:11px 0 13px;font-size:12px;color:var(--faint)}
+.tabbar span.on{color:var(--pink);font-weight:600}
+.float-chip{position:absolute;display:flex;align-items:center;gap:8px;padding:10px 14px;
+  border-radius:14px;background:rgba(27,11,54,.92);border:1px solid var(--line);
+  box-shadow:0 16px 40px rgba(0,0,0,.45);font-size:13px;font-weight:600;white-space:nowrap;
+  animation:floaty 5.5s ease-in-out infinite}
+.float-chip small{display:block;font-weight:400;color:var(--faint);font-size:12px}
+.fc1{top:64px;left:-58px}
+.fc2{bottom:120px;right:-52px;animation-delay:-2.6s}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+
+/* ---------- marquee (cinematic strip) ---------- */
+.marquee{border-block:1px solid var(--line);background:rgba(255,255,255,.03);
+  overflow:hidden;padding:14px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.marquee-track{display:flex;gap:0;width:max-content;animation:scrollx 30s linear infinite}
+.marquee:hover .marquee-track{animation-play-state:paused}
+.marquee-track span{display:flex;align-items:center;gap:26px;padding-right:26px;
+  font-size:15px;font-weight:600;color:var(--muted);white-space:nowrap}
+.marquee-track i{width:7px;height:7px;border-radius:50%;background:var(--pink);flex:none}
+@keyframes scrollx{to{transform:translateX(-50%)}}
+
+/* ---------- sections ---------- */
+section{padding:72px 0 8px}
+.sec-head{max-width:42em}
+.sec-head h2{font-size:clamp(30px,4.4vw,42px)}
+.sec-head p{margin-top:14px;color:var(--muted);font-size:17px}
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+
+/* bento features with Spotlight hover */
+.bento{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:36px}
+.tile{position:relative;background:var(--card);border:1px solid var(--line);
+  border-radius:var(--r-card);padding:26px;overflow:hidden}
+.tile::before{content:"";position:absolute;inset:0;opacity:0;transition:opacity .3s;
+  background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(255,79,163,.13),transparent 65%)}
+.tile:hover::before{opacity:1}
+.tile.wide{grid-column:span 2}
+.tile .icon{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;
+  background:var(--pink-soft);border:1px solid rgba(255,79,163,.35);color:#ffb3d4;margin-bottom:16px}
+.tile .icon svg{width:22px;height:22px}
+.tile h3{font-size:19px;margin-bottom:8px;position:relative}
+.tile p{color:var(--muted);font-size:15px;position:relative}
+.rings{display:flex;align-items:center;gap:22px;margin-top:18px;position:relative}
+.ring-visual{position:relative;width:132px;height:132px;flex:none}
+.ring-visual i{position:absolute;border-radius:50%;border:1.5px dashed rgba(255,79,163,.55)}
+.ring-visual i:nth-child(1){inset:0}
+.ring-visual i:nth-child(2){inset:22px;border-color:rgba(255,210,63,.55)}
+.ring-visual i:nth-child(3){inset:44px;border-style:solid;border-color:rgba(255,255,255,.35);background:rgba(255,79,163,.14)}
+.ring-visual b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:12px;height:12px;border-radius:50%;background:var(--pink)}
+.ring-legend{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:14px;color:var(--muted)}
+.ring-legend li{display:flex;align-items:center;gap:10px}
+.ring-legend .sw{width:12px;height:12px;border-radius:50%;flex:none;border:2px dashed rgba(255,79,163,.7)}
+.ring-legend li:nth-child(2) .sw{border-color:rgba(255,210,63,.7)}
+.ring-legend li:nth-child(3) .sw{border-style:solid;border-color:rgba(255,255,255,.5)}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:36px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);padding:26px}
+.step .no{font-size:15px;font-weight:600;color:var(--yellow);font-variant-numeric:tabular-nums}
+.step h3{font-size:19px;margin:10px 0 8px}
+.step p{color:var(--muted);font-size:15px}
+
+/* safety */
+.safety{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:36px}
+.safe-item{display:flex;gap:16px;background:var(--card);border:1px solid var(--line);
+  border-radius:var(--r-card);padding:24px}
+.safe-item .icon{width:44px;height:44px;flex:none;border-radius:12px;display:grid;place-items:center;
+  background:rgba(61,220,132,.12);border:1px solid rgba(61,220,132,.35);color:#8df0ba}
+.safe-item .icon svg{width:22px;height:22px}
+.safe-item h3{font-size:17px;margin-bottom:6px}
+.safe-item p{color:var(--muted);font-size:15px}
+
+/* faq */
+.faq{margin-top:36px;display:grid;gap:12px;max-width:820px}
+.faq details{background:var(--card);border:1px solid var(--line);border-radius:var(--r-card)}
+.faq summary{cursor:pointer;list-style:none;padding:20px 24px;font-weight:600;font-size:16px;
+  display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:48px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--pink);font-size:22px;font-weight:400;flex:none}
+.faq details[open] summary::after{content:"–"}
+.faq details p{padding:0 24px 22px;color:var(--muted);font-size:15px}
+
+/* coming soon */
+.soon{margin-top:72px;border:1px solid rgba(255,79,163,.4);border-radius:24px;
+  background:linear-gradient(150deg,rgba(255,79,163,.14),rgba(59,20,95,.35) 60%,rgba(255,255,255,.04));
+  padding:clamp(30px,5vw,52px);text-align:center}
+.soon h2{font-size:clamp(28px,4.4vw,40px)}
+.soon p{margin:16px auto 0;color:var(--muted);max-width:36em;font-size:17px}
+.soon .hero-cta{justify-content:center}
+
+/* footer */
+footer{margin-top:80px;border-top:1px solid var(--line);padding:40px 0 48px;background:rgba(0,0,0,.18)}
+.foot{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start;justify-content:space-between}
+.foot .brand{margin-bottom:10px}
+.foot p{color:var(--faint);font-size:14px;max-width:26em}
+.foot nav{display:flex;flex-wrap:wrap;gap:8px}
+.foot nav a{text-decoration:none;color:var(--muted);font-size:15px;padding:10px 14px;
+  border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.04)}
+.foot nav a:hover{color:var(--text);background:rgba(255,255,255,.09)}
+.foot-base{margin-top:32px;padding-top:20px;border-top:1px solid var(--line);
+  display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between;
+  color:var(--faint);font-size:13px}
+.foot-base a{color:var(--muted)}
+
+/* ---------- responsive ---------- */
+@media (max-width:1100px){
+  .fc1{left:-14px}.fc2{right:-14px}
+}
+@media (max-width:900px){
+  .hero-grid{grid-template-columns:1fr;gap:48px}
+  .hero{padding-top:48px}
+  .bento{grid-template-columns:1fr 1fr}
+  .tile.wide{grid-column:span 2}
+  .steps{grid-template-columns:1fr}
+  .nav{display:none}
+  .langbar{margin-left:auto}
+  .fc1{left:-6px}.fc2{right:-6px}
+}
+@media (max-width:600px){
+  .wrap{width:calc(100% - 32px)}
+  .stats{grid-template-columns:1fr 1fr}
+  .bento{grid-template-columns:1fr}
+  .tile.wide{grid-column:span 1}
+  .safety{grid-template-columns:1fr}
+  .rings{flex-direction:column;align-items:flex-start}
+  section{padding-top:56px}
+  .brand{font-size:14px;gap:7px}
+  .brand .mark{width:30px;height:30px}
+  .topbar .wrap{gap:8px}
+  .langbar{gap:4px;margin-left:auto}
+  .langbar button{padding:5px 7px;font-size:11px;min-height:34px}
+  .float-chip{font-size:12px;padding:8px 11px}
+  .fc1{top:36px}.fc2{bottom:96px}
+  .hero-cta .btn{flex:1}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .aurora i,.float-chip,.badge .dot,.marquee-track{animation:none}
+  .reveal{opacity:1;transform:none;transition:none}
+  .phone{transition:none}
+}
+</style>
 </head>
 <body>
-  <main>
-    <div class="langbar" role="group" aria-label="Language"><button type="button" data-lang="en" class="on">English</button><button type="button" data-lang="hinglish">Hinglish</button><button type="button" data-lang="hi">हिन्दी</button></div>
-    <div class="badge" data-k="k0">18+ only</div>
-    <h1 data-k="k1">Billa Billi <span>Match</span></h1>
-    <p data-k="k2">A fun dating app for real people. Create your profile, add your photos, discover nearby profiles, match, and chat.</p>
-    <p data-k="k3">Profiles can complete manual selfie verification. Safety tools such as report and block are available in the app.</p>
-    <nav class="links" aria-label="Legal and contact links">
-      <a href="privacy.html" data-k="k4">Privacy Policy</a>
-      <a href="terms.html" data-k="k5">Terms of Service</a>
-      <a href="banning-policy.html" data-k="k6">Banning Policy</a>
-      <a href="mailto:mail.Bagadh.billa@proton.me" data-k="k7">Contact us</a>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<canvas id="particles" aria-hidden="true"></canvas>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="home.html" aria-label="Billa Billi Match">
+      <svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#ff4fa3"/><path d="M14 15l3 6M34 15l-3 6" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="18" cy="26" r="2.4" fill="#fff"/><circle cx="30" cy="26" r="2.4" fill="#fff"/><path d="M20 33c1.4 1.6 6.6 1.6 8 0" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>
+      <span>Billa Billi <em>Match</em></span>
+    </a>
+    <nav class="nav" aria-label="Page">
+      <a href="#features" data-hinglish="Features" data-hi="फ़ीचर">Features</a>
+      <a href="#how" data-hinglish="Kaise kaam karta hai" data-hi="कैसे काम करता है">How it works</a>
+      <a href="#safety" data-hinglish="Safety" data-hi="सुरक्षा">Safety</a>
+      <a href="#faq" data-hinglish="Sawaal jawab" data-hi="प्रश्न उत्तर">FAQ</a>
     </nav>
-    <p class="small" data-k="k8">Questions? Email mail.Bagadh.billa@proton.me</p>
-  </main>
+    <div class="langbar" role="group" aria-label="Language">
+      <button type="button" data-lang="en" class="on">English</button>
+      <button type="button" data-lang="hinglish">Hinglish</button>
+      <button type="button" data-lang="hi">हिन्दी</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- hero -->
+  <div class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="badge"><span class="dot" aria-hidden="true"></span><span data-hinglish="18+ only · Jald aa raha hai" data-hi="केवल 18+ · जल्द आ रहा है">18+ only · Coming soon</span></span>
+        <h1>Billa Billi <span class="pink">Match</span></h1>
+        <p class="lede" data-hinglish="Asli logon ke liye ek dating app, mazedaar Hinglish style ke saath. Profile banao, aas-paas ki profiles dekho, match karo aur chat karo. App abhi launch nahi hua hai, jald aa raha hai."
+           data-hi="असली लोगों के लिए एक डेटिंग ऐप, मज़ेदार हिंग्लिश शैली के साथ। प्रोफ़ाइल बनाइए, आस-पास की प्रोफ़ाइल देखिए, मैच कीजिए और चैट कीजिए। ऐप अभी लॉन्च नहीं हुआ है, जल्द आ रहा है।">A dating app for real people, with a fun Hinglish style. Create your profile, discover profiles near you, match, and chat. The app has not launched yet, it is coming soon.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#features" data-hinglish="App mein kya hai" data-hi="ऐप में क्या है">See what is inside</a>
+          <a class="btn btn-ghost" href="mailto:mail.Bagadh.billa@proton.me" data-hinglish="Humse sampark karo" data-hi="हमसे संपर्क करें">Contact us</a>
+        </div>
+        <p class="hero-note" data-hinglish="Google ya Facebook se sign in. Exact location kabhi kisi ko nahi dikhti."
+           data-hi="Google या Facebook से साइन इन। सटीक स्थान कभी किसी को नहीं दिखता।">Sign in with Google or Facebook. Your exact location is never shown to anyone.</p>
+
+        <div class="stats" aria-label="App facts">
+          <div class="stat"><b><span class="count" data-to="11">0</span></b><span data-hinglish="language modes, Hinglish se Tamil tak" data-hi="भाषा मोड, हिंग्लिश से तमिल तक">language modes, from Hinglish to Tamil</span></div>
+          <div class="stat"><b><span class="count" data-to="6">0</span></b><span data-hinglish="selfie se manual verification" data-hi="सेल्फ़ी से मैनुअल सत्यापन">selfies for manual verification</span></div>
+          <div class="stat"><b><span class="count" data-to="30">0</span><span class="suf"> km</span></b><span data-hinglish="Near Me ki ginti, teen ring mein" data-hi="Near Me की गिनती, तीन रिंग में">Near Me counts, in three rings</span></div>
+          <div class="stat"><b>18<span class="suf">+</span></b><span data-hinglish="sirf bade logon ke liye, umar ki jaanch ke saath" data-hi="केवल वयस्कों के लिए, आयु जाँच के साथ">adults only, with an age check</span></div>
+        </div>
+      </div>
+
+      <div class="phone-zone">
+        <div class="phone" id="phone">
+          <div class="float-chip fc1"><span aria-hidden="true">✓</span><span><span data-hinglish="Verified profile" data-hi="सत्यापित प्रोफ़ाइल">Verified profile</span><small data-hinglish="manual selfie jaanch" data-hi="मैनुअल सेल्फ़ी जाँच">manual selfie check</small></span></div>
+          <div class="float-chip fc2"><span aria-hidden="true">◎</span><span>Near Me<small data-hinglish="sirf ginti, exact jagah nahi" data-hi="केवल गिनती, सटीक जगह नहीं">counts only, no exact place</small></span></div>
+          <div class="screen" aria-hidden="true">
+            <div class="screen-top"><b>Swipe</b><span class="chip">Near Me</span></div>
+            <div class="swipe-card">
+              <svg viewBox="0 0 320 368" role="img" aria-label="Billa and Billi, the app mascots">
+                <circle cx="160" cy="168" r="128" fill="rgba(255,255,255,.35)"/>
+                <!-- billa -->
+                <g>
+                  <path d="M52 128 L74 74 L108 112 Z" fill="#f59e0b"/>
+                  <path d="M168 112 L202 74 L218 132 Z" fill="#f59e0b"/>
+                  <path d="M64 118 L78 90 L98 110 Z" fill="#ffb3d4"/>
+                  <path d="M176 110 L196 90 L206 122 Z" fill="#ffb3d4"/>
+                  <ellipse cx="136" cy="182" rx="86" ry="76" fill="#fbbf24"/>
+                  <path d="M96 122 q6 14 2 26 M122 114 q6 14 2 26" stroke="#d97706" stroke-width="7" fill="none" stroke-linecap="round"/>
+                  <rect x="58" y="158" width="66" height="42" rx="14" fill="#1f1230"/>
+                  <rect x="140" y="158" width="66" height="42" rx="14" fill="#1f1230"/>
+                  <rect x="118" y="170" width="28" height="9" rx="4" fill="#1f1230"/>
+                  <ellipse cx="136" cy="228" rx="34" ry="24" fill="#fef3c7"/>
+                  <path d="M128 220 q8 -6 16 0 q-3 9 -8 9 q-5 0 -8 -9" fill="#ff4fa3"/>
+                  <path d="M136 229 q0 10 -12 10 M136 229 q0 10 12 10" stroke="#7c4a12" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                  <path d="M52 214 h-30 M56 228 l-28 8 M220 214 h30 M216 228 l28 8" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".85"/>
+                </g>
+                <!-- billi -->
+                <g>
+                  <path d="M196 210 L212 164 L242 198 Z" fill="#fde68a"/>
+                  <path d="M282 198 L306 162 L314 214 Z" fill="#fde68a"/>
+                  <ellipse cx="256" cy="262" rx="62" ry="54" fill="#fef3c7"/>
+                  <g fill="#ff4fa3">
+                    <ellipse cx="292" cy="196" rx="17" ry="11" transform="rotate(-24 292 196)"/>
+                    <ellipse cx="318" cy="208" rx="17" ry="11" transform="rotate(28 318 208)"/>
+                    <circle cx="305" cy="202" r="8"/>
+                  </g>
+                  <circle cx="232" cy="258" r="10" fill="#2a0e2e"/>
+                  <circle cx="235" cy="254" r="3.4" fill="#fff"/>
+                  <path d="M268 258 q10 -8 20 0" stroke="#2a0e2e" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+                  <circle cx="216" cy="282" r="11" fill="#ffb3d4" opacity=".8"/>
+                  <circle cx="292" cy="286" r="11" fill="#ffb3d4" opacity=".8"/>
+                  <path d="M248 278 q6 -5 12 0 q-2 7 -6 7 q-4 0 -6 -7" fill="#ff4fa3"/>
+                  <path d="M254 285 q0 9 -10 9 M254 285 q0 9 10 9" stroke="#92600f" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+                </g>
+                <path d="M238 96 c-6 -14 -30 -14 -30 2 c0 12 16 20 30 30 c14 -10 30 -18 30 -30 c0 -16 -24 -16 -30 -2" fill="#e11d48"/>
+              </svg>
+              <div class="card-meta">
+                <b>Billa <span class="verified-tick">✓</span></b>
+                <span data-hinglish="App ka mascot, asli profile nahi" data-hi="ऐप का शुभंकर, असली प्रोफ़ाइल नहीं">The app mascot, not a real profile</span>
+              </div>
+            </div>
+            <div class="card-actions"><span class="act-pass">Pass</span><span class="act-deal">Make a Deal</span></div>
+            <div class="tabbar"><span class="on">Swipe</span><span>Near Me</span><span>Chats</span><span>Me</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- marquee -->
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track" id="marqueeTrack"></div>
+  </div>
+
+  <!-- features -->
+  <section id="features">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <h2 data-hinglish="App mein kya kya hai" data-hi="ऐप में क्या क्या है">What is inside the app</h2>
+        <p data-hinglish="Upar se mazedaar, andar se asli log. Har feature saaf aur simple rakha gaya hai, faltu ki cheezein nahi."
+           data-hi="ऊपर से मज़ेदार, अंदर से असली लोग। हर फ़ीचर साफ़ और सरल रखा गया है, फ़ालतू चीज़ें नहीं।">Fun on the surface, real people underneath. Every feature is kept clean and simple, with nothing extra.</p>
+      </div>
+
+      <div class="bento">
+        <article class="tile wide reveal">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.6-9.3-9A5.4 5.4 0 0 1 12 6.2 5.4 5.4 0 0 1 21.3 12C19 16.4 12 21 12 21Z"/></svg></div>
+          <h3 data-hinglish="Swipe, match, chat" data-hi="स्वाइप, मैच, चैट">Swipe, match, chat</h3>
+          <p data-hinglish="Profile dekho, pasand aaye toh Make a Deal dabao. Dono taraf se pasand ho toh match banta hai aur chat khul jaati hai. Galti se Pass ho gaya toh wapas la sakte ho."
+             data-hi="प्रोफ़ाइल देखिए, पसंद आए तो Make a Deal दबाइए। दोनों ओर से पसंद हो तो मैच बनता है और चैट खुल जाती है। गलती से Pass हो गया तो वापस ला सकते हैं।">Look at a profile and tap Make a Deal if you like it. When both sides like each other, it is a match and chat opens. Passed by mistake, you can bring the profile back.</p>
+        </article>
+
+        <article class="tile reveal">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg></div>
+          <h3>Near Me</h3>
+          <p data-hinglish="Map par sirf ginti dikhti hai, kisi ki exact jagah nahi. Mashhoor jagahon ke paas ki ginti bhi dikhti hai."
+             data-hi="मानचित्र पर केवल गिनती दिखती है, किसी की सटीक जगह नहीं। प्रसिद्ध स्थानों के पास की गिनती भी दिखती है।">The map shows counts only, never anyone's exact place. Counts near famous places are shown too.</p>
+          <div class="rings">
+            <div class="ring-visual" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+            <ul class="ring-legend">
+              <li><span class="sw"></span>0–10 km</li>
+              <li><span class="sw"></span>10–20 km</li>
+              <li><span class="sw"></span>20–30 km</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="tile reveal">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3Z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg></div>
+          <h3 data-hinglish="Manual selfie verification" data-hi="मैनुअल सेल्फ़ी सत्यापन">Manual selfie verification</h3>
+          <p data-hinglish="6 selfie bhejo, team haath se jaanch karti hai. Pass hone par profile par sahi ka nishan lag jaata hai."
+             data-hi="6 सेल्फ़ी भेजिए, टीम हाथ से जाँच करती है। पास होने पर प्रोफ़ाइल पर सही का निशान लग जाता है।">Send 6 selfies and the team checks them by hand. On approval, a tick appears on the profile.</p>
+        </article>
+
+        <article class="tile reveal">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2.3-2.9A8 8 0 1 1 21 12Z"/><path d="M8.5 11h7M8.5 14.5h4"/></svg></div>
+          <h3 data-hinglish="Saaf suthri chat" data-hi="साफ़ सुथरी चैट">Clean, simple chat</h3>
+          <p data-hinglish="Match ke baad chat ek hi jagah rehti hai. Number ya link bhejna dono ki marzi se hi khulta hai, pehle se band rehta hai."
+             data-hi="मैच के बाद चैट एक ही जगह रहती है। नंबर या लिंक भेजना दोनों की मर्ज़ी से ही खुलता है, पहले से बंद रहता है।">After a match, chat stays in one place. Sharing a number or link opens only when both sides allow it, and stays off by default.</p>
+        </article>
+
+        <article class="tile reveal">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.5 3.9 5.6 3.9 9S14.6 18.5 12 21c-2.6-2.5-3.9-5.6-3.9-9S9.4 5.5 12 3Z"/></svg></div>
+          <h3 data-hinglish="11 language modes" data-hi="11 भाषा मोड">11 language modes</h3>
+          <p data-hinglish="English, Hindi, Hinglish ke kai style, aur Tamil, Telugu, Kannada, Malayalam bhi. App apni bhasha mein chalao."
+             data-hi="English, हिन्दी, हिंग्लिश के कई अंदाज़, और तमिल, तेलुगु, कन्नड़, मलयालम भी। ऐप अपनी भाषा में चलाइए।">English, Hindi, several Hinglish styles, plus Tamil, Telugu, Kannada and Malayalam. Use the app in your own language.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- how it works -->
+  <section id="how">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <h2 data-hinglish="Kaise kaam karta hai" data-hi="कैसे काम करता है">How it works</h2>
+        <p data-hinglish="Teen seedhe kadam. Koi lamba form nahi, koi uljhan nahi."
+           data-hi="तीन सीधे कदम। कोई लंबा फ़ॉर्म नहीं, कोई उलझन नहीं।">Three simple steps. No long forms, no confusion.</p>
+      </div>
+      <div class="steps">
+        <article class="step reveal">
+          <span class="no">01</span>
+          <h3 data-hinglish="Profile banao" data-hi="प्रोफ़ाइल बनाइए">Create your profile</h3>
+          <p data-hinglish="Google ya Facebook se sign in karo, apni photo aur sheher lagao. Umar 18 se kam hai toh account nahi banega."
+             data-hi="Google या Facebook से साइन इन कीजिए, अपनी फ़ोटो और शहर लगाइए। आयु 18 से कम है तो खाता नहीं बनेगा।">Sign in with Google or Facebook, add your photo and city. If you are under 18, an account cannot be created.</p>
+        </article>
+        <article class="step reveal">
+          <span class="no">02</span>
+          <h3 data-hinglish="Profiles dekho" data-hi="प्रोफ़ाइल देखिए">Discover profiles</h3>
+          <p data-hinglish="Aas-paas ki profiles swipe karo, ya Near Me map par ginti dekho. Exact jagah aur doori kisi ko nahi dikhti."
+             data-hi="आस-पास की प्रोफ़ाइल स्वाइप कीजिए, या Near Me मानचित्र पर गिनती देखिए। सटीक जगह और दूरी किसी को नहीं दिखती।">Swipe profiles near you, or see the counts on the Near Me map. Exact place and distance are never shown to anyone.</p>
+        </article>
+        <article class="step reveal">
+          <span class="no">03</span>
+          <h3 data-hinglish="Match aur chat" data-hi="मैच और चैट">Match and chat</h3>
+          <p data-hinglish="Dono taraf se pasand ho toh match banta hai. Phir chat mein baat karo, apni marzi se, apni raftaar se."
+             data-hi="दोनों ओर से पसंद हो तो मैच बनता है। फिर चैट में बात कीजिए, अपनी मर्ज़ी से, अपनी रफ़्तार से।">When both sides like each other, it is a match. Then talk in chat, at your own pace.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- safety -->
+  <section id="safety">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <h2 data-hinglish="Safety pehle" data-hi="सुरक्षा पहले">Safety first</h2>
+        <p data-hinglish="Mazaa apni jagah, suraksha apni jagah. Ye cheezein app ke andar pehle din se hain."
+           data-hi="मज़ा अपनी जगह, सुरक्षा अपनी जगह। ये चीज़ें ऐप के अंदर पहले दिन से हैं।">Fun has its place, and so does safety. These are inside the app from day one.</p>
+      </div>
+      <div class="safety">
+        <article class="safe-item reveal">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.4-3.6 4.4-5.4 8-5.4s6.6 1.8 8 5.4"/></svg></div>
+          <div>
+            <h3 data-hinglish="Haath se jaanchi verification" data-hi="हाथ से जाँचा सत्यापन">Verification checked by hand</h3>
+            <p data-hinglish="Selfie verification koi machine nahi, team khud dekhti hai. Galat profile pakdi jaaye toh ban hota hai."
+               data-hi="सेल्फ़ी सत्यापन कोई मशीन नहीं, टीम खुद देखती है। ग़लत प्रोफ़ाइल पकड़ी जाए तो प्रतिबंध होता है।">Selfie verification is reviewed by the team, not a machine. Fake profiles that are caught get banned.</p>
+          </div>
+        </article>
+        <article class="safe-item reveal">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg></div>
+          <div>
+            <h3 data-hinglish="Exact jagah kabhi nahi" data-hi="सटीक जगह कभी नहीं">Exact place, never</h3>
+            <p data-hinglish="Sirf sheher aur ilaaka dikhta hai. Near Me par bhi sirf ginti dikhti hai, koi profile map par nahi aati."
+               data-hi="केवल शहर और इलाक़ा दिखता है। Near Me पर भी केवल गिनती दिखती है, कोई प्रोफ़ाइल मानचित्र पर नहीं आती।">Only city and area are shown. On Near Me too, only counts appear, no profile is placed on the map.</p>
+          </div>
+        </article>
+        <article class="safe-item reveal">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h13l-2.6 4L18 12H5"/></svg></div>
+          <div>
+            <h3 data-hinglish="Report aur block" data-hi="रिपोर्ट और ब्लॉक">Report and block</h3>
+            <p data-hinglish="Koi pareshan kare toh ek tap mein report ya block. Report ki jaanch team karti hai, niyam Banning Policy mein saaf likhe hain."
+               data-hi="कोई परेशान करे तो एक टैप में रिपोर्ट या ब्लॉक। रिपोर्ट की जाँच टीम करती है, नियम प्रतिबंध नीति में साफ़ लिखे हैं।">If someone bothers you, report or block in one tap. The team reviews reports, and the rules are written clearly in the Banning Policy.</p>
+          </div>
+        </article>
+        <article class="safe-item reveal">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
+          <div>
+            <h3 data-hinglish="Tumhara data, tumhari marzi" data-hi="आपका डेटा, आपकी मर्ज़ी">Your data, your choice</h3>
+            <p data-hinglish="Privacy settings app ke andar hain. Account band karna ho toh Help mein Delete Account hai, wajah likh kar."
+               data-hi="गोपनीयता सेटिंग ऐप के अंदर हैं। खाता बंद करना हो तो Help में Delete Account है, कारण लिखकर।">Privacy settings live inside the app. To close your account, Delete Account is in Help, with a reason.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- faq -->
+  <section id="faq">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <h2 data-hinglish="Aam sawaal" data-hi="आम प्रश्न">Common questions</h2>
+      </div>
+      <div class="faq">
+        <details class="reveal">
+          <summary data-hinglish="App kab launch hoga" data-hi="ऐप कब लॉन्च होगा">When will the app launch</summary>
+          <p data-hinglish="App abhi ban raha hai aur launch nahi hua hai. Taiyaar hote hi yehi page par khabar milegi. Tab tak koi download link nahi hai, koi aur link de toh uspar bharosa mat karo."
+             data-hi="ऐप अभी बन रहा है और लॉन्च नहीं हुआ है। तैयार होते ही इसी पेज पर ख़बर मिलेगी। तब तक कोई डाउनलोड लिंक नहीं है, कोई और लिंक दे तो उसपर भरोसा मत कीजिए।">The app is still being built and has not launched yet. News will appear on this page when it is ready. Until then there is no download link, so do not trust a download link from anyone else.</p>
+        </details>
+        <details class="reveal">
+          <summary data-hinglish="Kaun use kar sakta hai" data-hi="कौन उपयोग कर सकता है">Who can use it</summary>
+          <p data-hinglish="Sirf 18 saal ya usse bade log. Account banate waqt janm tithi ki jaanch hoti hai, 18 se kam par account nahi banta."
+             data-hi="केवल 18 वर्ष या उससे बड़े लोग। खाता बनाते समय जन्म तिथि की जाँच होती है, 18 से कम पर खाता नहीं बनता।">Only people aged 18 or above. Date of birth is checked while creating an account, and under-18 accounts are not created.</p>
+        </details>
+        <details class="reveal">
+          <summary data-hinglish="Verification kaise hota hai" data-hi="सत्यापन कैसे होता है">How does verification work</summary>
+          <p data-hinglish="App ke andar 6 selfie lene hote hain, alag alag disha mein. Team haath se jaanch karti hai aur pass hone par profile par sahi ka nishan lag jaata hai."
+             data-hi="ऐप के अंदर 6 सेल्फ़ी लेनी होती हैं, अलग अलग दिशा में। टीम हाथ से जाँच करती है और पास होने पर प्रोफ़ाइल पर सही का निशान लग जाता है।">Inside the app you take 6 selfies in different directions. The team checks them by hand, and on approval a tick appears on your profile.</p>
+        </details>
+        <details class="reveal">
+          <summary data-hinglish="Meri jagah kisko dikhti hai" data-hi="मेरी जगह किसको दिखती है">Who can see my location</summary>
+          <p data-hinglish="Kisi ko bhi exact jagah ya doori nahi dikhti. Sirf sheher aur ilaaka dikhta hai. Near Me map par sirf ginti aati hai, profile nahi."
+             data-hi="किसी को भी सटीक जगह या दूरी नहीं दिखती। केवल शहर और इलाक़ा दिखता है। Near Me मानचित्र पर केवल गिनती आती है, प्रोफ़ाइल नहीं।">Nobody sees your exact place or distance. Only city and area are shown. The Near Me map shows counts only, never profiles.</p>
+        </details>
+        <details class="reveal">
+          <summary data-hinglish="Sawaal ho toh kahan likhein" data-hi="प्रश्न हो तो कहाँ लिखें">Where do I write with a question</summary>
+          <p><span data-hinglish="Email karo" data-hi="ईमेल कीजिए">Email us at</span> <a href="mailto:mail.Bagadh.billa@proton.me">mail.Bagadh.billa@proton.me</a><span data-hinglish=", jawab wahi se milega." data-hi=", उत्तर वहीं से मिलेगा।"> and we will reply from there.</span></p>
+        </details>
+      </div>
+
+      <div class="soon reveal">
+        <h2 data-hinglish="Jald aa raha hai" data-hi="जल्द आ रहा है">Coming soon</h2>
+        <p data-hinglish="Billa Billi Match abhi taiyaar ho raha hai. Launch ki khabar sabse pehle yehi milegi. Kuch poochna ho toh email kar do."
+           data-hi="Billa Billi Match अभी तैयार हो रहा है। लॉन्च की ख़बर सबसे पहले यहीं मिलेगी। कुछ पूछना हो तो ईमेल कर दीजिए।">Billa Billi Match is getting ready. Launch news will appear here first. If you have a question, send us an email.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="mailto:mail.Bagadh.billa@proton.me">mail.Bagadh.billa@proton.me</a>
+          <a class="btn btn-ghost" href="#features" data-hinglish="Features phir se dekho" data-hi="फ़ीचर फिर से देखिए">See the features again</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <a class="brand" href="home.html">
+          <svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#ff4fa3"/><path d="M14 15l3 6M34 15l-3 6" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="18" cy="26" r="2.4" fill="#fff"/><circle cx="30" cy="26" r="2.4" fill="#fff"/><path d="M20 33c1.4 1.6 6.6 1.6 8 0" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>
+          <span>Billa Billi <em>Match</em></span>
+        </a>
+        <p data-hinglish="Asli logon ke liye dating app. Sirf 18+ ke liye. Abhi launch nahi hua, jald aa raha hai."
+           data-hi="असली लोगों के लिए डेटिंग ऐप। केवल 18+ के लिए। अभी लॉन्च नहीं हुआ, जल्द आ रहा है।">A dating app for real people. 18+ only. Not launched yet, coming soon.</p>
+      </div>
+      <nav aria-label="Legal and contact links">
+        <a href="privacy.html" data-hinglish="Gopniyata Neeti (Privacy Policy)" data-hi="गोपनीयता नीति">Privacy Policy</a>
+        <a href="terms.html" data-hinglish="Shartein (Terms of Service)" data-hi="सेवा की शर्तें">Terms of Service</a>
+        <a href="banning-policy.html" data-hinglish="Ban Neeti (Banning Policy)" data-hi="प्रतिबंध नीति">Banning Policy</a>
+        <a href="mailto:mail.Bagadh.billa@proton.me" data-hinglish="Humse sampark karo" data-hi="हमसे संपर्क करें">Contact us</a>
+      </nav>
+    </div>
+    <div class="foot-base">
+      <span>© 2026 Billa Billi Match</span>
+      <span><span data-hinglish="Sawaal hai? Email karo" data-hi="प्रश्न है? ईमेल करें">Questions? Email</span> <a href="mailto:mail.Bagadh.billa@proton.me">mail.Bagadh.billa@proton.me</a></span>
+    </div>
+  </div>
+</footer>
 
 <script>
 (function () {
-  var T = {"hinglish": ["Sirf 18+ ke liye", "Billa Billi <span>Match</span>", "Asli logon ke liye ek mazedaar dating app. Apni profile banao, apni photos lagao, aas-paas ki profiles dekho, match karo aur chat karo.", "Profile par manual selfie verification pura kiya ja sakta hai. Report aur block jaise safety tools app mein uplabdh hain.", "Gopniyata Neeti (Privacy Policy)", "Shartein (Terms of Service)", "Ban Neeti (Banning Policy)", "Humse sampark karo", "Sawaal hai? Email karo mail.Bagadh.billa@proton.me"], "hi": ["केवल 18+ के लिए", "Billa Billi <span>Match</span>", "असली लोगों के लिए एक मज़ेदार डेटिंग ऐप। अपनी प्रोफ़ाइल बनाइए, अपनी फ़ोटो लगाइए, आस-पास की प्रोफ़ाइल देखिए, मैच कीजिए और चैट कीजिए।", "प्रोफ़ाइल पर मैनुअल सेल्फ़ी सत्यापन पूरा किया जा सकता है। रिपोर्ट और ब्लॉक जैसे सुरक्षा साधन ऐप में उपलब्ध हैं।", "गोपनीयता नीति", "सेवा की शर्तें", "प्रतिबंध नीति", "हमसे संपर्क करें", "प्रश्न है? ईमेल करें mail.Bagadh.billa@proton.me"], "titles": {"hinglish": "Billa Billi Match", "hi": "Billa Billi Match"}};
-  var els = Array.prototype.slice.call(document.querySelectorAll("[data-k]"));
-  var orig = els.map(function (el) { return el.innerHTML; });
-  var origTitle = document.title;
-  var links = Array.prototype.slice.call(document.querySelectorAll("a[href]"));
+  "use strict";
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- language: English / Hinglish / Hindi ---------- */
+  var els = Array.prototype.slice.call(document.querySelectorAll("[data-hinglish]"));
+  els.forEach(function (el) { el.dataset.en = el.textContent; });
+  var links = Array.prototype.slice.call(document.querySelectorAll('a[href$=".html"]'));
   links.forEach(function (a) { a.dataset.href0 = a.getAttribute("href"); });
+
   function apply(lang) {
     if (["en", "hinglish", "hi"].indexOf(lang) < 0) lang = "en";
-    els.forEach(function (el, i) {
-      el.innerHTML = lang === "en" ? orig[i] : T[lang][i];
+    els.forEach(function (el) {
+      el.textContent = lang === "en" ? el.dataset.en : (el.dataset[lang] || el.dataset.en);
     });
-    document.title = lang === "en" ? origTitle : T.titles[lang];
     document.documentElement.lang = lang === "hi" ? "hi" : (lang === "hinglish" ? "hi-Latn" : "en");
     links.forEach(function (a) {
       var h = a.dataset.href0;
-      if (/\.html$/.test(h)) a.setAttribute("href", lang === "en" ? h : h + "?lang=" + lang);
+      a.setAttribute("href", lang === "en" ? h : h + "?lang=" + lang);
     });
     document.querySelectorAll(".langbar button").forEach(function (b) {
       b.classList.toggle("on", b.dataset.lang === lang);
@@ -116,6 +608,103 @@
   try { start = new URLSearchParams(window.location.search).get("lang"); } catch (e) {}
   if (!start) { try { start = localStorage.getItem("bbm-lang"); } catch (e) {} }
   apply(start || "en");
+
+  /* ---------- marquee strip ---------- */
+  var words = ["Swipe", "Make a Deal", "Match", "Chat", "Near Me", "Verified", "11 language modes", "18+ only"];
+  var track = document.getElementById("marqueeTrack");
+  if (track) {
+    var half = words.map(function (w) { return "<span>" + w + "<i></i></span>"; }).join("");
+    track.innerHTML = half + half;
+  }
+
+  /* ---------- scroll reveal (Animated Content style) ---------- */
+  var revealEls = document.querySelectorAll(".reveal");
+  if (reduced || !("IntersectionObserver" in window)) {
+    revealEls.forEach(function (el) { el.classList.add("in"); });
+  } else {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
+      });
+    }, { threshold: 0.12 });
+    revealEls.forEach(function (el) { io.observe(el); });
+  }
+
+  /* ---------- Count Up numbers ---------- */
+  document.querySelectorAll(".count").forEach(function (el) {
+    var to = parseInt(el.dataset.to, 10) || 0;
+    if (reduced) { el.textContent = to; return; }
+    var t0 = null, dur = 1300;
+    function step(ts) {
+      if (!t0) t0 = ts;
+      var p = Math.min(1, (ts - t0) / dur);
+      el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3)));
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  });
+
+  /* ---------- Spotlight hover on feature tiles ---------- */
+  document.querySelectorAll(".tile").forEach(function (tile) {
+    tile.addEventListener("pointermove", function (e) {
+      var r = tile.getBoundingClientRect();
+      tile.style.setProperty("--mx", ((e.clientX - r.left) / r.width * 100) + "%");
+      tile.style.setProperty("--my", ((e.clientY - r.top) / r.height * 100) + "%");
+    });
+  });
+
+  /* ---------- phone tilt (desktop pointer only) ---------- */
+  var phone = document.getElementById("phone");
+  if (phone && !reduced && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    var zone = phone.parentElement;
+    zone.addEventListener("pointermove", function (e) {
+      var r = zone.getBoundingClientRect();
+      var x = (e.clientX - r.left) / r.width - 0.5;
+      var y = (e.clientY - r.top) / r.height - 0.5;
+      phone.style.transform = "rotateY(" + (x * 10) + "deg) rotateX(" + (-y * 8) + "deg)";
+    });
+    zone.addEventListener("pointerleave", function () { phone.style.transform = ""; });
+  }
+
+  /* ---------- light particles background ---------- */
+  var canvas = document.getElementById("particles");
+  if (canvas && !reduced) {
+    var ctx = canvas.getContext("2d"), dots = [], W = 0, H = 0, raf = null;
+    function resize() {
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+      var n = Math.min(56, Math.floor(W / 26));
+      dots = [];
+      for (var i = 0; i < n; i++) {
+        dots.push({
+          x: Math.random() * W, y: Math.random() * H,
+          r: Math.random() * 1.7 + 0.5,
+          vx: (Math.random() - 0.5) * 0.16, vy: -(Math.random() * 0.22 + 0.05),
+          pink: Math.random() < 0.4
+        });
+      }
+    }
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+      dots.forEach(function (d) {
+        d.x += d.vx; d.y += d.vy;
+        if (d.y < -4) { d.y = H + 4; d.x = Math.random() * W; }
+        if (d.x < -4) d.x = W + 4; if (d.x > W + 4) d.x = -4;
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+        ctx.fillStyle = d.pink ? "rgba(255,79,163,.55)" : "rgba(255,210,63,.4)";
+        ctx.fill();
+      });
+      raf = requestAnimationFrame(draw);
+    }
+    resize();
+    draw();
+    window.addEventListener("resize", resize);
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) { cancelAnimationFrame(raf); raf = null; }
+      else if (!raf) draw();
+    });
+  }
 })();
 </script>
 </body>
