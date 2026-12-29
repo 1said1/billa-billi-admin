@@ -2708,7 +2708,7 @@ async function saveAppControl(){
   appControlStatus("Saving…");
   try{
     await setAppConfigKey("maintenance_mode",
-      {enabled:appControlMaintOn, message});
+      {on:appControlMaintOn, message});
     await setAppConfigKey("min_app_version", minVersion);
     appControlSavedMaintOn = appControlMaintOn;
     appControlStatus(appControlMaintOn
