@@ -86,14 +86,35 @@ h1 .pink{color:var(--pink)}
 .stat b .suf{color:var(--pink)}
 .stat span{display:block;margin-top:4px;font-size:13px;color:var(--faint);line-height:1.45}
 
-/* ---------- phone mockup (Tilted Card style) ---------- */
-.phone-zone{display:flex;flex-direction:column;align-items:center;perspective:1200px;position:relative}
-.phone{width:min(320px,86vw);border-radius:40px;padding:12px;position:relative;
+/* ---------- phone mockup (3D tilt card) ----------
+   The phone and its two floating chips live in one 3D stage:
+   phone body at z=0, screen lifted to 14px, shine at 30px,
+   chips at 58px / 78px, so tilting shows real depth between
+   them. JS drives --rx/--ry (desktop: mouse, mobile: gentle
+   auto-sway). Zone padding keeps the chips fully inside the
+   page at every width, nothing is clipped. */
+.phone-zone{display:flex;flex-direction:column;align-items:center;perspective:1100px;position:relative;
+  padding:10px 8px 46px;--rx:0deg;--ry:0deg;--shine:50%}
+.phone-zone::after{content:"";position:absolute;left:50%;bottom:8px;width:68%;height:34px;
+  transform:translateX(-50%);border-radius:50%;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(0,0,0,.55),transparent 72%);filter:blur(6px)}
+.phone{width:min(320px,84vw);border-radius:40px;padding:12px;position:relative;z-index:1;
   background:linear-gradient(160deg,#2c1150,#170833);
   border:1px solid rgba(255,255,255,.2);
   box-shadow:0 40px 90px rgba(0,0,0,.55),0 0 0 6px rgba(255,255,255,.03);
-  transform-style:preserve-3d;transition:transform .35s var(--ease)}
-.screen{border-radius:30px;overflow:hidden;background:#1d0b3a;border:1px solid rgba(255,255,255,.09)}
+  transform-style:preserve-3d;will-change:transform;
+  transform:rotateX(var(--rx)) rotateY(var(--ry))}
+/* back slab: gives the phone visible thickness while it tilts */
+.phone::before{content:"";position:absolute;inset:0;border-radius:40px;pointer-events:none;
+  background:linear-gradient(160deg,#1d0b3a,#0e0522);border:1px solid rgba(255,255,255,.12);
+  transform:translateZ(-16px)}
+/* moving glass shine, follows the tilt */
+.phone::after{content:"";position:absolute;inset:0;border-radius:40px;pointer-events:none;
+  background:linear-gradient(105deg,transparent calc(var(--shine) - 34%),
+    rgba(255,255,255,.13) var(--shine),transparent calc(var(--shine) + 34%));
+  transform:translateZ(30px)}
+.screen{border-radius:30px;overflow:hidden;background:#1d0b3a;border:1px solid rgba(255,255,255,.09);
+  transform:translateZ(14px)}
 .screen-top{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px}
 .screen-top b{font-size:16px;font-weight:600}
 .chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;
@@ -113,17 +134,18 @@ h1 .pink{color:var(--pink)}
 .tabbar{display:flex;border-top:1px solid var(--line);margin-top:8px}
 .tabbar span{flex:1;text-align:center;padding:11px 0 13px;font-size:12px;color:var(--faint)}
 .tabbar span.on{color:var(--pink);font-weight:600}
-/* chips float in front of the phone, sticking out past its edges */
-.phone-chips{position:absolute;inset:0;pointer-events:none;z-index:3}
-.float-chip{position:absolute;display:flex;align-items:center;gap:8px;padding:10px 14px;max-width:calc(100% - 8px);
-  border-radius:14px;background:rgba(27,11,54,.94);border:1px solid var(--line);
-  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
-  box-shadow:0 16px 40px rgba(0,0,0,.5);font-size:13px;font-weight:600;white-space:nowrap;line-height:1.35;
-  animation:chip-float 5s ease-in-out infinite alternate}
+/* chips float in front of the phone at their own depth (--z),
+   sticking out past its edges but never past the page */
+.float-chip{position:absolute;display:flex;align-items:center;gap:8px;padding:10px 14px;max-width:calc(100vw - 24px);
+  border-radius:14px;background:rgba(27,11,54,.96);border:1px solid var(--line);
+  box-shadow:0 18px 42px rgba(0,0,0,.55);font-size:13px;font-weight:600;white-space:nowrap;line-height:1.35;
+  pointer-events:none;animation:chip-float 5s ease-in-out infinite alternate}
 .float-chip small{display:block;font-weight:400;color:var(--faint);font-size:12px}
-.chip-verified{left:14px;top:15%}
-.chip-near{right:14px;bottom:-30px;animation-delay:-2.5s}
-@keyframes chip-float{from{transform:translateY(-5px)}to{transform:translateY(5px)}}
+.chip-verified{--z:58px;left:-62px;top:13%}
+.chip-near{--z:78px;right:-54px;bottom:-24px;animation-delay:-2.5s}
+@keyframes chip-float{
+  from{transform:translateY(-5px) translateZ(var(--z,58px))}
+  to{transform:translateY(5px) translateZ(var(--z,58px))}}
 
 /* ---------- marquee (cinematic strip) ---------- */
 .marquee{border-block:1px solid var(--line);background:rgba(255,255,255,.03);
@@ -290,6 +312,10 @@ footer{margin-top:80px;border-top:1px solid var(--line);padding:40px 0 48px;back
 .foot-base a{color:var(--muted)}
 
 /* ---------- responsive ---------- */
+@media (max-width:1100px){
+  .chip-verified{left:-30px}
+  .chip-near{right:-26px}
+}
 @media (max-width:900px){
   .hero-grid{grid-template-columns:1fr;gap:48px}
   .hero{padding-top:48px}
@@ -312,15 +338,16 @@ footer{margin-top:80px;border-top:1px solid var(--line);padding:40px 0 48px;back
   .langbar{gap:4px;margin-left:auto}
   .langbar button{padding:5px 7px;font-size:11px;min-height:34px}
   .float-chip{font-size:12px;padding:8px 11px}
-  .chip-verified{left:0;top:13%}
-  .chip-near{right:0;bottom:-26px}
+  .chip-verified{left:-8px;top:11%}
+  .chip-near{right:-8px;bottom:-22px}
   .hero-cta .btn{flex:1}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   .aurora i,.badge .dot,.marquee-track,.float-chip{animation:none}
   .reveal{opacity:1;transform:none;transition:none}
-  .phone{transition:none}
+  .phone{transform:none}
+  .float-chip{transform:translateZ(var(--z,58px))}
 }
 .ic{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;
   stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
@@ -427,8 +454,6 @@ footer{margin-top:80px;border-top:1px solid var(--line);padding:40px 0 48px;back
             <div class="card-actions"><span class="act-pass">Pass</span><span class="act-deal">Make a Deal</span></div>
             <div class="tabbar"><span class="on">Swipe</span><span>Near Me</span><span>Chats</span><span>Me</span></div>
           </div>
-        </div>
-        <div class="phone-chips">
           <div class="float-chip chip-verified"><span aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-checkmark"/></svg></span><span><span data-hinglish="Verified profile" data-hi="सत्यापित प्रोफ़ाइल">Verified profile</span><small data-hinglish="manual selfie jaanch" data-hi="मैनुअल सेल्फ़ी जाँच">manual selfie check</small></span></div>
           <div class="float-chip chip-near"><span aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-location"/></svg></span><span>Near Me<small data-hinglish="sirf ginti, exact jagah nahi" data-hi="केवल गिनती, सटीक जगह नहीं">counts only, no exact place</small></span></div>
         </div>
@@ -803,18 +828,57 @@ footer{margin-top:80px;border-top:1px solid var(--line);padding:40px 0 48px;back
     });
   });
 
-  /* ---------- phone tilt (desktop pointer only) ---------- */
-  var phone = document.getElementById("phone");
-  if (phone && !reduced && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+  /* ---------- hero phone 3D tilt ----------
+     Desktop: the phone leans toward the mouse. Touch / no-hover:
+     it sways gently on its own, no touch needed, and scrolling
+     is never intercepted. One rAF loop, paused while the hero
+     is off screen or the tab is hidden, so the page stays light.
+     Angles stay small (max ~10deg) so chip text stays readable. */
+  (function () {
+    var phone = document.getElementById("phone");
+    if (!phone || reduced) return;
     var zone = phone.parentElement;
-    zone.addEventListener("pointermove", function (e) {
-      var r = zone.getBoundingClientRect();
-      var x = (e.clientX - r.left) / r.width - 0.5;
-      var y = (e.clientY - r.top) / r.height - 0.5;
-      phone.style.transform = "rotateY(" + (x * 10) + "deg) rotateX(" + (-y * 8) + "deg)";
-    });
-    zone.addEventListener("pointerleave", function () { phone.style.transform = ""; });
-  }
+    var fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    var tx = 0, ty = 0, cx = 0, cy = 0, hovering = false, visible = true, raf = 0, last = 0;
+    if (fine) {
+      zone.addEventListener("pointermove", function (e) {
+        if (e.pointerType !== "mouse") return;
+        var r = zone.getBoundingClientRect();
+        tx = ((e.clientX - r.left) / r.width - 0.5) * 20;   /* rotateY: -10..10deg */
+        ty = -((e.clientY - r.top) / r.height - 0.5) * 14;  /* rotateX: -7..7deg */
+        hovering = true;
+      });
+      zone.addEventListener("pointerleave", function () { hovering = false; });
+    }
+    function frame(t) {
+      raf = 0;
+      if (!visible || document.hidden) return;
+      if (!hovering) {
+        /* gentle idle sway; a little stronger where there is no mouse */
+        var amp = fine ? 3.5 : 8;
+        tx = Math.sin(t / 1700) * amp;
+        ty = Math.cos(t / 2300) * amp * 0.55;
+      }
+      /* time-based smoothing: same feel at any frame rate */
+      var k = last ? 1 - Math.exp(-Math.min(t - last, 100) / 130) : 0.1;
+      last = t;
+      cx += (tx - cx) * k;
+      cy += (ty - cy) * k;
+      zone.style.setProperty("--ry", cx.toFixed(2) + "deg");
+      zone.style.setProperty("--rx", cy.toFixed(2) + "deg");
+      zone.style.setProperty("--shine", (50 + cx * 3.2).toFixed(1) + "%");
+      raf = requestAnimationFrame(frame);
+    }
+    function kick() { if (!raf) raf = requestAnimationFrame(frame); }
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (en) {
+        visible = en[0].isIntersecting;
+        if (visible) kick();
+      }).observe(zone);
+    }
+    document.addEventListener("visibilitychange", kick);
+    kick();
+  })();
 
 
   /* ---------- dummy swipe deck (sample profiles, auto + manual swipe) ----------
