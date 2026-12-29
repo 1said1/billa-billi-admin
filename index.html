@@ -1406,6 +1406,80 @@ nav button.on::before{opacity:1}
   button:active:not(:disabled){transform:none}
 }
 </style>
+
+<style id="dashboard-handy">
+/* ---------- Handy dashboard (2026-12-29, Suraj: "dashbord ko aur
+   thoda handey bana sakte hai kya") ----------
+   Root cause: the things checked every day (new users today,
+   pending verification/photos/reports, backend health) were spread
+   through the Today card and a KPI grid, the pending cards only
+   said "decide in that tab" without opening it, and search was a
+   small "Ctrl+K" button that did not say what it does. Now the
+   dashboard opens with those counts in one row of big tappable
+   cards (one click opens the right tab), the health dot sits
+   beside them, and the search button says what it does. Same
+   features, same old colours, unslop layer kept (halki chamak,
+   seedhe kone, sentence-case labels, no hover lift). Pending
+   cards follow permissions exactly like the tabs themselves. */
+/* Search: a clear search-field-sized button, not just "Ctrl+K". */
+#cmdkBtn{display:inline-flex;align-items:center;
+  justify-content:space-between;gap:12px;
+  min-width:min(360px,44vw);min-height:44px;padding:10px 14px;
+  font-size:13.5px;opacity:1;text-align:left}
+.cmdk-kbd{flex:none;font-size:11px;font-weight:600;padding:2px 7px;
+  border:1px solid rgba(255,255,255,.25);border-radius:6px;
+  color:#c9b8e8}
+body.sub .cmdk-kbd{color:#a9a9b8;border-color:#33333f}
+/* At-a-glance row at the very top of the dashboard. */
+.dash-handy{margin:2px 0 14px}
+.dash-handy-top{display:flex;align-items:center;gap:10px;
+  flex-wrap:wrap;margin-bottom:10px}
+.dash-handy-top h2{margin:0;margin-right:auto}
+.dash-handy .health-line{margin:0}
+.dash-refresh{min-height:40px;padding:8px 14px}
+.dash-quick{display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.dash-quick-card{display:flex;flex-direction:column;
+  align-items:flex-start;gap:2px;width:100%;min-height:108px;
+  padding:14px;text-align:left;color:#fff;
+  background:rgba(255,255,255,.045);
+  border:1px solid rgba(255,255,255,.10);border-radius:16px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),
+    0 8px 24px rgba(0,0,0,.28);
+  -webkit-backdrop-filter:blur(14px) saturate(115%);
+  backdrop-filter:blur(14px) saturate(115%)}
+body.sub .dash-quick-card{background:#0d0d11;border-color:#20202a;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),
+    0 8px 24px rgba(0,0,0,.40)}
+button.dash-quick-card:hover,button.dash-quick-card:focus-visible{
+  border-color:rgba(255,62,138,.55);background:rgba(255,62,138,.10)}
+body.sub button.dash-quick-card:hover,
+body.sub button.dash-quick-card:focus-visible{background:#16161d}
+.dq-label{font-size:12.5px;font-weight:500;color:#c9b8e8;
+  line-height:1.35}
+body.sub .dq-label{color:#a9a9b8}
+.dq-num{font-size:30px;font-weight:600;line-height:1.15;
+  font-variant-numeric:tabular-nums}
+.dash-quick-card.has-pending .dq-num{color:#ffd23e}
+body.sub .dash-quick-card.has-pending .dq-num{color:#ff8fb8}
+.dq-sub{font-size:12px;color:#c9b8e8;line-height:1.4}
+body.sub .dq-sub{color:#a9a9b8}
+.dq-open{margin-top:auto;padding-top:6px;font-size:12.5px;
+  font-weight:600;color:#ffd23e}
+body.sub .dq-open{color:#ff8fb8}
+@media (max-width:768px){
+  /* Search gets its own full-width line under the who card, so it
+     is found and tapped at once; bottom navigation unchanged. */
+  #app>.row{flex-wrap:wrap}
+  #who{flex:1 1 100%}
+  #cmdkBtn{flex:1 1 100%;width:100%;min-width:0;min-height:48px}
+  .cmdk-kbd{display:none}
+  .dash-quick-card{min-height:104px;padding:13px}
+  .dq-num{font-size:27px}
+  .dash-refresh{min-height:44px}
+  .dash-handy .health-line{flex:1 1 auto}
+}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -1471,7 +1545,7 @@ nav button.on::before{opacity:1}
 <section id="app" class="hide">
 <div class="row" style="justify-content:space-between;align-items:center">
 <div id="who" class="muted"></div>
-<button id="cmdkBtn" class="ghost cmdk-hint" title="Quick jump to any tab, or search users (Ctrl+K)" onclick="openCmdk()">Ctrl+K</button>
+<button id="cmdkBtn" class="ghost cmdk-hint" title="Search users, or jump to any tab (Ctrl+K)" onclick="openCmdk()"><span>Search users or jump to a tab</span><span class="cmdk-kbd">Ctrl+K</span></button>
 </div>
 <nav id="tabs">
 <button data-t="dash" title="Open Dashboard" class="on" onclick="show('dash')"><span class="nav-label">Dashboard</span></button>
@@ -3495,9 +3569,9 @@ async function loadDash(){
   const cards = !s ? [] : [
     card(t("totalUsers"),s.total_users,t("newLine",{a:s.new_today,b:s.new_7d})),
     card("Male / Female",s.billa+" / "+s.billi,t("verifiedLine",{n:s.verified})),
-    can("photos") ? card(t("pendingPhotos"),s.pending_photos ?? "—",t("photosDecide")) : "",
-    can("verification") ? card(t("pendingVerification"),s.pending_verifications ?? "—",t("verifySee")) : "",
-    can("reports") ? card(t("openReports"),s.open_reports ?? "—",t("reportsToday",{n:s.reports_today ?? "—"})) : "",
+    /* Pending photos / verification / reports live in the handy
+       at-a-glance row at the top now (clickable), so they are not
+       repeated here. */
     can("premium") ? card(t("premiumUsers"),s.premium_active ?? "—",
       s.banned == null ? "" : t("bannedLine",{n:s.banned})) : "",
     card(t("todayMatchMsg"),s.matches_today+" / "+s.messages_today,""),
@@ -3507,6 +3581,48 @@ async function loadDash(){
       t("referralClaimsSub",{a:s.referral_claims_today ?? 0,
         p:s.referral_pending_claims ?? 0, r:s.referral_rewarded_claims ?? 0})) : ""
   ];
+  /* Handy dashboard: the daily checks in one row at the very top.
+     Pending verification / photos / reports open their tab in one
+     click; a sub-admin only sees the cards their permission allows,
+     exactly like the tabs. Counts fall back to the Today overview
+     when the dashboard stats call is not available. */
+  const pendingWork = today?.pending || {};
+  const quickCard = (label, val, tab, openLabel, sub) => {
+    const attn = tab && tab !== "users" && Number(val) > 0
+      ? " has-pending" : "";
+    const inner = `<span class="dq-label">${esc(label)}</span>`
+      + `<span class="dq-num">${esc(val ?? "—")}</span>`
+      + (sub ? `<span class="dq-sub">${esc(sub)}</span>` : "")
+      + (tab ? `<span class="dq-open">${esc(openLabel)} →</span>` : "");
+    return tab
+      ? `<button type="button" class="dash-quick-card${attn}" `
+        + `title="${esc(openLabel)}" onclick="show('${tab}')">${inner}</button>`
+      : `<div class="dash-quick-card${attn}">${inner}</div>`;
+  };
+  const quickCards = [
+    (can("dashboard") || s) ? quickCard("New users today",
+      today?.new_users_today ?? s?.new_today,
+      tabAllowed("users") ? "users" : "", "Open Users",
+      today ? `Male ${today.new_male_today ?? "—"} · Female ${today.new_female_today ?? "—"}` : "") : "",
+    can("verification") ? quickCard(t("pendingVerification"),
+      s?.pending_verifications ?? pendingWork.verification,
+      "verify", "Open Verification") : "",
+    can("photos") ? quickCard(t("pendingPhotos"),
+      s?.pending_photos ?? pendingWork.photos,
+      "photos", "Open Photos") : "",
+    can("reports") ? quickCard(t("openReports"),
+      s?.open_reports ?? pendingWork.reports,
+      "reports", "Open Reports",
+      s?.reports_today != null
+        ? t("reportsToday", {n:s.reports_today}) : "") : "",
+  ].filter(Boolean);
+  const handyHtml = `<div class="dash-handy">`
+    + `<div class="dash-handy-top"><h2>At a glance</h2>${healthHtml}`
+    + `<button type="button" class="ghost dash-refresh" `
+    + `title="Refresh the dashboard" onclick="show('dash')">Refresh</button></div>`
+    + (quickCards.length
+        ? `<div class="dash-quick">${quickCards.join("")}</div>` : "")
+    + `</div>`;
   let vipHtml = "";
   const vipPromise = (async () => {
   if(can("vip")){
@@ -3577,7 +3693,7 @@ async function loadDash(){
       </div>
       <h3>${t("refListH")}</h3><div id="refList"><p class="muted small">…</p></div>`);
   }
-  const insightsHtml = healthHtml
+  const insightsHtml = handyHtml
     + (can("dashboard") ? todayHtml(today) : "")
     + (can("live") ? liveHtml(live) : "")
     + (cards.length ? `<div class="grid">${cards.join("")}</div>` : "")
@@ -6676,7 +6792,14 @@ if(isRecovery){
       el.classList.toggle("hide", !text);
     });
     const btn = document.getElementById("cmdkBtn");
-    if(btn) btn.textContent = mq.matches ? "Search" : "Ctrl+K";
+    if(btn){
+      const mode = mq.matches ? "mobile" : "desktop";
+      if(btn.dataset.mode !== mode){
+        btn.dataset.mode = mode;
+        btn.innerHTML = "<span>Search users or jump to a tab</span>" +
+          (mq.matches ? "" : '<span class="cmdk-kbd">Ctrl+K</span>');
+      }
+    }
   }
 
   async function openOffersInSheet(){
