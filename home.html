@@ -44,7 +44,7 @@ p{margin:0}
   backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
   border-bottom:1px solid var(--line)}
 .topbar .wrap{display:flex;align-items:center;gap:16px;min-height:64px}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:600;font-size:17px;white-space:nowrap}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;letter-spacing:-.02em;font-size:17px;white-space:nowrap}
 .brand .mark{width:36px;height:36px;flex:none}
 .brand em{font-style:normal;color:var(--pink)}
 .nav{display:flex;gap:4px;margin-left:auto}
@@ -103,8 +103,15 @@ h1 .w-match{transform-origin:12% 88%}
   color:var(--yellow);font-weight:600;font-size:14px}
 .badge .dot{width:8px;height:8px;border-radius:50%;background:var(--yellow);animation:pulse 2.2s infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
-h1{font-size:clamp(44px,7vw,76px);margin-top:20px}
-h1 .pink{color:var(--pink)}
+/* Hero title: extra-bold dating-app look. System font only
+   (system-ui stack from body) at weight 900 - no webfont is
+   loaded or embedded, so no font file is distributed and
+   there is no font copyright/licence to worry about. */
+h1{font-size:clamp(48px,7.4vw,84px);margin-top:20px;font-weight:900;
+  letter-spacing:-.035em;line-height:.98;
+  text-shadow:0 3px 0 rgba(59,20,95,.85),0 14px 38px rgba(0,0,0,.45)}
+h1 .pink{color:var(--pink);
+  text-shadow:0 3px 0 rgba(131,24,67,.8),0 0 34px rgba(255,79,163,.55),0 14px 38px rgba(0,0,0,.4)}
 .lede{margin-top:20px;font-size:19px;color:var(--muted);max-width:34em}
 .hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;
