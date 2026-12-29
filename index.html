@@ -1274,6 +1274,138 @@ body.sub .log-more summary{color:#ff8fb8}
   .users-table td.cell-story button{min-width:76px;padding:8px 16px}
 }
 </style>
+
+<style id="unslop-pass">
+/* ---------- Unslop pass (2026-12-29, Suraj: "Admin panel par chalao") ----------
+   Method: unslop by Damir Sokolovsky (@heydamir),
+   https://github.com/heydamir/unslop , CC BY 4.0. Adapted summary kept in
+   ~/workspace/custom-skills/unslop/SKILL.md with credit.
+   Audit found: radial colour glows + saturated glass, everything a pill
+   (inputs/buttons/badges), uppercase tracked labels, 750-800 weights,
+   decorative emoji in headings/buttons/status, KPI pink side-bar,
+   hover lift, pink row hover, glowing count/health dots, 9px chart labels.
+   Suraj's rules outrank the skill, so the old colours stay exactly:
+   Main plum/pink/yellow glass, sub-admin black/pink glass, minimalist,
+   frozen header, desktop icon rail (hover = full name), mobile app-like
+   bottom navigation. This layer only quiets the chrome inside those
+   colours: glow halved, radius by size, sentence-case labels, weights
+   500-600, tabular numbers, one easing, no hover lift. No feature,
+   id, handler or copy meaning changed. Product marks stay: the Premium
+   crown badge and the "Welcome Offer Girls" gift name. */
+/* Spacing + type rhythm */
+body{letter-spacing:0}
+h1{font-size:22px;font-weight:600;line-height:1.25}
+h2{font-size:18px;font-weight:600;line-height:1.3}
+h3{font-size:15px;font-weight:600;line-height:1.35}
+.muted{font-size:13px}
+.small{font-size:13px}
+.num{font-size:28px;font-weight:600;letter-spacing:0;
+  font-variant-numeric:tabular-nums}
+.vip-stat .v,.mini-stat .v,.summary-cell .v,.donut-total,
+.dash-section-summary,.sec-count{font-weight:600;
+  font-variant-numeric:tabular-nums}
+td,th,.badge,.msg-unread{font-variant-numeric:tabular-nums}
+/* Labels: sentence case, no wide tracking */
+th,.vip-stat .k,.summary-cell .k,.mini-stat .k,
+.grid .card>.muted:first-child{
+  text-transform:none;letter-spacing:0;font-size:12px;font-weight:500}
+th{padding:12px 8px}
+td{padding:12px 8px}
+tr.click:hover{background:rgba(255,255,255,.04)}
+/* Colour: same plum/pink/yellow glass, glow and shadow turned down */
+body::before{background:
+    radial-gradient(520px 380px at 8% -6%,rgba(255,62,138,.10),transparent 65%),
+    radial-gradient(600px 440px at 102% 12%,rgba(74,45,122,.16),transparent 65%),
+    radial-gradient(480px 380px at 88% 108%,rgba(255,210,62,.04),transparent 65%),
+    radial-gradient(640px 480px at 30% 115%,rgba(61,34,102,.20),transparent 70%)}
+body.sub::before{background:
+    radial-gradient(520px 380px at 8% -6%,rgba(255,62,138,.07),transparent 65%),
+    radial-gradient(600px 440px at 102% 12%,rgba(74,45,122,.09),transparent 65%),
+    radial-gradient(480px 380px at 88% 108%,rgba(255,210,62,.03),transparent 65%),
+    radial-gradient(640px 480px at 30% 115%,rgba(38,38,47,.18),transparent 70%)}
+.card,.chart-card,.mini-stat,.summary-cell,.vip-stat,.dash-section,
+.evidence-box,.log-card{
+  border-radius:16px;border-color:rgba(255,255,255,.09);
+  -webkit-backdrop-filter:blur(14px) saturate(115%);
+  backdrop-filter:blur(14px) saturate(115%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 8px 24px rgba(0,0,0,.28)}
+body.sub .card,body.sub .chart-card,body.sub .mini-stat,
+body.sub .summary-cell,body.sub .vip-stat,body.sub .dash-section,
+body.sub .evidence-box,body.sub .log-card{
+  border-color:rgba(255,255,255,.08);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 8px 24px rgba(0,0,0,.40)}
+.card{padding:20px}
+.grid .card{padding:16px}
+.grid .card::before{display:none}
+.burger-menu,.offer-menu,.settings-menu,#msg{
+  border-radius:14px;
+  -webkit-backdrop-filter:blur(14px) saturate(115%);
+  backdrop-filter:blur(14px) saturate(115%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 12px 32px rgba(0,0,0,.36)}
+.cmdk{border-radius:16px;border-color:rgba(255,255,255,.14)}
+.alert{border-color:rgba(255,210,62,.32)}
+.alert.critical{border-color:rgba(229,72,77,.42)}
+.health-dot,.health-dot.ok{box-shadow:none}
+#dash-section-charts .dash-section-arrow,.dash-section-arrow{color:#b9a9d6}
+/* Controls: radius by size, pills only for counts and the mobile nav */
+button{border-radius:12px;padding:8px 16px;font-weight:600;
+  transition:background .16s cubic-bezier(.22,1,.36,1),
+    color .16s cubic-bezier(.22,1,.36,1),
+    border-color .16s cubic-bezier(.22,1,.36,1),
+    transform .16s cubic-bezier(.22,1,.36,1)}
+button:hover:not(:disabled){transform:none}
+button:active:not(:disabled){transform:scale(.98)}
+body:not(.sub) button,body.sub button{box-shadow:none}
+input,select,textarea{border-radius:12px;padding:10px 12px}
+body:not(.sub) input,body:not(.sub) select,body:not(.sub) textarea,
+body.sub input,body.sub select,body.sub textarea{border-radius:12px}
+body:not(.sub) textarea,body.sub textarea{border-radius:12px}
+input:focus,select:focus,textarea:focus{
+  box-shadow:0 0 0 2px rgba(255,62,138,.28)}
+.badge{border-radius:8px;padding:2px 8px;font-weight:600}
+.sec-status{border-radius:8px;font-weight:600}
+.chart-range button,#dash-section-charts .chart-range button{
+  border-radius:8px;padding:6px 12px;font-weight:600}
+#who{border-radius:12px;font-weight:600}
+#login,#reset{border-radius:16px}
+.dash-section-head{border-radius:16px}
+.dash-section-title,#dash-section-charts .dash-section-title,
+#dash-section-charts .chart-card .dash-section-title{
+  font-size:16px;font-weight:600}
+.dash-section-summary{font-size:13px;font-weight:500}
+.sec-cat summary{font-weight:600}
+.onoff .state{font-weight:600}
+a{font-weight:600}
+/* Nav glyphs: one size, quiet until active */
+nav button::before{width:20px;font-size:16px;opacity:.75}
+nav button.on::before{opacity:1}
+@media (min-width:1024px){
+  #app nav#tabs>button::before,#app nav#tabs #offerTabBtn::before{
+    width:20px;font-size:16px}
+  #app nav#tabs>button,#app nav#tabs #offerTabBtn{border-radius:12px}
+}
+@media (max-width:768px){
+  .card{padding:16px 14px;border-radius:16px}
+  button{border-radius:14px}
+  h2{font-size:18px}
+  .num{font-size:24px}
+  /* Mobile app shell stays; icons quiet, one size, no pink glow */
+  .mnav button svg,.msheet-grid button svg{width:22px;height:22px}
+  .mnav button{font-weight:600}
+  .mnav button.on{box-shadow:none}
+  .msheet-grid button{font-weight:600}
+  .msheet-grid button svg{color:#c9b8e8}
+  body.sub .msheet-grid button svg{color:#a9a9b8}
+  .msheet-grid button.on svg{color:#fff}
+  #cmdkBtn{border-radius:14px}
+  .msheet-offers h4{color:#c9b8e8;font-weight:600}
+  body.sub .msheet-offers h4{color:#a9a9b8}
+}
+@media (prefers-reduced-motion:reduce){
+  button{transition:none}
+  button:active:not(:disabled){transform:none}
+}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -1287,7 +1419,7 @@ body.sub .log-more summary{color:#ff8fb8}
 <button id="settingsLogBtn" role="menuitem" title="Open the Admin Log" data-settings-t="log" onclick="showSettingsSection('log')">Admin Log</button>
 <button id="settingsSubAdminsBtn" role="menuitem" title="Manage sub-admins (Main Admin only)" data-settings-t="subadmins" onclick="showSettingsSection('subadmins')">Sub-Admins</button>
 <button id="settingsPasswordBtn" role="menuitem" title="Change your admin password" data-settings-t="settings" onclick="showSettingsSection('settings')">Change password</button>
-<button id="settingsAppControlBtn" class="hide" role="menuitem" title="App Control — maintenance mode and minimum app version (Main Admin only)" aria-haspopup="true" aria-expanded="false" aria-controls="appControlBox" onclick="toggleAppControl(event)">🛠️ App Control <span id="appControlArrow">▼</span></button>
+<button id="settingsAppControlBtn" class="hide" role="menuitem" title="App Control — maintenance mode and minimum app version (Main Admin only)" aria-haspopup="true" aria-expanded="false" aria-controls="appControlBox" onclick="toggleAppControl(event)">App Control <span id="appControlArrow">▼</span></button>
 <div id="appControlBox" class="app-control hide">
 <div class="app-control-row"><span>Maintenance mode</span><button type="button" id="appControlMaintToggle" class="onoff" role="switch" aria-checked="false" aria-label="Maintenance mode" title="Maintenance mode ON / OFF" onclick="toggleMaintenanceDraft()"><span class="track"><span class="knob"></span></span><span class="state" id="appControlMaintState">OFF</span></button></div>
 <label class="small muted">Maintenance message<textarea id="appControlMaintMsg" rows="2" maxlength="300" placeholder="Shown in the app while maintenance is ON"></textarea></label>
@@ -1300,7 +1432,7 @@ body.sub .log-more summary{color:#ff8fb8}
 <div class="about-menu-wrap hide" id="aboutMenuWrap">
 <button id="aboutMenuBtn" class="ghost" title="About this admin panel (Main Admin only)" aria-haspopup="menu" aria-expanded="false" aria-controls="aboutMenu" onclick="toggleAboutMenu(event)">About</button>
 <div id="aboutMenu" class="about-menu hide" role="menu">
-<button id="aboutSecurityBtn" role="menuitem" title="Open About — Security (Main Admin only)" data-about-t="about-security" onclick="showAboutSection('about-security')">🔐 Security</button>
+<button id="aboutSecurityBtn" role="menuitem" title="Open About — Security (Main Admin only)" data-about-t="about-security" onclick="showAboutSection('about-security')">Security</button>
 </div>
 </div>
 <button id="logoutBtn" class="ghost burger-logout" title="Log out of the admin panel" onclick="doLogout()">Logout</button>
@@ -1621,11 +1753,11 @@ const T = {
  resetH:"Set a new password",
  resetNote:"You came from the recovery link. Set a new password; the same password will then work in the app and the admin panel.",
  newPassL:"New password", confirmPassL:"New password again", resetBtn:"Save new password",
- passChanged:"Password changed ✅ The new password will work now.",
+ passChanged:"Password changed. The new password will work now.",
  passMismatch:"The two new passwords do not match, please check again.",
  passShort:"Keep the password at least 8 characters long.",
  passSame:"Keep the new password different from the old one.",
- settingsTab:"⚙️ Settings", adminLog:"Admin Log", settingsH:"🔐 Change password",
+ settingsTab:"Settings", adminLog:"Admin Log", settingsH:"Change password",
  settingsNote:"Enter your old password and set a new one. The new password will work in both the app and the admin panel.",
  oldPassL:"Old password", changePassBtn:"Change password",
  oldPassWrong:"The old password is wrong, please check again.",
@@ -1640,14 +1772,14 @@ const T = {
  premiumUsers:"Premium users", bannedLine:"Banned: {n}", todayMatchMsg:"Matches / messages today",
  revenue:"Revenue (Play)", revenueSub:"Fills in once billing is connected",
  offerCard:"Launching Offer", offerChange:"Change it in the Offer tab",
- referralClaims:"🎁 Referral offer claims", referralClaimsSub:"Today: {a} · Pending reward: {p} · Premium given: {r}",
- offersSummaryH:"🎉 All offers — counts", offersSummaryNote:"Purchases count Play sales only. Admin gifts and referral premium are free and shown on separate rows. Purchases stay 0 until Play Billing is connected.",
+ referralClaims:"Referral offer claims", referralClaimsSub:"Today: {a} · Pending reward: {p} · Premium given: {r}",
+ offersSummaryH:"All offers — counts", offersSummaryNote:"Purchases count Play sales only. Admin gifts and referral premium are free and shown on separate rows. Purchases stay 0 until Play Billing is connected.",
  thOffer:"Offer / plan", thPrice:"Price", thPurchases:"Taken by", thBuyers:"Buyers", thRevenue:"Revenue",
- refRowName:"🎁 Referral offer", refRowSub:"Claims: {c} · Users who came via referral: {u} · Inviters: {i} · Premium given: {r} ({d} days)",
- giftRowName:"👑 Admin gift (free premium)", purchasesTodayLine:"Purchases today: {n} · Total buyers: {b}", offerHidden:"(hidden)",
- refListH:"🎁 Referral list — who invited whom", thInviter:"Invited by", thCame:"Came via referral", thWhen:"When", thReward:"Reward",
+ refRowName:"Referral offer", refRowSub:"Claims: {c} · Users who came via referral: {u} · Inviters: {i} · Premium given: {r} ({d} days)",
+ giftRowName:"Admin gift (free premium)", purchasesTodayLine:"Purchases today: {n} · Total buyers: {b}", offerHidden:"(hidden)",
+ refListH:"Referral list — who invited whom", thInviter:"Invited by", thCame:"Came via referral", thWhen:"When", thReward:"Reward",
  refEmpty:"Nobody has joined via referral yet.", refListSql:"Run backend-dashboard-offers.sql for this list.",
- giftListH:"👑 Admin gift list — who gave to whom", giftListMineH:"👑 Admin gifts — given by you",
+ giftListH:"Admin gift list — who gave to whom", giftListMineH:"Admin gifts — given by you",
  giftListNote:"Every free premium gift is listed here: who gave it, who received it, how many days and when. Only the Main Admin sees all gifts; a sub-admin sees only their own.",
  giftListMineNote:"Only the gifts you gave yourself are listed here. Other admins' gifts are visible to the Main Admin only.",
  thGivenBy:"Given by", thGivenTo:"Given to", thPremium:"Premium", thReason:"Reason",
@@ -1676,14 +1808,14 @@ const T = {
  grantVerifyReasonRequired:"Write the reason first — verification will not be given without a reason.",
  grantVerifyNote:"Give verification directly, without the selfie flow. The ✓ badge and all verification benefits apply at once.",
  grantVerifyConfirm:"Give this user verification without selfies? The ✓ badge and benefits will apply at once.",
- grantVerifyDone:"Verification given ✓ It has been written to the Admin Log.",
+ grantVerifyDone:"Verification given. It has been written to the Admin Log.",
  grantVerifySqlMissing:"First run backend-admin-grant-verification-2026-12-28.sql in the Supabase SQL Editor, then this button will work.",
  safetyReports:"Safety — reports on this ID ({n})", reportedBy:"Reported by: ",
  adminNote:"Admin note: ", reportsGiven:"Reports made by this user ({n})",
  blockedLine:"Blocked: {a} · Blocked by: {b}", banReason:"Ban reason: ",
  activity:"Activity", activityLine:"Deals given: {a} · Passes: {b} · Deals received: {c} · Matches: {d} · Messages sent: {e}",
  purchaseH3:"Purchases / Premium", source:"Source: ", ends:"Ends: ", lifetime:"Lifetime",
- revokeBtn:"Revoke premium", giftH3:"👑 Gift premium (without purchase)",
+ revokeBtn:"Revoke premium", giftH3:"Gift premium (without purchase)",
  planWeekly:"Weekly (7 days)", planMonthly:"Monthly (30 days)", planYearly:"Yearly (365 days)",
  planLifetime:"Lifetime", planCustom:"Enter your own days", giftDaysPh:"Days (for custom)",
  giftReasonPh:"Reason (optional)", giftBtn:"Give premium", banH3:"Ban / Unban",
@@ -1692,11 +1824,11 @@ const T = {
  banReasonRequired:"Write the reason for the ban first — it will not happen without a reason.",
  unbanReasonRequired:"Write the reason for the unban first — it will not happen without a reason.",
  customDays:"Enter the days for custom.", giftConfirm:"Gift premium to this user?",
- giftDone:"Premium gifted 👑 It has been written to the log.",
+ giftDone:"Premium gifted. It has been written to the log.",
  revokeConfirm:"Revoke the premium?", revokeDone:"Premium revoked.",
  banConfirm:"Ban this user?", unbanConfirm:"Unban this user?",
  banDone:"Banned.", unbanDone:"Unbanned.",
- devicesH:"📱 Devices of this user ({n})",
+ devicesH:"Devices of this user ({n})",
  devicesNote:"Every login records which account used which device. Ban a device and the app will not open on it — no login, no new account. A reason is required every time and goes to the Admin Log with your name.",
  devicesEmpty:"No device recorded yet. Devices appear here after the user logs in with the new app version.",
  devicesSqlMissing:"Run backend-device-ban.sql, then backend-device-ban-permission.sql, in the Supabase SQL Editor. Then the device list and device ban will work here.",
@@ -1723,32 +1855,32 @@ const T = {
  deviceUsersUnbanConfirm:"Unban every account that has logged in on this device? The device ban stays as it is.",
  deviceUsersBanDone:"{n} account(s) banned and the device is banned. Written to the Admin Log.",
  deviceUsersUnbanDone:"{n} account(s) unbanned. Written to the Admin Log.",
- pendingPhotosH:"📷 Pending Photos ({n})", noPendingPhotos:"No pending photos. 🎉",
+ pendingPhotosH:"Pending Photos ({n})", noPendingPhotos:"No pending photos.",
  photoRejectPrompt:"Reason for rejection (the user will see it):",
  photoRejectDefault:"The photo is not clear, please add another photo",
- pendingVerifyH:"🛡️ Pending Verification ({n})",
+ pendingVerifyH:"Pending Verification ({n})",
  selfieNote:"Selfies are for review only. Do not download or share them anywhere.",
  mainDpLabel:"★ Main DP — compare with the selfies", noMainDp:"No Main DP on this profile.", mainDpPending:"Main DP is still pending photo approval.",
- noPendingVerify:"No pending verification. 🎉",
+ noPendingVerify:"No pending verification.",
  verifyRejectDefault:"The selfie is not clear, please try again",
- reportsInboxH:"🚩 Reports Inbox ({n})", lookFirst:"⚠️ Look first",
- messagesTab:"Messages", messagesH:"💬 Messages — Bagad Billa - Official ({n})",
+ reportsInboxH:"Reports Inbox ({n})", lookFirst:"Look first",
+ messagesTab:"Messages", messagesH:"Messages — Bagad Billa - Official ({n})",
  messagesNote:"Messages users sent in the Bagad Billa - Official chat appear here. Users with sensitive messages come first.",
- messagesNoReply:"🚫 The admin cannot reply here — you can only read messages, there is no reply option.",
+ messagesNoReply:"The admin cannot reply here — you can only read messages, there is no reply option.",
  messagesEmpty:"No user has messaged Bagad Billa - Official yet.",
  messagesThLast:"Last message", messagesThWhen:"Time", messagesThUnread:"Unread",
  messagesUnread:"{n} unread", messagesTotal:"{n} messages in total",
- messagesSensitive:"⚠️ Sensitive", messagesSensitiveTag:"⚠️ Sensitive message",
+ messagesSensitive:"Sensitive", messagesSensitiveTag:"Sensitive message",
  messagesBack:"← Back to Messages list", messagesMarkRead:"✓ Mark as read",
  messagesMarked:"Marked as read ✓ ({n} messages)", messagesAllRead:"All read ✓",
  messagesUnreadTag:"Unread", messagesReadAt:"Read: {d}",
- messagesRefresh:"🔄 Refresh", messagesLoading:"Loading messages…",
+ messagesRefresh:"Refresh", messagesLoading:"Loading messages…",
  messagesThreadEmpty:"This user has no messages.",
  messagesSqlMissing:"The Messages backend SQL has not been run yet. Run that SQL in the Supabase SQL Editor, then this tab will work.",
- msgOfferH:"🎁 Give an offer to this user",
+ msgOfferH:"Give an offer to this user",
  msgOfferNote:"This offer will go only to this user — {name} ({code}). An Official offer shows in their Bagad Billa - Official inbox and a VIP offer in their VIP inbox. No reply will be sent, only the offer.",
  msgOfferKindL:"What type of offer is it",
- msgOfferKindOfficial:"📩 Official offer", msgOfferKindVip:"👑 VIP offer",
+ msgOfferKindOfficial:"Official offer", msgOfferKindVip:"VIP offer",
  msgOfferOfficialWord:"Official", msgOfferVipWord:"VIP",
  msgOfferTitleL:"Offer name (title)", msgOfferTitlePh:"For example: Just for you — 7 days Premium",
  msgOfferMessageL:"Message (shown to the user in their inbox)", msgOfferMessagePh:"For example: You messaged us, so this special offer is only for you 🎁 Tap Claim and enjoy!",
@@ -1756,21 +1888,21 @@ const T = {
  msgOfferPriceL:"Price (₹)", msgOfferPricePh:"Price ₹, for example 99 (₹0 = free)",
  msgOfferDaysL:"Premium days", msgOfferDaysPh:"Days, for example 7 (0 on Official = message only)",
  msgOfferStartsL:"Start date-time", msgOfferEndsL:"Claim by date-time (last day to claim — full days start on the claim day)",
- msgOfferPayNote:"💰 Price note: At ₹0 the user can claim for free. Above ₹0, Play Billing is not connected yet, so until payment arrives the user will see a “payment coming soon” path on claim — premium will not be given instantly.",
- msgOfferSendBtn:"🎁 Send offer to this user", msgOfferSending:"Sending the offer… wait",
+ msgOfferPayNote:"Price note: At ₹0 the user can claim for free. Above ₹0, Play Billing is not connected yet, so until payment arrives the user will see a “payment coming soon” path on claim — premium will not be given instantly.",
+ msgOfferSendBtn:"Send offer to this user", msgOfferSending:"Sending the offer… wait",
  msgOfferConfirm:"Send for sure? This {kind} offer will go only to {name} ({code}). Price ₹{p} · {d} days Premium.\n\n{title}",
  msgOfferConfirmMsgOnly:"Send for sure? This {kind} offer will go only to {name} ({code}). Price ₹{p} · message only, no premium.\n\n{title}",
- msgOfferSent:"{kind} offer sent 🎁 {name} will see it in their {kind} inbox. Price ₹{p}.",
+ msgOfferSent:"{kind} offer sent {name} will see it in their {kind} inbox. Price ₹{p}.",
  msgOfferInvalid:"Keep the name at least 2 characters, write a message, price ₹0 or more (a whole number), premium days 0 to 3650 for Official and 1 to 3650 for VIP, and fill both start and end date-time (end after start).",
  msgOfferSqlMissing:"The backend SQL for giving an offer to this user (admin_send_offer_to_user) has not been run yet. Run that SQL in the Supabase SQL Editor, then this offer will work.",
- sensitiveH:"⚠️ Sensitive words — first ({n})", noSensitive:"Nothing in this group.",
+ sensitiveH:"Sensitive words — first ({n})", noSensitive:"Nothing in this group.",
  restH:"Other reports ({n})", noRest:"No other reports.",
  reportBanConfirm:"Ban the reported user?", reportDismissConfirm:"Dismiss this report?",
  reportBanReasonPrompt:"Write the reason for the ban (required, it goes to the Admin Log):",
  reportBanReasonRequired:"A reason for the ban is required — it will not happen without one.",
  reportBanNote:"Banned on report (admin website)", reportDismissNote:"Report dismissed (admin website)",
  reportDoneBtn:"Done ✓", reportDoneNote:"Help report handled (admin website)",
- voiceEvidenceBtn:"Voice evidence", voiceEvidenceH:"🎙️ Voice evidence",
+ voiceEvidenceBtn:"Voice evidence", voiceEvidenceH:"Voice evidence",
  voiceEvidenceNote:"Play in this panel only — there is no download. Every play is written to the Admin Log with your name.",
  voiceEvidenceNoPerm:"Voice evidence needs both the Reports and Chat evidence permissions. Ask the Main Admin to turn on both ticks for you. The backend blocks it too, so there is no Play button here.",
  voiceEvidenceLoading:"Loading voice evidence…",
@@ -1782,11 +1914,11 @@ const T = {
  voiceEvidenceDeletedNote:"This evidence copy has been deleted, so it cannot be played.",
  voiceEvidenceSeconds:"{n} seconds",
  voiceEvidenceLinkNote:"The play link works for 60 seconds. If it stops, press Play again for a new link.",
- kindHelp:"🆘 App Problem", kindDelete:"🗑️ Delete Account", kindDataDelete:"⚠️ Data Delete Request",
- deletesH:"🗑️ Delete Requests ({n})", deletesNote:"Deleted accounts appear here. Data is retained for 45 days (for accountability / helping government agencies). Review a data-delete request manually within 24 hours — those come first. Only the Main Admin can actually delete data.",
- noDeletes:"No deleted accounts. 🎉", deletedOn:"Deleted on:", purgeOn:"45 days complete / data purge date:",
+ kindHelp:"App Problem", kindDelete:"Delete Account", kindDataDelete:"Data Delete Request",
+ deletesH:"Delete Requests ({n})", deletesNote:"Deleted accounts appear here. Data is retained for 45 days (for accountability / helping government agencies). Review a data-delete request manually within 24 hours — those come first. Only the Main Admin can actually delete data.",
+ noDeletes:"No deleted accounts.", deletedOn:"Deleted on:", purgeOn:"45 days complete / data purge date:",
  purgeDueBadge:"⏰ 45 days complete — you can delete the data", dataReqOn:"Data-delete request:", reviewDue:"Review deadline (24 hours):",
- reviewOverdueBadge:"🔴 24-hour review deadline has passed", reviewedOn:"Reviewed:", deleteReasonL:"Reason:",
+ reviewOverdueBadge:"24-hour review deadline has passed", reviewedOn:"Reviewed:", deleteReasonL:"Reason:",
  purgeBtn:"Delete data (permanently)", purgeConfirm:"Permanently delete this user's full data + photos/selfies + login account? This cannot be undone.",
  purgeDone:"Data deleted. Written to the log.", purgeDueBtn:"Delete data of all 45-day-complete accounts",
  purgeDueConfirm:"Delete data of all deleted accounts whose 45 days are complete? (Photo/selfie files will not be removed by this — delete one by one for files.)",
@@ -1799,17 +1931,17 @@ const T = {
  offerBtnOff:"Turn offer OFF", offerBtnOn:"Turn offer ON",
  offerOnConfirm:"Turn the Launching Offer ON?",
  offerOffConfirm:"After turning the offer off, new buyers will pay the actual price. Sure?",
- offerOnDone:"Offer turned ON 🎉", offerOffDone:"Offer turned OFF.",
- editOffersH:"✏️ Change prices — existing offers",
+ offerOnDone:"Offer turned ON", offerOffDone:"Offer turned OFF.",
+ editOffersH:"Change prices — existing offers",
  editOffersNote:"Change the name, offer price, actual price or days and press Save. The ON/OFF switch shows or hides it in the app right away. Every change goes to the Admin Log.",
  offerName:"Offer name", offerPrice:"Offer price (₹)", actualPrice:"Actual price (₹)",
  daysLabel:"How many days (0 = Lifetime)", showInApp:"Show in app", saveBtn:"Save",
- newOfferH:"➕ Create a new offer",
+ newOfferH:"Create a new offer",
  newOfferNote:"Just fill the name, price and how many days. Offer price ₹0 means free. Leave the actual price empty and the offer price becomes the actual price (no % OFF will show).",
  offerNamePh:"For example: Sunday Boost", offerPricePh:"Offer price ₹, for example 99",
  actualPricePh:"Actual price ₹ (optional), for example 299", daysPh:"Days, for example 3 (0 = Lifetime)",
- createBtn:"Create offer", offerCreated:"New offer created 🎉 It will show on the app paywall.",
- offerUpdated:"Price changed ✅ The new price will show on the app paywall.",
+ createBtn:"Create offer", offerCreated:"New offer created. It will show on the app paywall.",
+ offerUpdated:"Price changed. The new price will show on the app paywall.",
  offerInvalid:"Keep the name at least 2 characters, offer price ₹0 or more (₹0 = free), actual price not below the offer price, and days between 0 and 3650.",
  offerSqlMissing:"To add/edit offers, first run backend-admin-offers.sql in the Supabase SQL Editor. Until then only ON/OFF will work.",
  welcomeMenu:"🎁 Welcome Offer Girls",
@@ -1819,7 +1951,7 @@ const T = {
  welcomeDesc:"ON: a verified girl (18+, verification approved) gets 90 days of free Premium automatically on approval. One claim per device. OFF: no new grants start; girls who already got the 90 days keep them until they finish. Referral or paid Premium stacks after it.",
  welcomeOnConfirm:"Turn the Welcome Offer ON? Verified girls will start getting 90 days of free Premium on approval.",
  welcomeOffConfirm:"Turn the Welcome Offer OFF? No new grants will start. Girls who already got the 90 days will keep them until they finish. Sure?",
- welcomeOnDone:"Welcome Offer turned ON 🎉 Verified girls will get 90 days of free Premium.",
+ welcomeOnDone:"Welcome Offer turned ON Verified girls will get 90 days of free Premium.",
  welcomeOffDone:"Welcome Offer turned OFF. Already-granted 90 days will run to completion.",
  welcomeStatsH:"Welcome Premium — counts",
  welcomeGranted:"Girls who got it (granted total)", welcomeActiveNow:"Active right now",
@@ -1830,57 +1962,57 @@ const T = {
  welcomeDaysLabel:"How many days free Premium", welcomeDaysNote:"Change the days and press Save. The new days apply to girls verified after saving; girls who already got it keep their remaining time.",
  welcomeDaysInvalid:"Keep the Welcome Offer days between 1 and 3650.",
  welcomeDaysConfirm:"Save the Welcome Offer days? Girls verified after this will get the new number of free Premium days.",
- welcomeDaysSaved:"Welcome Offer days saved ✅ Girls verified from now will get the new days.",
+ welcomeDaysSaved:"Welcome Offer days saved. Girls verified from now will get the new days.",
  welcomeSqlMissing:"The Welcome Offer backend SQL has not been run yet. Run backend-eight-features-2026-12-25.sql in the Supabase SQL Editor, then this switch will work.",
- refH:"🎁 Referral — invite a friend, get premium", refMenu:"🎁 Referral offer",
+ refH:"Referral — invite a friend, get premium", refMenu:"Referral offer",
  refDesc:"Every user's invite code is their BBM code. When a friend joins with the code and their selfie verification is approved, the inviter gets premium right away. One claim per device. Turning it OFF stops new claims; an already-pending friend who verifies will still earn the reward. Turning it back ON shows the Me-page card again for one month.",
  refNowOn:"Referral is <b>ON</b> right now.", refNowOff:"Referral is <b>OFF</b> right now.",
- refActive:"Keep referral ON", offerSwitch:"Offer ON/OFF", planOnDone:"{n} is ON ✅ It will show in the app.", planOffDone:"{n} is OFF. It will not show in the app.", refOnDone:"Referral offer is ON ✅", refOffDone:"Referral offer is OFF.", refDays:"Premium days per claim",
+ refActive:"Keep referral ON", offerSwitch:"Offer ON/OFF", planOnDone:"{n} is ON. It will show in the app.", planOffDone:"{n} is OFF. It will not show in the app.", refOnDone:"Referral offer is ON ✓", refOffDone:"Referral offer is OFF.", refDays:"Premium days per claim",
  refMax:"Max claims per user", refStats:"Pending claims: {p} · Premium given: {r} · Total premium days given: {d}",
  refSaveConfirm:"Change the referral setting? The new setting applies to new claims.",
- refSaved:"Referral setting saved ✅",
+ refSaved:"Referral setting saved ✓",
  refInvalid:"Keep days between 1 and 365 and max claims between 1 and 1000.",
  refSqlMissing:"For referral, first run backend-referral.sql in the Supabase SQL Editor.",
- ooMenu:"📩 Official Offer / Message Box", ooH:"📩 Official Offer / Message Box",
+ ooMenu:"Official Offer / Message Box", ooH:"Official Offer / Message Box",
  ooDesc:"An offer sent from here goes to users' inbox under the name <b>Bagad Billa - Official</b>. The user opens that chat and claims the offer there; the date/time and terms &amp; conditions show there too. The chat of users who claimed will show in the message box here.",
- ooNoReply:"🚫 The admin cannot send a reply — this message box is view-only, there is no reply option.",
- ooNewH:"➕ Send a new official offer",
+ ooNoReply:"The admin cannot send a reply — this message box is view-only, there is no reply option.",
+ ooNewH:"Send a new official offer",
  ooTitleL:"Offer name (title)", ooTitlePh:"For example: New Year Dhamaka — 7 days Premium FREE",
  ooMessageL:"Message (shown to the user in the inbox chat)", ooMessagePh:"For example: Billa Billi Match is giving you 7 days Premium absolutely FREE! Tap Claim below and enjoy 🎉",
  ooTermsL:"Terms & Conditions", ooTermsPh:"For example: One user can claim only once. No claim after the offer ends.",
  ooStartsL:"Start date-time", ooEndsL:"Claim by date-time (last day to claim — full days start on the claim day)",
  ooDaysL:"Premium days (0 = message only, no premium)", ooAudienceL:"Who should get it",
- ooSendBtn:"📩 Send offer (from Bagad Billa - Official)",
+ ooSendBtn:"Send offer (from Bagad Billa - Official)",
  ooConfirm:"Send for sure? This offer will go to the selected users' inbox under the name Bagad Billa - Official.",
- ooSent:"Official offer sent 📩 It will show in users' inbox as Bagad Billa - Official.",
+ ooSent:"Official offer sent. It will show in users' inbox as Bagad Billa - Official.",
  ooInvalid:"Keep the name at least 2 characters, write a message, fill both start and end date-time (end after start), and keep premium days between 0 and 3650.",
- ooListH:"📬 Sent official offers ({n})", ooListEmpty:"No official offer sent yet.",
- ooClaims:"Claims: {n}", ooClaimsBtn:"👀 See who claimed (chat)", ooClaimsHide:"Close chat",
- ooClaimsH:"💬 Official chat — users who claimed ({n})", ooClaimsEmpty:"Nobody has claimed yet.",
- ooClaimedAt:"Claimed:", ooClaimedBadge:"🎁 Claimed ✓", ooSentAt:"Sent:", ooFromTo:"Starts: {a} · Ends: {b}",
+ ooListH:"Sent official offers ({n})", ooListEmpty:"No official offer sent yet.",
+ ooClaims:"Claims: {n}", ooClaimsBtn:"See who claimed (chat)", ooClaimsHide:"Close chat",
+ ooClaimsH:"Official chat — users who claimed ({n})", ooClaimsEmpty:"Nobody has claimed yet.",
+ ooClaimedAt:"Claimed:", ooClaimedBadge:"Claimed ✓", ooSentAt:"Sent:", ooFromTo:"Starts: {a} · Ends: {b}",
  ooDaysLine:"{n} days Premium will be given", ooMsgOnly:"Message only (no premium)",
- ooOnDone:"Official offer is ON ✅ Users can claim (within the dates).",
+ ooOnDone:"Official offer is ON. Users can claim (within the dates).",
  ooOffDone:"Official offer is OFF. No new claims now.",
  ooSqlMissing:"The Official Offer backend SQL has not been run yet. Run that SQL in the Supabase SQL Editor, then this section will work.",
  ooTermsWord:"Terms & Conditions:",
- ooPhotoL:"📷 Photo (optional) — JPG / PNG / WebP, max 5 MB",
- ooAnimL:"🎞️ Animation (optional) — only .json (Lottie) or .svga, max 2 MB",
+ ooPhotoL:"Photo (optional) — JPG / PNG / WebP, max 5 MB",
+ ooAnimL:"Animation (optional) — only.json (Lottie) or.svga, max 2 MB",
  ooPhotoBad:"The photo must be JPG, PNG or WebP and not bigger than 5 MB. Choose another photo.",
  ooAnimBad:"The animation must be a .json (Lottie) or .svga file and not bigger than 2 MB. Choose another file.",
  ooAnimJsonBad:"This .json file does not look like a valid Lottie animation (could not read the JSON). Choose another file.",
- ooRemoveFile:"✖ Remove", ooAnimReady:"Animation ready: {n} ({f})",
+ ooRemoveFile:"Remove", ooAnimReady:"Animation ready: {n} ({f})",
  ooUploading:"Uploading… please wait", ooUploadFail:"Upload failed, the offer was not sent: ",
- ooHasAnim:"🎞️ Animation: {f}",
- vipMenu:"👑 VIP Offers", vipH:"👑 VIP Offers",
+ ooHasAnim:"Animation: {f}",
+ vipMenu:"VIP Offers", vipH:"VIP Offers",
  vipDesc:"Two separate paths: (1) ONE person only — give that person's BBM ID in the first box below and the offer goes to that one person and nobody else. (2) Bulk — the filter form below sends to everyone matching the filter, and special users are added on top of that. In both paths the full VIP/Premium days start on the day the user claims, never on the send day, so waiting to claim loses no days.",
- vipNewH:"👥 Bulk VIP offer (filter — goes to many users)",
+ vipNewH:"Bulk VIP offer (filter — goes to many users)",
  vipTitleL:"VIP offer name (title)", vipTitlePh:"For example: VIP Dhamaka — 30 days Premium for just ₹99",
  vipMessageL:"Message (shown to the user)", vipMessagePh:"For example: You are special 👑 30 days Premium for ₹99, only for you!",
  vipTermsL:"Terms & Conditions", vipTermsPh:"For example: One user can claim only once. No claim after the offer ends.",
  vipPriceL:"Price (₹)", vipPricePh:"Price ₹, for example 99 (0 = free)",
  vipDaysL:"Premium days", vipDaysPh:"Days, for example 30",
  vipStartsL:"Start date-time", vipEndsL:"Claim by date-time (last day to claim — full days start on the claim day)",
- vipAudienceH:"👥 Who should get it (bulk filter)",
+ vipAudienceH:"Who should get it (bulk filter)",
  vipGenderL:"Gender", vipGenderAll:"All (Male + Female)",
  vipCityL:"City (empty = all cities)", vipCityPh:"For example: Gurugram",
  vipPremiumL:"Premium or not", vipPremiumAll:"All", vipPremiumYes:"Only premium users", vipPremiumNo:"Only non-premium (free) users",
@@ -1888,51 +2020,51 @@ const T = {
  vipSegPurchased:"Most Purchased", vipSegLoyal:"Loyal", vipSegReferral:"Most Referral",
  vipLimitL:"Up to how many users (limit, empty = all)", vipLimitPh:"For example: 100",
  vipSpecialH:"⭐ A different price for a special user",
- vipSpecialNote:"⚠️ Bulk only: special users are ADDED to everyone matching the filter above — adding one special user here does NOT make it a one-person offer. For only one person, use the BBM ID box at the top. Their own price: leave it empty and the normal price applies.",
+ vipSpecialNote:"Bulk only: special users are ADDED to everyone matching the filter above — adding one special user here does NOT make it a one-person offer. For only one person, use the BBM ID box at the top. Their own price: leave it empty and the normal price applies.",
  vipSpecialSearchPh:"Search BBM-1042 or email", vipSearchBtn:"Search",
  vipSearchFirst:"Write a BBM code or email first, then search.",
  vipSpecialEmpty:"No special user added yet.",
  vipSpecialPriceL:"Their price (₹)", vipSpecialPricePh:"₹ special price",
- vipAddBtn:"➕ Add", vipRemoveBtn:"✖ Remove", vipAlreadyAdded:"This user is already in the special list.",
+ vipAddBtn:"Add", vipRemoveBtn:"Remove", vipAlreadyAdded:"This user is already in the special list.",
  vipNoUserFound:"No user found. Check the BBM code or email again.",
- vipSendBtn:"👑 Send VIP Offer",
+ vipSendBtn:"Send VIP Offer",
  vipConfirm:"Send BULK offer for sure? This will go to EVERYONE matching the filter, plus any special users. It is not a one-person offer. Price ₹{p} · {d} days VIP/Premium, full days from the claim day.",
- vipSent:"VIP offer sent 👑 It went to {n} users.",
+ vipSent:"VIP offer sent. It went to {n} users.",
  vipInvalid:"Keep the name at least 2 characters, write a message, price ₹0 or more, premium days 1 to 3650, fill both start and end date-time (end after start), limit empty or at least 1, and a special user's price ₹0 or more.",
- vipOneH:"👤 VIP offer to ONE person only (BBM ID)",
+ vipOneH:"VIP offer to ONE person only (BBM ID)",
  vipOneNote:"Type the BBM ID of the one person. This offer goes to that person only — no filter, no segment, nobody else. The full days start on the day they claim.",
  vipOneBbmL:"BBM ID of the one person", vipOneBbmPh:"For example: BBM-1042",
  vipOneClaimByL:"Days they have to claim (claim window)", vipOneClaimByPh:"For example: 365",
- vipOneSendBtn:"👤 Send to this ONE person only",
+ vipOneSendBtn:"Send to this ONE person only",
  vipOneConfirm:"Send for sure? This VIP offer will go ONLY to {bbm} — one person, nobody else. Price ₹{p} · {d} days VIP/Premium. Their full {d} days start on the day they claim (claim within {w} days).",
- vipOneSent:"VIP offer sent 👤 It went to 1 user only — {name} ({bbm}). Price ₹{p} · {d} days from their claim day.",
+ vipOneSent:"VIP offer sent. It went to 1 user only — {name} ({bbm}). Price ₹{p} · {d} days from their claim day.",
  vipOneInvalid:"Write a valid BBM ID (for example BBM-1042), keep the name at least 2 characters, write a message, price ₹0 or more, VIP/Premium days 1 to 3650, and claim window 1 to 3650 days.",
  vipOneSqlMissing:"Run backend-vip-claim-duration-fix-2026-12-26.sql in the Supabase SQL Editor first, then the one-person VIP offer will work.",
  vipClaimDayNote:"⏳ Full days start on the claim day: a 30-day offer claimed 24 days after sending still gives the full 30 days from the claim day. If VIP/Premium is already running, the new days queue after it.",
  vipGiftBbmL:"Or gift by BBM ID directly (one person only)",
- vipGiftBbmBtn:"👑 Gift VIP to this BBM ID only",
+ vipGiftBbmBtn:"Gift VIP to this BBM ID only",
  vipGiftBbmConfirm:"Gift {d} days VIP to {bbm} only? It starts today, stacked after any VIP already running.",
- vipGiftBbmDone:"VIP gifted 👑 to {name} ({bbm}) — one person only, valid till {date}.",
+ vipGiftBbmDone:"VIP gifted to {name} ({bbm}) — one person only, valid till {date}.",
  vipGiftBbmInvalid:"Write a valid BBM ID (for example BBM-1042) and keep VIP days between 1 and 3650.",
- vipStatsH:"📬 Sent VIP offers — counts", vipStatsEmpty:"No VIP offer sent yet.",
+ vipStatsH:"Sent VIP offers — counts", vipStatsEmpty:"No VIP offer sent yet.",
  vipThOffer:"VIP offer", vipThPrice:"Price", vipThDays:"Premium days", vipThSent:"Sent to", vipThClaimed:"Claimed", vipThWhen:"Start — End",
- vipGiftH:"👑 VIP gift / revoke",
+ vipGiftH:"VIP gift / revoke",
  vipGiftNote:"Gift goes to ONE picked user only, starting today (stacked after any VIP already running). Search and pick them, or type their BBM ID directly below.",
  vipGiftSearchPh:"Search BBM-1042 or email",
  vipPickBtn:"Pick", vipSelectedUser:"Picked user:", vipNoUserPicked:"First search and pick a user above.",
  vipGiftDaysL:"VIP days (gift)", vipGiftDaysPh:"Days, for example 30",
  vipReasonL:"Reason", vipReasonPh:"For example: Loyal user / given by mistake",
- vipGiftBtn:"👑 Gift VIP", vipRevokeBtn:"Revoke VIP",
+ vipGiftBtn:"Gift VIP", vipRevokeBtn:"Revoke VIP",
  vipGiftConfirm:"Gift {d} days VIP to this user?",
- vipGiftDone:"VIP gifted 👑",
+ vipGiftDone:"VIP gifted",
  vipRevokeConfirm:"Take back this user's VIP (revoke)?",
  vipRevokeDone:"VIP revoked.",
  vipGiftInvalid:"First pick a user and keep VIP days between 1 and 3650.",
- vipUsersH:"👑 VIP users ({n})", vipUsersEmpty:"No VIP user yet.",
+ vipUsersH:"VIP users ({n})", vipUsersEmpty:"No VIP user yet.",
  vipThUser:"User", vipThCity:"City", vipThUntil:"VIP until", vipThSince:"Since", vipThAction:"Action",
  vipSqlMissing:"The VIP Offers backend SQL has not been run yet. Run that SQL in the Supabase SQL Editor, then this section will work.",
  vipDaysLine:"{n} days",
- vipDashH:"👑 VIP Record",
+ vipDashH:"VIP Record",
  vipDashNote:"Active VIP users, VIP offers, claims, gifts, revokes and VIP revenue — counted live from the backend. Revenue counts only real VIP payments; free claims are ₹0, so it stays ₹0 until paid VIP claim starts with Play Billing.",
  vipDashUsers:"Active VIP users", vipDashLifetime:"{n} lifetime",
  vipDashOffers:"VIP offers sent", vipDashLive:"{n} live right now",
@@ -1941,7 +2073,7 @@ const T = {
  vipDashGifts:"VIP gifted by admin", vipDashRevokes:"VIP revoked by admin",
  vipDashRevenue:"VIP revenue", vipDashPaidClaims:"{n} paid claims",
  vipDashSqlMissing:"Run backend-admin-badges-vip-dashboard.sql in the Supabase SQL Editor to see the VIP record here.",
- chartsH:"📈 Graphs & Tables",
+ chartsH:"Graphs & Tables",
  chartsNote:"Real counts from the backend, India time. {range}. Active users are recorded from the day backend-dashboard-charts.sql is run, so earlier time can show 0 — that means not recorded, not nobody came.",
  chartsRangeWeek:"Week", chartsRangeMonth:"Month",
  chartsRangeYear:"Year", chartsRangeTotal:"Total",
@@ -1975,9 +2107,9 @@ const T = {
  updateConfirm:"Change this offer's price? The new price will start showing in the app.",
  colWhen:"When", colWho:"Done by", colAction:"Action", colTarget:"Target", colDetail:"Detail",
  logEmpty:"The log is empty for now.",
- pushH:"🔔 Send a Push Notification",
+ pushH:"Send a Push Notification",
  pushNote:"It only goes to users who gave permission. Maximum 2 marketing notifications a day, never between 11 pm and 8 am IST, and never a false message — these rules are locked in the database.",
- pushReadyH:"🎉 One-tap Launching Offer",
+ pushReadyH:"One-tap Launching Offer",
  pushReadyNote:"Fills a ready notification; tapping it opens the paywall in the app. You will preview and confirm before sending.",
  pushReadyBtn:"Fill the Launching Offer one",
  pushReadyTitle:"🎉 The Launching Offer is here!",
@@ -1992,12 +2124,12 @@ const T = {
  scrPaywall:"Paywall (Premium/Offer)", scrChats:"Chats", scrSwipe:"Swipe (home)", scrMe:"Me page",
  pushPreviewBtn:"Show preview", pushSendBtn:"Send notification",
  pushPreviewLine:"It will go to {devices} devices of {users} users. {today}/2 marketing notifications sent today.",
- pushBlockedNight:"⛔ Notifications cannot be sent between 11 pm and 8 am.",
- pushBlockedLimit:"⛔ Today's 2 marketing notifications are done, send tomorrow.",
- pushBlockedNone:"⛔ No device with permission in this audience. Users first need the new APK with notifications ON.",
+ pushBlockedNight:"Notifications cannot be sent between 11 pm and 8 am.",
+ pushBlockedLimit:"Today's 2 marketing notifications are done, send tomorrow.",
+ pushBlockedNone:"No device with permission in this audience. Users first need the new APK with notifications ON.",
  pushInvalid:"Fill the title and message (title max 80, message max 240 characters). For the city option, write the city too.",
  pushConfirm:"Send for sure? This notification will go to {devices} devices of {users} users.",
- pushSent:"Notification sent 🔔 It went to {n} devices. Sent/failed will show in history.",
+ pushSent:"Notification sent. It went to {n} devices. Sent/failed will show in history.",
  pushNoRecipients:"No device found, nothing was sent.",
  pushHistoryH:"Sent notifications",
  pushHistoryEmpty:"No notification sent yet.",
@@ -2018,11 +2150,11 @@ const T = {
  perm_messages:"Messages", perm_push:"Push Notification",
  perm_admin_log:"Admin Log", perm_sub_admin_work:"Sub-admin work report",
  subAdminsH:"Sub-Admins", subAdminsNote:"Only the Main Admin can create sub-admins, change a sub-admin's login email, block/suspend them and turn each sub-admin's permissions on or off at any time. A section whose permission is OFF will not show to the sub-admin, and the backend will block it too. The sub-admin panel opens in dark black.",
- newSubH:"➕ Create a new sub-admin", subEmailL:"Sub-admin email", subPassL:"Password (at least 8 characters)",
+ newSubH:"Create a new sub-admin", subEmailL:"Sub-admin email", subPassL:"Password (at least 8 characters)",
  subPermsL:"Choose permissions (you can change them any time later)",
  subCreateBtn:"Create sub-admin",
  subCreateNote:"If the email already belongs to an app user, that account becomes the sub-admin and its password becomes this one — tell them first. Give the password to the sub-admin yourself; it is not saved anywhere here.",
- subCreated:"Sub-admin created ✅ They will log in to the admin panel with this email and password.",
+ subCreated:"Sub-admin created. They will log in to the admin panel with this email and password.",
  subInvalid:"Enter a valid email and keep the password at least 8 characters long.",
  subListH:"Existing sub-admins ({n})", subListEmpty:"No sub-admin yet.",
  subActive:"Active", subBlocked:"Blocked / Suspended",
@@ -2031,40 +2163,40 @@ const T = {
  subUnblockConfirm:"Reactivate this sub-admin?",
  subBlockedDone:"Sub-admin blocked. Access has stopped at once.",
  subUnblockedDone:"Sub-admin reactivated.",
- subPermsSaveBtn:"Save permissions", subPermsSaved:"Permissions changed ✅ They apply the next time the panel opens.",
- subPermsNotSaved:"⚠️ Some permissions did not save: {list}. That switch has not reached the backend yet — first run backend-admin-insights.sql in the Supabase SQL Editor, then tick and Save again.",
+ subPermsSaveBtn:"Save permissions", subPermsSaved:"Permissions changed. They apply the next time the panel opens.",
+ subPermsNotSaved:"Some permissions did not save: {list}. That switch has not reached the backend yet — first run backend-admin-insights.sql in the Supabase SQL Editor, then tick and Save again.",
  subSqlMissing:"For the sub-admin system, first run backend-sub-admins.sql in the Supabase SQL Editor. Then this tab will work.",
  subCatL:"Category / Tag (for identification only)", subCatNone:"No tag",
  subCatCustom:"Write your own tag…", subCatCustomL:"Your own tag",
  subCatCustomPh:"E.g. Support, Sales, HR",
  subCatNote:"The tag is only for identification — choosing a tag will not turn any permission ON by itself. Permissions come only from the ticks.",
- subCatSaved:"Tag saved ✅", subCatRemoved:"Tag removed ✅",
+ subCatSaved:"Tag saved ✓", subCatRemoved:"Tag removed ✓",
  subCatEmptyCustom:"Write your own tag, or choose No tag / a ready tag from the dropdown.",
  subCatSqlMissing:"The name/tag part has not reached the backend yet. After you run the name/category SQL in Supabase, names and tags will show and can be changed. Until then, creating sub-admins and permissions work as before.",
- subCreatedTagFail:"Sub-admin created ✅, but the tag was not applied. Run the name/category SQL in Supabase, then apply the tag from the list.",
+ subCreatedTagFail:"Sub-admin created ✓, but the tag was not applied. Run the name/category SQL in Supabase, then apply the tag from the list.",
  subCatFail:"The tag was not saved. If the name/category SQL has not been run yet, run it first.",
  subNameL:"Sub-admin name (required)", subNamePh:"E.g. Rahul, Priya",
  subNameEmpty:"Write the sub-admin's name — the name is required.",
- subNameSaved:"Name saved ✅", subAutoSaving:"Saving…", subAutoSaved:"Saved ✓",
+ subNameSaved:"Name saved ✓", subAutoSaving:"Saving…", subAutoSaved:"Saved ✓",
  subNameFail:"The name was not saved. If the name/category SQL has not been run yet, run it first.",
- subCreatedNameFail:"Sub-admin created ✅, but the name was not saved. Run the name/category SQL in Supabase, then add the name from the list.",
- subCreatedNameTagFail:"Sub-admin created ✅, but the name and tag were not saved. Run the name/category SQL in Supabase, then add the name and tag from the list.",
+ subCreatedNameFail:"Sub-admin created ✓, but the name was not saved. Run the name/category SQL in Supabase, then add the name from the list.",
+ subCreatedNameTagFail:"Sub-admin created ✓, but the name and tag were not saved. Run the name/category SQL in Supabase, then add the name and tag from the list.",
  subEmailEditL:"Login email (only the Main Admin can change this)",
  subEmailSaveBtn:"Save email",
  subEmailNote:"The new email will work at once with the same password. No confirmation email is sent, the old email will stop working, and the sub-admin will need to log in again. Name, tag and permissions stay the same.",
  subEmailInvalid:"Enter a valid new email.",
  subEmailSame:"This is already the sub-admin's email.",
  subEmailConfirm:"Change this sub-admin's login email from {old} to {new}? The old email will stop working at once, the password stays the same, and they will need to log in again with the new email.",
- subEmailSaved:"Email changed ✅ They will now log in with the new email and the same password. The old email will no longer work.",
+ subEmailSaved:"Email changed. They will now log in with the new email and the same password. The old email will no longer work.",
  subEmailFail:"The email was not changed. If backend-sub-admin-email-edit.sql has not been run yet, run it first in the Supabase SQL Editor.",
  subCreatedAt:"Created", lastLoginWord:"Last login",
  subThName:"Sub-admin", subThEmail:"Email", subThPerms:"Permissions",
- subThStatus:"Status", subThEdit:"Edit", subEditBtn:"✏️ Edit",
+ subThStatus:"Status", subThEdit:"Edit", subEditBtn:"Edit",
  subListNote:"Tap a sub-admin to see the full detail, like the Users list. Use Edit to change the name, tag, email and permissions.",
  subPermCount:"{n} of {total} ON", subPermNone:"No permission ON",
  subDetailPerms:"Permissions", subDetailStatus:"Status",
  subDetailCreated:"Created", subDetailLastLogin:"Last login",
- subEditH:"✏️ Edit sub-admin",
+ subEditH:"Edit sub-admin",
  subEditNote:"Name and tag save by themselves as soon as you edit them. Email and permissions save with their buttons below.",
  subActionsH:"What this sub-admin has done ({n})",
  subActionsEmpty:"No action by this sub-admin in the Admin Log yet.",
@@ -2099,7 +2231,7 @@ function applyStaticText(){
   $("settingsMenuBtn").textContent = t("settingsTab");
   $("settingsLogBtn").textContent = t("adminLog");
   $("settingsSubAdminsBtn").textContent = t("subAdminsTab");
-  $("settingsPasswordBtn").textContent = "🔐 " + t("changePassBtn");
+  $("settingsPasswordBtn").textContent = t("changePassBtn");
   $("q").placeholder = t("searchPh");
   $("qFilter").options[0].textContent = t("filterAll");
   $("searchBtn").textContent = t("searchBtn");
@@ -2506,12 +2638,12 @@ function chartFrame(days, max, money, inner){
   return `<svg viewBox="0 0 320 150" role="img">
     <line class="chart-axis" x1="34" y1="8" x2="34" y2="122"/>
     <line class="chart-axis" x1="34" y1="122" x2="312" y2="122"/>
-    <text x="30" y="14" text-anchor="end" font-size="9" fill="#c9b8e8">${esc(chartVal(max, money))}</text>
-    <text x="30" y="124" text-anchor="end" font-size="9" fill="#c9b8e8">0</text>
+    <text x="30" y="14" text-anchor="end" font-size="11" fill="#c9b8e8">${esc(chartVal(max, money))}</text>
+    <text x="30" y="124" text-anchor="end" font-size="11" fill="#c9b8e8">0</text>
     ${inner}
-    <text x="34" y="138" font-size="9" fill="#c9b8e8">${esc(chartLabel(first))}</text>
-    <text x="173" y="138" text-anchor="middle" font-size="9" fill="#c9b8e8">${esc(chartLabel(mid))}</text>
-    <text x="312" y="138" text-anchor="end" font-size="9" fill="#c9b8e8">${esc(chartLabel(last))}</text>
+    <text x="34" y="138" font-size="11" fill="#c9b8e8">${esc(chartLabel(first))}</text>
+    <text x="173" y="138" text-anchor="middle" font-size="11" fill="#c9b8e8">${esc(chartLabel(mid))}</text>
+    <text x="312" y="138" text-anchor="end" font-size="11" fill="#c9b8e8">${esc(chartLabel(last))}</text>
   </svg>`;
 }
 function chartLine(days, key, color, money){
@@ -2594,9 +2726,9 @@ function chartsRangeHtml(active){
 }
 function dashboardChartsHtml(c){
   if(!c || !Array.isArray(c.days) || c.days.length === 0){
-    return dashSection("charts", t("chartsH"), "⚠️",
+    return dashSection("charts", t("chartsH"), "Check",
       chartsRangeHtml(chartsRange) +
-      `<p class="muted small">⚠️ ${t("chartsSqlMissing")}</p>`);
+      `<p class="muted small">${t("chartsSqlMissing")}</p>`);
   }
   const days = c.days;
   const activeRange = c._legacyRange ? "month"
@@ -2683,7 +2815,7 @@ function dashboardChartsHtml(c){
     `${t("chartNewUsers")}: ${sum("new_users")} · ${t("chartMatches")}: ${sum("matches")}`,
     chartsRangeHtml(activeRange) +
     (c._legacyRange
-      ? `<p class="muted small">⚠️ ${t("chartsRangeSqlMissing")}</p>` : "") +
+      ? `<p class="muted small">${t("chartsRangeSqlMissing")}</p>` : "") +
     `<p class="muted small">${t("chartsNote", {range: rangeNote})}</p>
     <div class="chart-grid">${cards.join("")}</div>`);
 }
@@ -2715,7 +2847,7 @@ function userLink(u){
   return label;
 }
 function todayHtml(o){
-  if(!o) return dashSection("today", "Today", "⚠️",
+  if(!o) return dashSection("today", "Today", "Check",
     `<p class="muted small">Run backend-admin-insights.sql in the Supabase SQL Editor, then this section will work.</p>`);
   const p = o.pending || {};
   const revenue = (o.premium_revenue_today_inr ?? null) === null
@@ -2757,7 +2889,7 @@ function todayHtml(o){
   ])}</div>`;
 }
 function liveHtml(l){
-  if(!l) return dashSection("live", "Live now", "⚠️",
+  if(!l) return dashSection("live", "Live now", "Check",
     `<p class="muted small">Run backend-admin-insights.sql in the Supabase SQL Editor.</p>`);
   return dashSection("live", "Live now",
     `${numFmt(l.online_15m)} online · ${numFmt(l.matches_last_hour)} matches this hour`,
@@ -2775,7 +2907,7 @@ function liveHtml(l){
       <button class="ghost" onclick="loadDash()">Refresh</button></p>`);
 }
 function financeHtml(f, b){
-  if(!f) return dashSection("money", "Money record", "⚠️",
+  if(!f) return dashSection("money", "Money record", "Check",
     `<p class="muted small">Run backend-admin-insights.sql in the Supabase SQL Editor.</p>`);
   const t = f.totals || {};
   const daily = (f.daily || []).filter(d =>
@@ -2831,7 +2963,7 @@ async function savePlayFee(){
   msg("Play fee estimate setting saved."); loadDash();
 }
 function refundsHtml(r){
-  if(!r) return dashSection("refunds", "Refunds", "⚠️",
+  if(!r) return dashSection("refunds", "Refunds", "Check",
     `<p class="muted small">Run backend-admin-insights.sql in the Supabase SQL Editor.</p>`);
   const sm = r.summary || {};
   const statusOptions = ["requested","approved","play_pending","refunded","rejected"];
@@ -2884,8 +3016,8 @@ async function loadDuplicatePurchases(){
   let data;
   try{ data = await rpc("admin_duplicate_purchases", {p_limit:100}); }
   catch(e){
-    if(summary) summary.textContent = "⚠️";
-    box.innerHTML = `<p class="muted small">⚠️ Duplicate purchases will
+    if(summary) summary.textContent = "Check";
+    box.innerHTML = `<p class="muted small">Duplicate purchases will
       come from the backend — run the security patch SQL first, then
       this section will work.</p>
       <p class="muted small">${esc(e.message || "")}</p>`;
@@ -2947,12 +3079,12 @@ async function updateRefundCase(caseId){
   msg("Refund case updated."); loadDash();
 }
 function riskHtml(rows){
-  if(!rows) return dashSection("risk", "Risky users", "⚠️",
+  if(!rows) return dashSection("risk", "Risky users", "Check",
     `<p class="muted small">Run backend-admin-insights.sql in the Supabase SQL Editor.</p>`);
   const body = rows.length ? `<table><tr><th>User</th><th>Risk</th><th>Reports</th><th>Signals</th></tr>`
     + rows.map(r => `<tr><td>${userLink(r)}
         <div class="muted small">${genderWord(r.gender)} · ${esc(r.city || "")}
-        ${r.is_verified ? " · ✓ Verified" : ""}${r.is_banned ? " · Banned" : ""}</div></td>
+        ${r.is_verified ? " ·. Verified" : ""}${r.is_banned ? " · Banned" : ""}</div></td>
       <td><b>${esc(r.risk_score)}</b><div class="muted small">${esc(r.risk_level)}</div></td>
       <td>${numFmt(r.reports_total)}<div class="muted small">
         ${numFmt(r.open_reports)} open · ${numFmt(r.distinct_reporters)} people</div></td>
@@ -2966,7 +3098,7 @@ function riskHtml(rows){
     `<p class="muted small">Score uses open reports, different reporters, money/scam signals, past warnings and blocks. It is a checking list, not an automatic ban.</p>` + body);
 }
 function fakeHtml(f){
-  if(!f) return dashSection("fake", "Fake profile alerts", "⚠️",
+  if(!f) return dashSection("fake", "Fake profile alerts", "Check",
     `<p class="muted small">Run backend-admin-insights.sql in the Supabase SQL Editor.</p>`);
   const group = (title, groups, extra) => `<h3>${esc(title)} (${(groups || []).length})</h3>`
     + ((groups || []).length ? (groups || []).map(g => `<div class="card" style="margin:8px 0">
@@ -2992,7 +3124,7 @@ function fakeHtml(f){
         g => g.signal || ""));
 }
 function retentionHtml(r){
-  if(!r) return dashSection("retention", "Retention / churn", "⚠️",
+  if(!r) return dashSection("retention", "Retention / churn", "Check",
     `<p class="muted small">Run backend-admin-insights.sql in the Supabase SQL Editor.</p>`);
   const sm = r.summary || {};
   const pct = (a,b) => b ? Math.round(Number(a || 0) * 100 / Number(b)) + "%" : "—";
@@ -3020,7 +3152,7 @@ function retentionHtml(r){
             : `<p class="muted small">No cohort yet.</p>`));
 }
 function campaignsHtml(m){
-  if(!m) return dashSection("campaigns", "Campaigns", "⚠️",
+  if(!m) return dashSection("campaigns", "Campaigns", "Check",
     `<p class="muted small">Run backend-admin-insights.sql in the Supabase SQL Editor.</p>`);
   const rows = (m.campaigns || []).map(c => `<tr>
     <td><b>${esc(c.name)}</b><div class="muted small">${esc(c.channel)} · ${esc(c.code)}
@@ -3086,7 +3218,7 @@ async function saveCampaign(){
   msg("Campaign saved. Share its link from the campaign record."); loadDash();
 }
 function experimentsHtml(x){
-  if(!x) return dashSection("experiments", "A/B Tests", "⚠️",
+  if(!x) return dashSection("experiments", "A/B Tests", "Check",
     `<p class="muted small">Run backend-admin-insights.sql in the Supabase SQL Editor.</p>`);
   const rows = (x.experiments || []).map(e => {
     const a = (e.variants || []).find(v => v.variant === "A") || {};
@@ -3157,7 +3289,7 @@ async function saveExperiment(){
   msg("A/B test saved."); loadDash();
 }
 function subWorkHtml(w){
-  if(!w) return dashSection("sub-work", "Sub-admin work · last 30 days", "⚠️",
+  if(!w) return dashSection("sub-work", "Sub-admin work · last 30 days", "Check",
     `<p class="muted small">Run backend-admin-insights.sql in the Supabase SQL Editor.</p>`);
   const mins = v => v === null || v === undefined ? "—"
     : Number(v) >= 60 ? Math.round(Number(v) / 60) + " hr" : Math.round(Number(v)) + " min";
@@ -3257,11 +3389,11 @@ async function loadAppControl(){
     renderMaintenanceDraft();
     appControlLoaded = true;
     appControlStatus(parsed.on
-      ? "⚠️ Maintenance mode is ON right now."
+      ? "Maintenance mode is ON right now."
       : "Maintenance mode is OFF.");
   }catch(e){
     appControlLoaded = false;
-    appControlStatus("⚠️ App Control backend SQL has not been run yet. "
+    appControlStatus("App Control backend SQL has not been run yet. "
       + "Run that SQL in the Supabase SQL Editor, then open this again.");
   }
 }
@@ -3290,7 +3422,7 @@ async function setAppConfigKey(key, value){
 async function saveAppControl(){
   if(myRole !== "main") return;
   if(!appControlLoaded){
-    appControlStatus("⚠️ Current settings have not loaded yet, so Save is "
+    appControlStatus("Current settings have not loaded yet, so Save is "
       + "blocked. Run the App Control SQL in Supabase, then open this again.");
     loadAppControl();
     return;
@@ -3298,7 +3430,7 @@ async function saveAppControl(){
   const message = $("appControlMaintMsg").value.trim().slice(0, 300);
   const minVersion = $("appControlMinVersion").value.trim();
   if(minVersion && !/^\d+(\.\d+){1,3}$/.test(minVersion)){
-    appControlStatus("⚠️ Minimum app version should look like 0.0.2 "
+    appControlStatus("Minimum app version should look like 0.0.2 "
       + "(numbers and dots only), or stay empty.");
     return;
   }
@@ -3314,11 +3446,11 @@ async function saveAppControl(){
     await setAppConfigKey("min_app_version", minVersion);
     appControlSavedMaintOn = appControlMaintOn;
     appControlStatus(appControlMaintOn
-      ? "Saved ✅ Maintenance mode is ON."
-      : "Saved ✅ Maintenance mode is OFF.");
+      ? "Saved. Maintenance mode is ON."
+      : "Saved. Maintenance mode is OFF.");
     msg("App Control saved.");
   }catch(e){
-    appControlStatus("⚠️ Not saved: " + e.message
+    appControlStatus("Not saved: " + e.message
       + " If the App Control SQL has not been run yet, run it in the "
       + "Supabase SQL Editor, then Save again.");
   }finally{ btn.disabled = false; }
@@ -3397,8 +3529,8 @@ async function loadDash(){
           t("vipDashPaidClaims",{n:v.vip_paid_claims_total ?? 0}) + " · " + t("vipDashToday",{n:inrFmt(v.vip_revenue_today_inr)})) : ""}
         </div>`);
     }else{
-      vipHtml = dashSection("vip-record", t("vipDashH"), "⚠️",
-        `<p class="muted small">⚠️ ${t("vipDashSqlMissing")}</p>`);
+      vipHtml = dashSection("vip-record", t("vipDashH"), "Check",
+        `<p class="muted small">${t("vipDashSqlMissing")}</p>`);
     }
   }
   })();
@@ -3470,7 +3602,7 @@ async function loadDash(){
       ${p?.is_verified ? esc(t("verifiedTag")) : esc(t("notVerifiedTag"))}</div>`;
     const giver = g => !g ? `<span class="muted">${t("giftNotRecorded")}</span>`
       : `<b>${esc(g.name || (g.is_main ? t("mainAdminWord") : t("subAdminWord")))}</b>
-         ${g.category ? `<span class="badge pink">🏷️ ${esc(g.category)}</span>` : ""}
+         ${g.category ? `<span class="badge pink">${esc(g.category)}</span>` : ""}
          ${g.is_main ? `<span class="badge yellow">${t("mainAdminWord")}</span>` : ""}
          <div class="muted small">${esc(displayEmail(g.email))}</div>`;
     try{
@@ -3489,7 +3621,7 @@ async function loadDash(){
         : `<p class="muted small">${myRole === "main" ? t("giftEmpty") : t("giftMineEmpty")}</p>`;
     }catch(e){
       const el = $("giftList");
-      if(el) el.innerHTML = `<p class="muted small">⚠️ ${t("giftSqlMissing")}</p>`;
+      if(el) el.innerHTML = `<p class="muted small">${t("giftSqlMissing")}</p>`;
     }
     try{
       const list = await rpc("admin_referral_list",{p_limit:200});
@@ -3506,7 +3638,7 @@ async function loadDash(){
         : `<p class="muted small">${t("refEmpty")}</p>`;
     }catch(e){
       const el = $("refList");
-      if(el) el.innerHTML = `<p class="muted small">⚠️ ${t("refListSql")}</p>`;
+      if(el) el.innerHTML = `<p class="muted small">${t("refListSql")}</p>`;
     }
     return;
   }
@@ -3623,7 +3755,7 @@ async function openUser(id){
   const accountDays=u.account_created_at
     ? Math.max(0,Math.floor((Date.now()-new Date(u.account_created_at))/86400000)) : null;
   const devicesHtml = !can("device_ban") ? "" : devicesSqlMissing
-    ? `<h3>${t("devicesH",{n:0})}</h3><p class="muted small">⚠️ ${t("devicesSqlMissing")}</p>`
+    ? `<h3>${t("devicesH",{n:0})}</h3><p class="muted small">${t("devicesSqlMissing")}</p>`
     : `<h3>${t("devicesH",{n:(devices||[]).length})}</h3>
     <p class="muted small">${t("devicesNote")}</p>
     ${(devices||[]).length ? `
@@ -3633,7 +3765,7 @@ async function openUser(id){
       <button class="green" onclick="setAllDevicesBan('${aid(u.user_id)}',false)">${t("allDevicesUnbanBtn")}</button>
     </div>
     ${devices.map(d=>`<div class="card" style="margin:8px 0">
-      <b>📱 ${esc(d.device_label||t("deviceUnknown"))}</b>
+      <b>${esc(d.device_label||t("deviceUnknown"))}</b>
       ${d.platform?`<span class="badge">${esc(d.platform)}</span>`:""}
       ${d.is_banned?`<span class="badge red">${t("deviceBannedBadge")}</span>`:""}
       <div class="small muted">${t("deviceFirstSeen")}: ${dt(d.first_seen_at)} ·
@@ -3971,7 +4103,7 @@ async function toggleReportEvidence(id){
   let ev;
   try{ ev = await rpc("admin_report_evidence", {p_report_id:id}); }
   catch(e){
-    box.innerHTML = `<p class="muted small">⚠️ ${esc(e.message)}</p>`;
+    box.innerHTML = `<p class="muted small">${esc(e.message)}</p>`;
     return;
   }
   const paths = (ev.messages || []).map(m => m.photo_path).filter(Boolean);
@@ -4006,7 +4138,7 @@ async function toggleVoiceEvidence(id){
   box.classList.remove("hide");
   if(!canVoiceEvidence()){
     box.innerHTML = `<h3>${t("voiceEvidenceH")}</h3>
-      <p class="muted small">⚠️ ${t("voiceEvidenceNoPerm")}</p>`;
+      <p class="muted small">${t("voiceEvidenceNoPerm")}</p>`;
     return;
   }
   box.innerHTML = `<p class="muted small">${t("voiceEvidenceLoading")}</p>`;
@@ -4014,7 +4146,7 @@ async function toggleVoiceEvidence(id){
   try{ res = await rpc("admin_voice_evidence_list", {p_report_id:id}); }
   catch(e){
     box.innerHTML = `<h3>${t("voiceEvidenceH")}</h3>
-      <p class="muted small">⚠️ ${esc(e.message)}</p>`;
+      <p class="muted small">${esc(e.message)}</p>`;
     return;
   }
   const rows = Array.isArray(res) ? res
@@ -4069,7 +4201,7 @@ async function playVoiceEvidence(evidenceId, btn){
     }
     if(note) note.textContent = t("voiceEvidenceLinkNote");
   }catch(e){
-    if(note) note.textContent = "⚠️ " + e.message;
+    if(note) note.textContent = "" + e.message;
     msg(t("errorPrefix") + e.message);
   }
   if(btn) btn.disabled = false;
@@ -4155,7 +4287,7 @@ async function refreshMessagesBadge(){
 function messagesSqlCard(e, back){
   return `<div class="card"><h2>${t("messagesH",{n:0})}</h2>
     ${back?`<button class="ghost" onclick="loadMessages()">${t("messagesBack")}</button>`:""}
-    <p>⚠️ ${t("messagesSqlMissing")}</p>
+    <p>${t("messagesSqlMissing")}</p>
     <p class="muted small">${esc(e.message||"")}</p></div>`;
 }
 async function loadMessages(){
@@ -4213,7 +4345,7 @@ async function loadMessageThread(userId){
   if(!can("messages")){ $("tab-messages").innerHTML = ""; return; }
   const u = currentMessageUser || {user_id:userId};
   const head = `<button class="ghost" onclick="loadMessages()">${t("messagesBack")}</button>
-    <h2>💬 ${esc(u.display_name || "—")}
+    <h2>${esc(u.display_name || "—")}
       <span class="badge">${esc(bbmCode(u.bbm_code))}</span></h2>
     <p><span class="badge red">${t("messagesNoReply")}</span></p>`;
   $("tab-messages").innerHTML =
@@ -4502,7 +4634,7 @@ async function toggleOfferMenu(event){
   if(!offerMenuItems.length)
     offerMenuItems = [...(can("official") ? [{key:"official", label:esc(t("ooMenu"))}] : []),
                       ...(can("vip") ? [{key:"vip", label:esc(t("vipMenu"))}] : []),
-                      ...(can("offer") ? [{key:"launching", label:"🎉 " + esc(t("offerCard"))},
+                      ...(can("offer") ? [{key:"launching", label:esc(t("offerCard"))},
                                           {key:"welcome", label:esc(t("welcomeMenu"))},
                                           {key:"referral", label:esc(t("refMenu"))}] : [])];
   renderOfferMenu();
@@ -4532,7 +4664,7 @@ function buildOfferMenuItems(data, ref, welcome){
     // Official Offer only with "official", VIP Offers only with "vip".
     ...(can("official") ? [{key:"official", label:esc(t("ooMenu"))}] : []),
     ...(can("vip") ? [{key:"vip", label:esc(t("vipMenu"))}] : []),
-    ...(can("offer") ? [{key:"launching", label:"🎉 " + esc(t("offerCard")),
+    ...(can("offer") ? [{key:"launching", label:esc(t("offerCard")),
      meta: data.offer_active ? "ON" : "OFF"}] : [])];
   if(can("offer")){
     (data.offers || []).forEach(o => items.push({
@@ -4567,7 +4699,7 @@ function welcomeCard(welcome, stats){
   welcomeOfferState = welcome;
   welcomeStatsState = stats;
   if(!welcome) return offerSection(t("welcomeH"),
-    `<p class="muted">⚠️ ${t("welcomeSqlMissing")}</p>`);
+    `<p class="muted">${t("welcomeSqlMissing")}</p>`);
   const active = welcomeOfferActive(welcome) === true;
   const statsHtml = stats ? `
     <h3>${t("welcomeStatsH")}</h3>
@@ -4579,7 +4711,7 @@ function welcomeCard(welcome, stats){
       <tr><td>${t("welcomeRevenue")}</td><td><b>${inr(stats.revenue_inr ?? 0)}</b></td></tr>
     </table>
     <p class="muted small">${t("welcomeRevenueNote")}</p>`
-    : `<p class="muted small">⚠️ ${t("welcomeStatsMissing")}</p>`;
+    : `<p class="muted small">${t("welcomeStatsMissing")}</p>`;
   const days = welcomeDaysValue(welcome);
   return offerSection(
     `🎁 Welcome Offer — ${days} days free Premium for verified girls ${active?`<span class="badge yellow">ON</span>`:`<span class="badge red">OFF</span>`}`, `
@@ -4626,7 +4758,7 @@ function referralCard(ref){
   if(!can("offer")) return "";
   referralState = ref;
   if(!ref) return offerSection(t("refH"),
-    `<p class="muted">⚠️ ${t("refSqlMissing")}</p>`);
+    `<p class="muted">${t("refSqlMissing")}</p>`);
   return offerSection(
     `${t("refH")} ${ref.active?`<span class="badge yellow">ON</span>`:`<span class="badge red">OFF</span>`}`, `
     <p>${ref.active?t("refNowOn"):t("refNowOff")}</p>
@@ -4779,7 +4911,7 @@ async function officialSection(){
   const head = `<p class="muted">${t("ooDesc")}</p>
     <p><span class="badge red">${t("ooNoReply")}</span></p>`;
   if(!Array.isArray(list))
-    return offerSection(t("ooH"), head + `<p class="muted">⚠️ ${t("ooSqlMissing")}</p>`);
+    return offerSection(t("ooH"), head + `<p class="muted">${t("ooSqlMissing")}</p>`);
   officialOffersById = Object.fromEntries(list.map(o => [o.id, o]));
   ooPhotoFile = null; ooAnimFile = null; ooAnimFormat = null; ooAnimData = null;
   ooPhotoUrls = await signed("official-media",
@@ -5027,7 +5159,7 @@ async function vipSection(){
   const now = new Date(), week = new Date(now.getTime() + 7*24*60*60*1000);
   const form = offerSection(t("vipH"), `
     <p class="muted">${t("vipDesc")}</p>
-    ${sqlMissing ? `<p class="muted">⚠️ ${t("vipSqlMissing")}</p>` : ""}
+    ${sqlMissing ? `<p class="muted">${t("vipSqlMissing")}</p>` : ""}
     <h3>${t("vipOneH")}</h3>
     <p class="muted small">${t("vipOneNote")}</p>
     <div class="row">
@@ -5104,7 +5236,7 @@ async function vipSection(){
     <p class="muted small">${t("vipClaimDayNote")}</p>
     <button id="vip-send-btn" class="green" onclick="createVipOffer()">${t("vipSendBtn")}</button>`);
   const statsCard = offerSection(t("vipStatsH"),
-    stats === null ? `<p class="muted">⚠️ ${t("vipSqlMissing")}</p>`
+    stats === null ? `<p class="muted">${t("vipSqlMissing")}</p>`
     : stats.length ? `<table><tr><th>${t("vipThOffer")}</th><th>${t("vipThPrice")}</th>
         <th>${t("vipThDays")}</th><th>${t("vipThSent")}</th><th>${t("vipThClaimed")}</th>
         <th>${t("vipThWhen")}</th></tr>` +
@@ -5148,7 +5280,7 @@ async function vipSection(){
     </div>`);
   const usersCard = offerSection(
     t("vipUsersH",{n: vipUsers ? vipUsers.length : 0}),
-    vipUsers === null ? `<p class="muted">⚠️ ${t("vipSqlMissing")}</p>`
+    vipUsers === null ? `<p class="muted">${t("vipSqlMissing")}</p>`
     : vipUsers.length ? `<table><tr><th>${t("vipThUser")}</th><th>${t("vipThCity")}</th>
         <th>${t("vipThSince")}</th><th>${t("vipThUntil")}</th><th>${t("vipThAction")}</th></tr>` +
       vipUsers.map(u => {
@@ -5356,7 +5488,7 @@ async function loadOffer(){
     offerMenuItems = [
       ...(can("official") ? [{key:"official", label:esc(t("ooMenu"))}] : []),
       ...(can("vip") ? [{key:"vip", label:esc(t("vipMenu"))}] : []),
-      ...(can("offer") ? [{key:"launching", label:"🎉 " + esc(t("offerCard")),
+      ...(can("offer") ? [{key:"launching", label:esc(t("offerCard")),
        meta: s.offer_active ? "ON" : "OFF"},
       {key:"welcome", label:esc(t("welcomeMenu")),
        meta: welcomeOfferActive(welcome) === null ? ""
@@ -5376,10 +5508,10 @@ async function loadOffer(){
       : selectedOfferKey === "referral"
       ? referralCard(ref)
       : offerSection(
-        `🎉 Launching Offer ${s.offer_active?`<span class="badge yellow">ON</span>`:`<span class="badge red">OFF</span>`}`,
+        `Launching Offer ${s.offer_active?`<span class="badge yellow">ON</span>`:`<span class="badge red">OFF</span>`}`,
         `<p>${s.offer_active?t("offerNowOn"):t("offerNowOff")}</p>
         <p class="muted">${t("offerDesc")}</p>
-        <p class="muted">⚠️ ${t("offerSqlMissing")}</p>
+        <p class="muted">${t("offerSqlMissing")}</p>
         ${onOffSwitch(!!s.offer_active, `setOffer(${!s.offer_active})`)}`);
     return;
   }
@@ -5395,7 +5527,7 @@ async function loadOffer(){
     (offPct(o) ? ` (${offPct(o)})` : "") + ` · ${daysText(o)}`).join("<br>");
   const sections = {};
   if(can("offer")) sections.launching = offerSection(
-    `🎉 Launching Offer ${data.offer_active?`<span class="badge yellow">ON</span>`:`<span class="badge red">OFF</span>`}`,
+    `Launching Offer ${data.offer_active?`<span class="badge yellow">ON</span>`:`<span class="badge red">OFF</span>`}`,
     `<p>${data.offer_active?t("offerNowOn"):t("offerNowOff")}</p>
     <p class="muted">${t("offerDesc")}</p>
     ${summary?`<p>${summary}</p>`:""}
@@ -5514,7 +5646,7 @@ async function loadPush(){
   if(history === null){
     $("tab-push").innerHTML = `<div class="card"><h2>${t("pushH")}</h2>
       <p class="muted">${t("pushNote")}</p>
-      <p class="muted">⚠️ ${t("pushSqlMissing")}</p></div>`;
+      <p class="muted">${t("pushSqlMissing")}</p></div>`;
     return;
   }
   pushPreviewData = null;
@@ -5698,7 +5830,7 @@ function renderSubAdminDetail(id, scroll){
   box.innerHTML = `<div class="card">
     <div class="row" style="justify-content:space-between;align-items:flex-start">
       <h2 style="margin:0"><b id="sub-${aid(r.user_id)}-titleName">${esc(nm || r.email)}</b>
-      ${subCatReady ? `<span id="sub-${aid(r.user_id)}-tagBadge" class="badge pink${cat ? "" : " hide"}">🏷️ ${esc(cat)}</span>` : ""}
+      ${subCatReady ? `<span id="sub-${aid(r.user_id)}-tagBadge" class="badge pink${cat ? "" : " hide"}">${esc(cat)}</span>` : ""}
       <span class="badge ${r.status==="active"?"yellow":"red"}">${r.status==="active"?t("subActive"):t("subBlocked")}</span></h2>
       <button class="ghost" onclick="closeSubAdminDetail()">${t("subCloseDetail")}</button>
     </div>
@@ -5711,7 +5843,7 @@ function renderSubAdminDetail(id, scroll){
     </div>
     <table>
       <tr><td>${t("subNameL")}</td><td>${esc(nm || "—")}</td></tr>
-      <tr><td>${t("subCatL")}</td><td>${cat ? "🏷️ " + esc(cat) : "—"}</td></tr>
+      <tr><td>${t("subCatL")}</td><td>${cat ? "" + esc(cat) : "—"}</td></tr>
       <tr><td>Email</td><td>${esc(r.email)}</td></tr>
       <tr><td>${t("subCreatedAt")}</td><td>${dt(r.created_at)}</td></tr>
       <tr><td>${t("lastLoginWord")}</td><td>${dt(r.last_sign_in_at)}</td></tr>
@@ -5765,7 +5897,7 @@ async function loadSubAdminActions(r){
   if(!box) return;
   let rows;
   try{ rows = await rpc("admin_action_log",{p_limit:500}); }
-  catch(e){ box.innerHTML = `<p class="muted small">⚠️ ${t("subActionsFail")}</p>`; return; }
+  catch(e){ box.innerHTML = `<p class="muted small">${t("subActionsFail")}</p>`; return; }
   if(openSubId !== r.user_id) return; // detail closed/changed meanwhile
   const mine = (rows||[]).filter(x=>
     String(x.admin_email||"").trim().toLowerCase() ===
@@ -5783,7 +5915,7 @@ async function loadSubAdmins(){
   if(rows === null){
     $("tab-subadmins").innerHTML = `<div class="card"><h2>${t("subAdminsH")}</h2>
       <p class="muted">${t("subAdminsNote")}</p>
-      <p class="muted">⚠️ ${t("subSqlMissing")}</p></div>`;
+      <p class="muted">${t("subSqlMissing")}</p></div>`;
     return;
   }
   // If the name/category SQL has not been run, rows will not have
@@ -5811,7 +5943,7 @@ async function loadSubAdmins(){
       ${catReady ? catControls("newsub","") : ""}
     </div>
     ${catReady ? `<p class="muted small">${t("subCatNote")}</p>` : ""}
-    ${!nameReady || !catReady ? `<p class="muted small">⚠️ ${t("subCatSqlMissing")}</p>` : ""}
+    ${!nameReady || !catReady ? `<p class="muted small">${t("subCatSqlMissing")}</p>` : ""}
     <p class="muted small">${t("subPermsL")}</p>
     ${permChecks("newsub", null)}
     <button class="green" onclick="createSubAdmin()">${t("subCreateBtn")}</button>
@@ -5828,7 +5960,7 @@ async function loadSubAdmins(){
         const on = PERMS.filter(k=>r.permissions && r.permissions[k] === true);
         return `<tr class="click" onclick="openSubAdmin('${aid(r.user_id)}')">
         <td><b id="sub-${aid(r.user_id)}-listName">${esc(nm || r.email)}</b>
-          ${catReady ? `<span id="sub-${aid(r.user_id)}-listTag" class="badge pink${cat ? "" : " hide"}">🏷️ ${esc(cat)}</span>` : ""}</td>
+          ${catReady ? `<span id="sub-${aid(r.user_id)}-listTag" class="badge pink${cat ? "" : " hide"}">${esc(cat)}</span>` : ""}</td>
         <td class="small">${esc(r.email)}</td>
         <td class="small"><b>${t("subPermCount",{n:on.length,total:PERMS.length})}</b>
           <div class="muted small">${on.length ? on.map(k=>t("perm_"+k)).join(", ") : t("subPermNone")}</div></td>
@@ -5932,7 +6064,7 @@ async function saveSubName(id, fromBlur){
   if(!name){
     // An empty name is never saved. While typing just warn; on blur
     // put the old name back.
-    subAutoStatus(id, "name", "⚠️ " + t("subNameEmpty"), true);
+    subAutoStatus(id, "name", "" + t("subNameEmpty"), true);
     if(fromBlur) el.value = saved;
     return;
   }
@@ -5942,7 +6074,7 @@ async function saveSubName(id, fromBlur){
     await rpc("admin_set_sub_admin_name",{p_user_id:id, p_name:name});
   }catch(e){
     el.value = saved;
-    subAutoStatus(id, "name", "⚠️ " + t("subNameFail"), true);
+    subAutoStatus(id, "name", "" + t("subNameFail"), true);
     msg(t("errorPrefix") + e.message + "\n\n" + t("subNameFail")); return;
   }
   el.dataset.saved = name;
@@ -5994,7 +6126,7 @@ async function saveSubCategory(id, fromBlur){
   if(cat === undefined){
     // "Write your own tag" chosen but the box is still empty: warn
     // under the dropdown and wait for typing; nothing is saved yet.
-    subAutoStatus(id, "cat", "⚠️ " + t("subCatEmptyCustom"), true);
+    subAutoStatus(id, "cat", "" + t("subCatEmptyCustom"), true);
     if(fromBlur) restoreSubCategory(id, saved);
     return;
   }
@@ -6004,18 +6136,18 @@ async function saveSubCategory(id, fromBlur){
     await rpc("admin_set_sub_admin_category",{p_user_id:id, p_category:cat});
   }catch(e){
     restoreSubCategory(id, saved);
-    subAutoStatus(id, "cat", "⚠️ " + t("subCatFail"), true);
+    subAutoStatus(id, "cat", "" + t("subCatFail"), true);
     msg(t("errorPrefix") + e.message + "\n\n" + t("subCatFail")); return;
   }
   sel.dataset.saved = cat || "";
   const badge = $("sub-"+aid(id)+"-tagBadge");
   if(badge){
-    badge.textContent = cat ? "🏷️ " + cat : "";
+    badge.textContent = cat ? "" + cat : "";
     badge.classList.toggle("hide", !cat);
   }
   const listTag = $("sub-"+aid(id)+"-listTag");
   if(listTag){
-    listTag.textContent = cat ? "🏷️ " + cat : "";
+    listTag.textContent = cat ? "" + cat : "";
     listTag.classList.toggle("hide", !cat);
   }
   const cached = subAdminRows.find(x=>x.user_id===id);
@@ -6050,13 +6182,13 @@ async function refreshSecurityBadge(){
 async function loadAboutSecurity(){
   if(myRole !== "main") return;
   const box = $("tab-about-security");
-  box.innerHTML = `<div class="card"><h2>🔐 Security</h2>
+  box.innerHTML = `<div class="card"><h2>Security</h2>
     <p class="muted">Loading…</p></div>`;
   let page;
   try{ page = await rpc("admin_security_page"); }
   catch(e){
-    box.innerHTML = `<div class="card"><h2>🔐 Security</h2>
-      <p>⚠️ The security list will come from the backend — run the
+    box.innerHTML = `<div class="card"><h2>Security</h2>
+      <p>The security list will come from the backend — run the
       security patch SQL first, then this page will work.</p>
       <p class="muted small">${esc(e.message || "")}</p></div>`;
     return;
@@ -6064,8 +6196,8 @@ async function loadAboutSecurity(){
   const cats = (Array.isArray(page) ? page : [])
     .filter(c => Array.isArray(c) && Array.isArray(c[1]));
   if(!cats.length){
-    box.innerHTML = `<div class="card"><h2>🔐 Security</h2>
-      <p>⚠️ The security list will come from the backend — run the
+    box.innerHTML = `<div class="card"><h2>Security</h2>
+      <p>The security list will come from the backend — run the
       security patch SQL first, then this page will work.</p></div>`;
     return;
   }
@@ -6073,7 +6205,7 @@ async function loadAboutSecurity(){
   const clsOk = cls => ["live","apk","sql","launch"].includes(cls)
     ? cls : "sql";
   box.innerHTML = `<div class="card">
-    <h2>🔐 Security</h2>
+    <h2>Security</h2>
     <p class="muted small">Every security feature added so far — ${total} in total.
     Status is honest: pending work is never shown as live. Main Admin only.</p>
     ${cats.map(([cat,rows],i)=>`<details class="sec-cat"${i===0?" open":""}>
@@ -6097,7 +6229,7 @@ async function loadSecurity(){
   catch(e){
     $("tab-security").innerHTML = `<div class="card">
       <h2>Security Alerts</h2>
-      <p>⚠️ First run backend-final-fix.sql in the Supabase SQL Editor, then this section will work.</p>
+      <p>First run backend-final-fix.sql in the Supabase SQL Editor, then this section will work.</p>
       <p class="muted small">${esc(e.message||"")}</p></div>`;
     return;
   }
@@ -6295,7 +6427,7 @@ function logCardHtml(r, showWho){
   const who = showWho
     ? `<div class="muted small log-who">By ` +
       (nm ? `<b>${esc(nm)}</b>` : esc(displayEmail(r.admin_email))) +
-      (cat ? ` <span class="badge pink">🏷️ ${esc(cat)}</span>` : "") +
+      (cat ? ` <span class="badge pink">${esc(cat)}</span>` : "") +
       (nm && r.admin_email
         ? ` · ${esc(displayEmail(r.admin_email))}` : "") + `</div>`
     : "";
@@ -6360,7 +6492,7 @@ async function doReset(){
     history.replaceState(null, "", location.pathname);
     // New password = every old session (all devices) is signed out.
     try{ sessionStorage.setItem("bbmLoginMsg",
-      "Password changed ✅ For safety, every device was signed out. " +
+      "Password changed. For safety, every device was signed out. " +
       "Please log in again with the new password."); }catch(e){}
     try{ await sb.auth.signOut({scope:"global"}); }catch(e){}
     location.reload();
@@ -6394,7 +6526,7 @@ async function doChangePassword(){
     // New password = every old session (all devices) is signed out,
     // including this one — the admin logs in again with the new one.
     try{ sessionStorage.setItem("bbmLoginMsg",
-      "Password changed ✅ For safety, every device was signed out. " +
+      "Password changed. For safety, every device was signed out. " +
       "Please log in again with the new password."); }catch(e){}
     try{ await sb.auth.signOut({scope:"global"}); }catch(e){}
     location.reload();
@@ -6451,7 +6583,7 @@ if(isRecovery){
     logout:'<path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4"/><path d="M15 8l4 4-4 4M19 12H9"/>'
   };
   const icon = k => '<svg viewBox="0 0 24 24" fill="none" ' +
-    'stroke="currentColor" stroke-width="1.9" stroke-linecap="round" ' +
+    'stroke="currentColor" stroke-width="1.5" stroke-linecap="round" ' +
     'stroke-linejoin="round" aria-hidden="true">' + I[k] + '</svg>';
   const BADGE = {verify:"verifyPendingBadge", reports:"reportsPendingBadge",
     photos:"photosPendingBadge", messages:"messagesUnreadBadge",
