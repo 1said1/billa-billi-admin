@@ -60,15 +60,32 @@ p{margin:0}
 /* ---------- hero ---------- */
 .hero{padding:72px 0 56px;position:relative}
 h1 .w{display:inline-block;will-change:transform}
-/* hero story animation overlay: billa cat + heart, never blocks taps/scroll */
-.hero-anim{position:absolute;inset:0;z-index:6;pointer-events:none}
-.hero-cat{position:absolute;left:0;top:0;width:clamp(84px,10vw,118px);opacity:0;
-  will-change:transform,opacity;filter:drop-shadow(0 14px 22px rgba(0,0,0,.45))}
+/* hero story animation overlay: 3D-feel billa + heart.
+   Layered gradients/shading (fur, glossy eyes/nose), CSS 3D
+   perspective, spring easings, soft contact shadows. No heavy
+   library: the whole effect is a few KB of CSS/SVG/JS, so weak
+   phones stay smooth. Never blocks taps or scroll. */
+.hero{perspective:1200px}
+h1 .w{transform-style:preserve-3d;backface-visibility:hidden}
+.hero-animating h1 .w-billi{text-shadow:1px 1px 0 rgba(120,53,15,.55),2px 2px 0 rgba(120,53,15,.4),3px 3px 0 rgba(120,53,15,.28),4px 5px 10px rgba(0,0,0,.45)}
+.hero-animating h1 .w-match{text-shadow:1px 1px 0 rgba(131,24,67,.6),2px 2px 0 rgba(131,24,67,.45),3px 3px 0 rgba(131,24,67,.3),4px 5px 12px rgba(0,0,0,.45)}
+.hero-anim{position:absolute;inset:0;z-index:6;pointer-events:none;transform-style:preserve-3d}
+.hero-cat{position:absolute;left:0;top:0;width:clamp(96px,11vw,134px);opacity:0;
+  will-change:transform,opacity,filter;transform-style:preserve-3d;
+  filter:drop-shadow(0 18px 20px rgba(0,0,0,.5)) drop-shadow(0 4px 6px rgba(0,0,0,.35))}
 .hero-cat svg{display:block;width:100%;height:auto;overflow:visible}
 .hero-cat .cat-head{transform-box:fill-box;transform-origin:50% 88%}
 .hero-cat .cat-tail{transform-box:fill-box;transform-origin:8% 92%}
+.hero-cat .cat-body{transform-box:fill-box;transform-origin:50% 92%}
+.hero-cat .eye-pupils{transform-box:fill-box;transform-origin:50% 50%}
+.hero-cat .eyelid{transform-box:fill-box;transform-origin:50% 0%}
+.hero-cat .ear-l{transform-box:fill-box;transform-origin:78% 92%}
+.hero-cat .ear-r{transform-box:fill-box;transform-origin:22% 92%}
+.hero-cat .cat-nose{transform-box:fill-box;transform-origin:50% 50%}
+.hero-cat .paw-l{transform-box:fill-box;transform-origin:82% 12%}
+.hero-cat .paw-r{transform-box:fill-box;transform-origin:18% 12%}
 .hero-heart{position:absolute;left:0;top:0;width:54px;opacity:0;will-change:transform,opacity;
-  filter:drop-shadow(0 8px 16px rgba(225,29,72,.5))}
+  filter:drop-shadow(0 0 14px rgba(225,29,72,.75)) drop-shadow(0 10px 16px rgba(225,29,72,.45))}
 .hero-heart svg{display:block;width:100%;height:auto;overflow:visible}
 @media (prefers-reduced-motion:reduce){.hero-anim{display:none}}
 .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
@@ -474,32 +491,78 @@ footer{margin-top:80px;border-top:1px solid var(--line);padding:40px 0 48px;back
     </div>
     <!-- billa story animation actors (JS moves them; title ends clean) -->
     <div class="hero-anim" aria-hidden="true">
-      <div class="hero-heart" id="heroHeart"><svg viewBox="0 0 100 92"><path d="M50 84 C20 62 6 44 6 27 C6 12 17 4 29 4 C39 4 47 10 50 18 C53 10 61 4 71 4 C83 4 94 12 94 27 C94 44 80 62 50 84Z" fill="#e11d48"/></svg></div>
+      <div class="hero-heart" id="heroHeart"><svg viewBox="0 0 100 92"><defs><radialGradient id="heartG" cx="35%" cy="28%" r="80%"><stop offset="0%" stop-color="#fb7185"/><stop offset="45%" stop-color="#e11d48"/><stop offset="100%" stop-color="#9f1239"/></radialGradient></defs><path d="M50 84 C20 62 6 44 6 27 C6 12 17 4 29 4 C39 4 47 10 50 18 C53 10 61 4 71 4 C83 4 94 12 94 27 C94 44 80 62 50 84Z" fill="url(#heartG)"/><ellipse cx="32" cy="24" rx="11" ry="7" fill="rgba(255,255,255,.55)" transform="rotate(-24 32 24)"/></svg></div>
       <div class="hero-cat" id="heroCat">
-        <svg viewBox="0 0 160 152">
-          <g class="cat-tail"><path d="M112 118 q40 4 38 -30 q-1 -18 -16 -22" fill="none" stroke="#f59e0b" stroke-width="13" stroke-linecap="round"/><path d="M134 66 q10 2 16 10" fill="none" stroke="#d97706" stroke-width="13" stroke-linecap="round"/></g>
-          <ellipse cx="80" cy="116" rx="40" ry="30" fill="#f59e0b"/>
-          <ellipse cx="80" cy="124" rx="24" ry="19" fill="#fef3c7"/>
-          <ellipse cx="52" cy="143" rx="15" ry="8" fill="#f59e0b"/>
-          <ellipse cx="108" cy="143" rx="15" ry="8" fill="#f59e0b"/>
-          <path d="M46 108 q-16 8 -12 24" fill="none" stroke="#f59e0b" stroke-width="13" stroke-linecap="round"/>
-          <path d="M114 104 q18 -8 16 -28" fill="none" stroke="#f59e0b" stroke-width="13" stroke-linecap="round"/>
-          <circle cx="130" cy="72" r="10" fill="#fbbf24"/>
+        <svg viewBox="0 0 180 172">
+          <defs>
+            <radialGradient id="furG" cx="42%" cy="30%" r="78%">
+              <stop offset="0%" stop-color="#ffe9a8"/><stop offset="42%" stop-color="#fcd34d"/>
+              <stop offset="78%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/>
+            </radialGradient>
+            <radialGradient id="bellyG" cx="50%" cy="32%" r="75%">
+              <stop offset="0%" stop-color="#fffbeb"/><stop offset="70%" stop-color="#fef3c7"/><stop offset="100%" stop-color="#fde68a"/>
+            </radialGradient>
+            <radialGradient id="irisG" cx="42%" cy="36%" r="72%">
+              <stop offset="0%" stop-color="#a7f3d0"/><stop offset="45%" stop-color="#10b981"/><stop offset="100%" stop-color="#065f46"/>
+            </radialGradient>
+            <radialGradient id="noseG" cx="38%" cy="28%" r="80%">
+              <stop offset="0%" stop-color="#fda4af"/><stop offset="55%" stop-color="#ff4fa3"/><stop offset="100%" stop-color="#be185d"/>
+            </radialGradient>
+            <linearGradient id="earG" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fbcfe8"/><stop offset="100%" stop-color="#f472b6"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="90" cy="164" rx="46" ry="7" fill="rgba(0,0,0,.35)"/>
+          <g class="cat-tail">
+            <path d="M128 132 q46 2 44 -38 q-1 -22 -20 -28" fill="none" stroke="url(#furG)" stroke-width="17" stroke-linecap="round"/>
+            <path d="M152 68 q12 3 19 13" fill="none" stroke="#d97706" stroke-width="17" stroke-linecap="round"/>
+            <path d="M163 92 q6 8 5 16" fill="none" stroke="#fef3c7" stroke-width="15" stroke-linecap="round"/>
+          </g>
+          <g class="cat-body">
+            <path d="M52 104 q-8 34 10 50 q28 12 56 0 q18 -16 10 -50 q-38 -16 -76 0Z" fill="url(#furG)"/>
+            <ellipse cx="90" cy="132" rx="27" ry="23" fill="url(#bellyG)"/>
+            <ellipse cx="58" cy="158" rx="17" ry="9" fill="url(#furG)"/>
+            <ellipse cx="122" cy="158" rx="17" ry="9" fill="url(#furG)"/>
+            <path d="M52 154 v7 M63 154 v7 M117 154 v7 M128 154 v7" stroke="#b45309" stroke-width="2.4" stroke-linecap="round"/>
+          </g>
+          <g class="paw-l">
+            <path d="M58 116 q-20 10 -16 30" fill="none" stroke="url(#furG)" stroke-width="16" stroke-linecap="round"/>
+            <circle cx="42" cy="149" r="11" fill="#fcd34d"/>
+            <circle cx="42" cy="151" r="4.6" fill="#f9a8d4"/><circle cx="34" cy="144" r="2.6" fill="#f9a8d4"/><circle cx="42" cy="141" r="2.6" fill="#f9a8d4"/><circle cx="50" cy="144" r="2.6" fill="#f9a8d4"/>
+          </g>
+          <g class="paw-r">
+            <path d="M122 116 q20 10 16 30" fill="none" stroke="url(#furG)" stroke-width="16" stroke-linecap="round"/>
+            <circle cx="138" cy="149" r="11" fill="#fcd34d"/>
+            <circle cx="138" cy="151" r="4.6" fill="#f9a8d4"/><circle cx="130" cy="144" r="2.6" fill="#f9a8d4"/><circle cx="138" cy="141" r="2.6" fill="#f9a8d4"/><circle cx="146" cy="144" r="2.6" fill="#f9a8d4"/>
+          </g>
           <g class="cat-head">
-            <path d="M36 42 L46 6 L72 30 Z" fill="#f59e0b"/>
-            <path d="M88 30 L114 6 L124 42 Z" fill="#f59e0b"/>
-            <path d="M44 36 L50 17 L64 29 Z" fill="#ffb3d4"/>
-            <path d="M96 29 L110 17 L116 36 Z" fill="#ffb3d4"/>
-            <ellipse cx="80" cy="60" rx="54" ry="47" fill="#fbbf24"/>
-            <path d="M58 22 q4 10 1 18 M80 18 q4 10 1 18" stroke="#d97706" stroke-width="5.5" fill="none" stroke-linecap="round"/>
-            <rect x="30" y="44" width="42" height="28" rx="10" fill="#1f1230"/>
-            <rect x="88" y="44" width="42" height="28" rx="10" fill="#1f1230"/>
-            <rect x="68" y="52" width="24" height="7" rx="3.5" fill="#1f1230"/>
-            <path d="M38 50 l14 16 M96 50 l14 16" stroke="rgba(255,255,255,.35)" stroke-width="5" stroke-linecap="round"/>
-            <ellipse cx="80" cy="90" rx="23" ry="16" fill="#fef3c7"/>
-            <path d="M73 83 q7 -5 14 0 q-2 8 -7 8 q-5 0 -7 -8" fill="#ff4fa3"/>
-            <path d="M80 91 q0 8 -9 8 M80 91 q0 8 9 8" stroke="#7c4a12" stroke-width="3" fill="none" stroke-linecap="round"/>
-            <path d="M28 82 h-20 M30 92 l-19 6 M132 82 h20 M130 92 l19 6" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".85"/>
+            <g class="ear-l"><path d="M42 46 L52 4 L84 32 Z" fill="url(#furG)"/><path d="M52 38 L58 16 L74 30 Z" fill="url(#earG)"/><path d="M56 34 q4 -10 2 -16" stroke="#fff7ed" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+            <g class="ear-r"><path d="M96 32 L128 4 L138 46 Z" fill="url(#furG)"/><path d="M106 30 L122 16 L128 38 Z" fill="url(#earG)"/><path d="M124 34 q-4 -10 -2 -16" stroke="#fff7ed" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+            <path d="M90 18 q10 -4 18 3 l7 -3 -1 9 q12 5 15 16 l8 1 -5 8 q8 10 4 21 l7 5 -8 5 q2 12 -6 19 l4 8 -10 -1 q-6 10 -18 11 l-1 9 -8 -5 q-11 4 -22 0 l-8 5 -1 -9 q-12 -1 -18 -11 l-10 1 4 -8 q-8 -7 -6 -19 l-8 -5 7 -5 q-4 -11 4 -21 l-5 -8 8 -1 q3 -11 15 -16 l-1 -9 7 3 q8 -7 18 -3Z" fill="url(#furG)"/>
+            <ellipse cx="66" cy="40" rx="26" ry="15" fill="rgba(255,255,255,.28)"/>
+            <path d="M66 24 q4 11 1 20 M90 20 q4 11 1 20 M114 24 q-4 11 -1 20" stroke="#d97706" stroke-width="6" fill="none" stroke-linecap="round" opacity=".8"/>
+            <ellipse cx="48" cy="84" rx="12" ry="8" fill="#fda4af" opacity=".45"/>
+            <ellipse cx="132" cy="84" rx="12" ry="8" fill="#fda4af" opacity=".45"/>
+            <g>
+              <ellipse cx="64" cy="62" rx="15" ry="17" fill="#fffbeb"/>
+              <ellipse cx="116" cy="62" rx="15" ry="17" fill="#fffbeb"/>
+              <g class="eye-pupils">
+                <circle cx="64" cy="63" r="10.5" fill="url(#irisG)"/>
+                <circle cx="116" cy="63" r="10.5" fill="url(#irisG)"/>
+                <ellipse cx="64" cy="63" rx="4.2" ry="8.6" fill="#111827"/>
+                <ellipse cx="116" cy="63" rx="4.2" ry="8.6" fill="#111827"/>
+                <circle cx="60" cy="57" r="3.4" fill="#fff"/><circle cx="112" cy="57" r="3.4" fill="#fff"/>
+                <circle cx="68" cy="68" r="1.7" fill="rgba(255,255,255,.9)"/><circle cx="120" cy="68" r="1.7" fill="rgba(255,255,255,.9)"/>
+              </g>
+              <path class="eyelid" d="M48 58 q16 -18 32 0 l0 -14 l-32 0Z" fill="#f59e0b" transform="scale(1,0)"/>
+              <path class="eyelid" d="M100 58 q16 -18 32 0 l0 -14 l-32 0Z" fill="#f59e0b" transform="scale(1,0)"/>
+              <path d="M49 54 q15 -13 30 0 M101 54 q15 -13 30 0" stroke="#92400e" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+            </g>
+            <ellipse cx="90" cy="96" rx="27" ry="19" fill="url(#bellyG)"/>
+            <g class="cat-nose"><path d="M81 88 q9 -6 18 0 q-3 10 -9 10 q-6 0 -9 -10" fill="url(#noseG)"/><ellipse cx="86" cy="89" rx="3.6" ry="2" fill="rgba(255,255,255,.75)" transform="rotate(-18 86 89)"/></g>
+            <path d="M90 98 q0 7 -8 8 M90 98 q1 9 12 6" stroke="#7c4a12" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+            <path d="M96 106 q7 5 14 1" stroke="#7c4a12" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <path d="M34 86 H8 M36 96 L12 104 M146 86 h26 M144 96 l24 8" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" opacity=".9"/>
           </g>
         </svg>
       </div>
@@ -930,30 +993,46 @@ footer{margin-top:80px;border-top:1px solid var(--line);padding:40px 0 48px;back
   })();
 
 
-  /* ---------- hero story animation ----------
-     Billa (male cat) pops out of the phone card, looks around
-     for 3-4s, grabs the "Billi" word and runs back into the
-     card. The card vibrates, "Billi" spins out, bumps "Match"
-     and settles in its place. "Match" squeezes, flies up
-     leaving a red heart behind, and lands back in its place.
-     One cycle is ~11s, then the title rests clean for 9s.
-     Positions are measured live, so desktop and mobile both
-     work. Pointer events are off, scroll is never blocked,
-     the phone tilt keeps running underneath. Pauses (and
-     resets to the clean title) off screen / hidden tab. */
+  /* ---------- hero story animation (3D feel, ~10s) ----------
+     Billa pops out of the phone card (card tilts under his
+     weight), looks around 3-4s (eyes first, head follows,
+     blink, ear twitch, nose sniff, breathing, tail), grabs
+     "Billi" with both paws, runs back into the card. Card
+     vibrates/bulges, "Billi" arcs out spinning, bumps "Match",
+     spring-settles. "Match" squeezes, flies up leaving a
+     glowing red heart, arcs back with squash-stretch bounce.
+     Final hold: full title + pulsing heart, exact place.
+     Plays once on load; hover/tap on title or card replays.
+     Layered-gradient SVG + CSS 3D perspective + spring
+     easings (never linear). No library, no sound. Positions
+     measured live, so mobile and desktop both fit, nothing
+     clipped. Pointer events off on the overlay, scroll is
+     never blocked. Reduced motion: no animation at all. */
   (function () {
     var hero = document.querySelector(".hero");
+    var title = hero ? hero.querySelector("h1") : null;
     var billi = document.querySelector(".w-billi");
     var match = document.querySelector(".w-match");
     var card = document.querySelector(".swipe-card");
     var cat = document.getElementById("heroCat");
     var heart = document.getElementById("heroHeart");
-    if (reduced || !hero || !billi || !match || !card || !cat || !heart ||
+    if (reduced || !hero || !title || !billi || !match || !card || !cat || !heart ||
         !Element.prototype.animate) return;
     var head = cat.querySelector(".cat-head");
     var tail = cat.querySelector(".cat-tail");
-    var actors = [cat, heart, billi, match, card, head, tail];
-    var gen = 0, running = false, visible = true, timer = 0;
+    var body = cat.querySelector(".cat-body");
+    var pupils = cat.querySelector(".eye-pupils");
+    var lids = cat.querySelectorAll(".eyelid");
+    var earL = cat.querySelector(".ear-l"), earR = cat.querySelector(".ear-r");
+    var nose = cat.querySelector(".cat-nose");
+    var pawL = cat.querySelector(".paw-l"), pawR = cat.querySelector(".paw-r");
+    var actors = [cat, heart, billi, match, card, head, tail, body, pupils,
+                  earL, earR, nose, pawL, pawR];
+    lids.forEach(function (l) { actors.push(l); });
+    var gen = 0, running = false, visible = true, timer = 0, played = false;
+    var SPRING = "cubic-bezier(.34,1.56,.64,1)";
+    var EASE = "cubic-bezier(.22,.61,.36,1)";
+    var SOFT = "cubic-bezier(.45,.05,.55,.95)";
 
     function rect(el) {
       var r = el.getBoundingClientRect(), h = hero.getBoundingClientRect();
@@ -967,193 +1046,288 @@ footer{margin-top:80px;border-top:1px solid var(--line);padding:40px 0 48px;back
       actors.forEach(function (el) {
         if (!el) return;
         el.getAnimations().forEach(function (a) { a.cancel(); });
-        el.style.transform = ""; el.style.opacity = "";
+        el.style.transform = ""; el.style.opacity = ""; el.style.filter = "";
       });
+      hero.classList.remove("hero-animating");
     }
     function stop() { gen++; running = false; clearTimeout(timer); reset(); }
-    function schedule(ms) {
-      clearTimeout(timer);
-      timer = setTimeout(function () { if (visible && !document.hidden && !running) cycle(); }, ms);
-    }
     function play(el, frames, opts, g) {
       var a = el.animate(frames, opts);
       return a.finished.then(function () {
         if (g !== gen) throw new Error("cancelled");
       });
     }
+    function wait(ms, g) {
+      return new Promise(function (res, rej) {
+        setTimeout(function () { g === gen ? res() : rej(new Error("cancelled")); }, ms);
+      });
+    }
 
     function cycle() {
+      if (running) return;
       var g = ++gen;
-      running = true;
+      running = true; played = true;
       reset();
+      hero.classList.add("hero-animating");
       var b = rect(billi), m = rect(match), c = rect(card);
       var heroW = hero.getBoundingClientRect().width;
       var cw = cat.offsetWidth, ch = cat.offsetHeight;
-      function catAt(cx, cy, rot, scale, opacity) {
+      function catAt(cx, cy, rot, sx, sy, opacity, ry, blur) {
         cx = clamp(cx, cw / 2 + 2, heroW - cw / 2 - 2);
-        return { transform: "translate(" + (cx - cw / 2) + "px," + (cy - ch / 2) +
-                   "px) rotate(" + rot + "deg) scale(" + scale + ")",
-                 opacity: opacity };
+        return { transform: "translate3d(" + (cx - cw / 2) + "px," + (cy - ch / 2) +
+                   "px,60px) rotateY(" + (ry || 0) + "deg) rotate(" + rot +
+                   "deg) scale(" + sx + "," + sy + ")",
+                 opacity: opacity,
+                 filter: blur ? "blur(" + blur + "px) drop-shadow(0 18px 20px rgba(0,0,0,.5))"
+                              : "drop-shadow(0 18px 20px rgba(0,0,0,.5)) drop-shadow(0 4px 6px rgba(0,0,0,.35))" };
       }
-      var perchX = c.cx - cw * 0.32, perchY = c.top + ch * 0.22;
-      var grabX = b.cx + b.width * 0.30, grabY = b.cy + ch * 0.34;
-      var EASE = "cubic-bezier(.22,.61,.36,1)";
+      var perchX = c.cx - cw * 0.30, perchY = c.top + ch * 0.20;
+      var grabX = b.cx + b.width * 0.28, grabY = b.cy + ch * 0.36;
 
-      /* 1) billa pops out of the card */
-      play(cat, [
-        catAt(c.cx, c.cy, -12, 0.15, 0),
-        Object.assign(catAt(perchX, perchY - 30, 5, 1.07, 1), { offset: 0.55 }),
-        Object.assign(catAt(perchX, perchY + 7, -3, 0.95, 1), { offset: 0.8 }),
-        catAt(perchX, perchY, 0, 1, 1)
-      ], { duration: 850, easing: EASE, fill: "forwards" }, g)
+      /* 1) 0.0-0.8s: pops out, paws on edge, card tilts with weight */
+      Promise.all([
+        play(cat, [
+          catAt(c.cx, c.cy, -10, 0.18, 0.18, 0, -38),
+          Object.assign(catAt(perchX, perchY - 34, 4, 1.02, 1.10, 1, 12), { offset: 0.55 }),
+          Object.assign(catAt(perchX, perchY + 8, -2, 1.07, 0.90, 1, -4), { offset: 0.82 }),
+          catAt(perchX, perchY, 0, 1, 1, 1, 0)
+        ], { duration: 800, easing: SPRING, fill: "forwards" }, g),
+        play(card, [
+          { transform: "rotate(0deg) scale(1)" },
+          { transform: "rotate(-1.6deg) scale(1.012)", offset: 0.6 },
+          { transform: "rotate(0.7deg) scale(1.004)", offset: 0.85 },
+          { transform: "rotate(0deg) scale(1)" }
+        ], { duration: 800, easing: SOFT, fill: "forwards" }, g),
+        play(pawL, [{ transform: "rotate(0deg)" }, { transform: "rotate(-38deg)", offset: 0.6 },
+                    { transform: "rotate(-24deg)" }],
+             { duration: 800, easing: SPRING, fill: "forwards" }, g),
+        play(pawR, [{ transform: "rotate(0deg)" }, { transform: "rotate(38deg)", offset: 0.6 },
+                    { transform: "rotate(24deg)" }],
+             { duration: 800, easing: SPRING, fill: "forwards" }, g)
+      ])
 
-      /* 2) looks around idhar-udhar for ~3.5s */
+      /* 2) 0.8-4.2s: looks around — eyes first, head follows */
+      .then(function () {
+        var blink = [];
+        [0.22, 0.55, 0.86].forEach(function (o) {
+          blink.push({ transform: "scale(1,0)", offset: o - 0.025 });
+          blink.push({ transform: "scale(1,1)", offset: o });
+          blink.push({ transform: "scale(1,0)", offset: o + 0.025 });
+        });
+        blink.unshift({ transform: "scale(1,0)", offset: 0 });
+        blink.push({ transform: "scale(1,0)", offset: 1 });
+        var jobs = [
+          play(pupils, [
+            { transform: "translate(0,0)" },
+            { transform: "translate(-5px,1px)", offset: 0.10 },
+            { transform: "translate(-5px,1px)", offset: 0.30 },
+            { transform: "translate(5px,-1px)", offset: 0.42 },
+            { transform: "translate(5px,-1px)", offset: 0.62 },
+            { transform: "translate(2px,-4px)", offset: 0.76 },
+            { transform: "translate(-4px,2px)", offset: 0.90 },
+            { transform: "translate(0,0)" }
+          ], { duration: 3400, easing: SOFT, fill: "forwards" }, g),
+          play(head, [
+            { transform: "rotate(0deg) translate(0,0)" },
+            { transform: "rotate(0deg) translate(0,0)", offset: 0.08 },
+            { transform: "rotate(-14deg) translate(-6px,1px)", offset: 0.22 },
+            { transform: "rotate(-14deg) translate(-6px,1px)", offset: 0.36 },
+            { transform: "rotate(13deg) translate(6px,-1px)", offset: 0.54 },
+            { transform: "rotate(13deg) translate(6px,-1px)", offset: 0.68 },
+            { transform: "rotate(-6deg) translate(1px,-5px)", offset: 0.84 },
+            { transform: "rotate(-9deg) translate(-3px,0)" }
+          ], { duration: 3400, easing: SOFT, fill: "forwards" }, g),
+          play(body, [
+            { transform: "scale(1,1)" }, { transform: "scale(1.025,1.035)", offset: 0.25 },
+            { transform: "scale(1,1)", offset: 0.5 }, { transform: "scale(1.025,1.035)", offset: 0.75 },
+            { transform: "scale(1,1)" }
+          ], { duration: 3400, easing: SOFT, fill: "forwards" }, g),
+          play(tail, [
+            { transform: "rotate(0deg)" }, { transform: "rotate(14deg)", offset: 0.25 },
+            { transform: "rotate(-9deg)", offset: 0.5 }, { transform: "rotate(14deg)", offset: 0.75 },
+            { transform: "rotate(2deg)" }
+          ], { duration: 3400, easing: SOFT, fill: "forwards" }, g),
+          play(earL, [
+            { transform: "rotate(0deg)" }, { transform: "rotate(0deg)", offset: 0.30 },
+            { transform: "rotate(-16deg)", offset: 0.35 }, { transform: "rotate(4deg)", offset: 0.40 },
+            { transform: "rotate(0deg)", offset: 0.46 }, { transform: "rotate(0deg)" }
+          ], { duration: 3400, easing: SOFT, fill: "forwards" }, g),
+          play(earR, [
+            { transform: "rotate(0deg)" }, { transform: "rotate(0deg)", offset: 0.64 },
+            { transform: "rotate(16deg)", offset: 0.69 }, { transform: "rotate(-4deg)", offset: 0.74 },
+            { transform: "rotate(0deg)", offset: 0.80 }, { transform: "rotate(0deg)" }
+          ], { duration: 3400, easing: SOFT, fill: "forwards" }, g),
+          play(nose, [
+            { transform: "scale(1)" }, { transform: "scale(1)", offset: 0.44 },
+            { transform: "scale(1.22,0.86)", offset: 0.49 }, { transform: "scale(1)", offset: 0.54 },
+            { transform: "scale(1.22,0.86)", offset: 0.59 }, { transform: "scale(1)", offset: 0.65 },
+            { transform: "scale(1)" }
+          ], { duration: 3400, easing: SOFT, fill: "forwards" }, g),
+          play(cat, [
+            catAt(perchX, perchY, 0, 1, 1, 1, 0),
+            catAt(perchX - 6, perchY + 3, -3, 1, 1, 1, -14),
+            catAt(perchX + 6, perchY + 3, 3, 1, 1, 1, 14),
+            catAt(perchX, perchY - 4, -2, 1.02, 1.02, 1, -6),
+            catAt(perchX, perchY, -4, 1, 1, 1, -10)
+          ], { duration: 3400, easing: SOFT, fill: "forwards" }, g)
+        ];
+        lids.forEach(function (lid) {
+          jobs.push(play(lid, blink, { duration: 3400, easing: SOFT, fill: "forwards" }, g));
+        });
+        return Promise.all(jobs);
+      })
+
+      /* 3) 4.2-5.0s: spots "Billi", leaps, grabs with both paws */
       .then(function () {
         return Promise.all([
-          play(head, [
-            { transform: "rotate(0deg)" },
-            { transform: "rotate(-15deg) translateX(-5px)", offset: 0.16 },
-            { transform: "rotate(-15deg) translateX(-5px)", offset: 0.34 },
-            { transform: "rotate(14deg) translateX(5px)", offset: 0.52 },
-            { transform: "rotate(14deg) translateX(5px)", offset: 0.68 },
-            { transform: "rotate(-7deg) translateY(-4px)", offset: 0.84 },
-            { transform: "rotate(-10deg)", offset: 1 }
-          ], { duration: 3500, easing: "ease-in-out", fill: "forwards" }, g),
-          play(tail, [
-            { transform: "rotate(0deg)" }, { transform: "rotate(13deg)", offset: 0.25 },
-            { transform: "rotate(-8deg)", offset: 0.5 }, { transform: "rotate(13deg)", offset: 0.75 },
-            { transform: "rotate(0deg)" }
-          ], { duration: 3500, easing: "ease-in-out", fill: "forwards" }, g),
           play(cat, [
-            catAt(perchX, perchY, 0, 1, 1),
-            catAt(perchX - 7, perchY + 3, -4, 1, 1),
-            catAt(perchX + 7, perchY + 3, 4, 1, 1),
-            catAt(perchX, perchY - 4, -3, 1.02, 1),
-            catAt(perchX, perchY, -5, 1, 1)
-          ], { duration: 3500, easing: "ease-in-out", fill: "forwards" }, g)
+            catAt(perchX, perchY, -4, 1.06, 0.90, 1, -10),
+            Object.assign(catAt((perchX + grabX) / 2, Math.min(perchY, grabY) - 72, -12, 0.96, 1.08, 1, 18, 1.2), { offset: 0.55 }),
+            catAt(grabX, grabY, -6, 1.05, 0.94, 1, 6)
+          ], { duration: 800, easing: SPRING, fill: "forwards" }, g),
+          play(pawL, [{ transform: "rotate(-24deg)" }, { transform: "rotate(-72deg)" }],
+               { duration: 800, easing: SPRING, fill: "forwards" }, g),
+          play(pawR, [{ transform: "rotate(24deg)" }, { transform: "rotate(72deg)" }],
+               { duration: 800, easing: SPRING, fill: "forwards" }, g),
+          play(billi, [
+            { transform: "rotate(0deg)" },
+            { transform: "rotate(0deg)", offset: 0.62 },
+            { transform: "rotate(-4deg) translateY(-5px) rotateY(-14deg)", offset: 0.8 },
+            { transform: "rotate(3deg) rotateY(9deg)", offset: 0.92 },
+            { transform: "rotate(-2deg) rotateY(-5deg)" }
+          ], { duration: 800, easing: SOFT, fill: "forwards" }, g)
         ]);
       })
 
-      /* 3) dashes up, grabs "Billi", runs back into the card */
-      .then(function () {
-        return play(cat, [
-          catAt(perchX, perchY, -5, 1, 1),
-          Object.assign(catAt((perchX + grabX) / 2, Math.min(perchY, grabY) - 64, -13, 1.04, 1), { offset: 0.55 }),
-          catAt(grabX, grabY, -7, 1, 1)
-        ], { duration: 680, easing: EASE, fill: "forwards" }, g);
-      })
-      .then(function () {
-        return play(billi, [
-          { transform: "rotate(0deg)" },
-          { transform: "rotate(-3.5deg) translateY(-4px)", offset: 0.4 },
-          { transform: "rotate(2.5deg)", offset: 0.7 },
-          { transform: "rotate(-2deg)", offset: 1 }
-        ], { duration: 300, easing: "ease-in-out", fill: "forwards" }, g);
-      })
+      /* 4) 5.0-5.8s: runs back into the card carrying "Billi" */
       .then(function () {
         var dx = c.cx - b.cx, dy = c.cy - b.cy;
         return Promise.all([
           play(cat, [
-            catAt(grabX, grabY, -7, 1, 1),
-            Object.assign(catAt((grabX + c.cx) / 2, Math.min(grabY, c.cy) - 56, 9, 0.94, 1), { offset: 0.5 }),
-            catAt(c.cx, c.cy, 14, 0.16, 0)
-          ], { duration: 920, easing: "cubic-bezier(.5,.05,.7,.4)", fill: "forwards" }, g),
+            catAt(grabX, grabY, -6, 1.05, 0.94, 1, 6),
+            Object.assign(catAt((grabX + c.cx) / 2, Math.min(grabY, c.cy) - 60, 10, 0.94, 1.05, 1, -20, 1.4), { offset: 0.5 }),
+            catAt(c.cx, c.cy, 14, 0.16, 0.16, 0, -42)
+          ], { duration: 800, easing: "cubic-bezier(.5,.05,.7,.4)", fill: "forwards" }, g),
           play(billi, [
-            { transform: "rotate(-2deg)", opacity: 1 },
-            { transform: "translate(" + dx / 2 + "px," + (dy / 2 - 52) + "px) rotate(-9deg) scale(.72)", opacity: 1, offset: 0.5 },
-            { transform: "translate(" + dx + "px," + dy + "px) rotate(-12deg) scale(.22)", opacity: 0 }
-          ], { duration: 920, easing: "cubic-bezier(.5,.05,.7,.4)", fill: "forwards" }, g)
+            { transform: "rotate(-2deg) rotateY(-5deg)", opacity: 1 },
+            { transform: "translate(" + dx / 2 + "px," + (dy / 2 - 56) + "px) rotate(-10deg) rotateY(-26deg) scale(.72)", opacity: 1, offset: 0.5 },
+            { transform: "translate(" + dx + "px," + dy + "px) rotate(-13deg) rotateY(-48deg) scale(.2)", opacity: 0 }
+          ], { duration: 800, easing: "cubic-bezier(.5,.05,.7,.4)", fill: "forwards" }, g)
         ]);
       })
 
-      /* 4) the card vibrates */
+      /* 5) 5.8-6.6s: card vibrates and bulges, then settles */
       .then(function () {
-        var frames = [{ transform: "translate(0,0) rotate(0deg)" }];
-        for (var i = 1; i <= 10; i++) {
-          var s = i % 2 ? 1 : -1, amp = 1 + i * 0.45;
+        var frames = [{ transform: "translate(0,0) rotate(0deg) scale(1)" }];
+        for (var i = 1; i <= 8; i++) {
+          var s = i % 2 ? 1 : -1, amp = 2.6 - i * 0.24;
           frames.push({ transform: "translate(" + (s * amp) + "px," + (s * amp * 0.5) +
-                        "px) rotate(" + (s * amp * 0.28) + "deg) scale(1.012)",
-                        offset: i / 11 });
+                        "px) rotate(" + (s * amp * 0.32) + "deg) scale(" +
+                        (1 + 0.028 * (1 - i / 9)) + "," + (1 + 0.036 * (1 - i / 9)) + ")",
+                        offset: i / 9 });
         }
         frames.push({ transform: "translate(0,0) rotate(0deg) scale(1)" });
-        return play(card, frames, { duration: 980, easing: "ease-in-out", fill: "forwards" }, g);
+        return play(card, frames, { duration: 800, easing: SOFT, fill: "forwards" }, g);
       })
 
-      /* 5) "Billi" spins out, bumps "Match", settles in place */
+      /* 6) 6.6-7.8s: "Billi" arcs out spinning, bumps "Match",
+         spring-bounces into its exact place, letters stagger feel */
       .then(function () {
         var dx = c.cx - b.cx, dy = c.cy - b.cy;
         var pushX = (m.left - b.width * 0.94) - b.left, pushY = m.top - b.top;
         var arcX = (c.cx + b.cx) / 2 - b.cx;
-        var arcY = Math.min(c.top, b.top) - b.cy - 74;
+        var arcY = Math.min(c.top, b.top) - b.cy - 78;
         return Promise.all([
           play(billi, [
-            { transform: "translate(" + dx + "px," + dy + "px) rotate(0deg) scale(.22)", opacity: 0 },
-            { transform: "translate(" + dx + "px," + (c.top - b.cy - 26) + "px) rotate(50deg) scale(.7)", opacity: 1, offset: 0.13 },
-            { transform: "translate(" + arcX + "px," + arcY + "px) rotate(205deg) scale(1.06)", opacity: 1, offset: 0.4 },
-            { transform: "translate(" + pushX + "px," + pushY + "px) rotate(360deg) scale(1)", opacity: 1, offset: 0.6 },
-            { transform: "translate(" + (pushX + 15) + "px," + pushY + "px) rotate(360deg) scale(1)", opacity: 1, offset: 0.69 },
-            { transform: "translate(-9px,0) rotate(360deg) scale(1)", opacity: 1, offset: 0.86 },
+            { transform: "translate(" + dx + "px," + dy + "px) rotate(0deg) rotateY(0deg) scale(.2)", opacity: 0 },
+            { transform: "translate(" + dx + "px," + (c.top - b.cy - 30) + "px) rotate(56deg) rotateY(120deg) scale(.68,.78)", opacity: 1, offset: 0.16 },
+            { transform: "translate(" + arcX + "px," + arcY + "px) rotate(212deg) rotateY(260deg) scale(1.07,.95)", opacity: 1, offset: 0.44 },
+            { transform: "translate(" + pushX + "px," + pushY + "px) rotate(360deg) rotateY(360deg) scale(1)", opacity: 1, offset: 0.66 },
+            { transform: "translate(" + (pushX + 16) + "px," + pushY + "px) rotate(360deg) scale(1.03,.96)", opacity: 1, offset: 0.76 },
+            { transform: "translate(-10px,0) rotate(360deg) scale(.98,1.03)", opacity: 1, offset: 0.9 },
             { transform: "translate(0,0) rotate(360deg) scale(1)", opacity: 1 }
-          ], { duration: 2350, easing: EASE, fill: "forwards" }, g),
+          ], { duration: 1200, easing: SPRING, fill: "forwards" }, g),
           play(match, [
             { transform: "translate(0,0) rotate(0deg)" },
-            { transform: "translate(32px,-5px) rotate(6.5deg)", offset: 0.45 },
-            { transform: "translate(15px,0) rotate(2.5deg)", offset: 0.75 },
+            { transform: "translate(0,0) rotate(0deg)", offset: 0.58 },
+            { transform: "translate(34px,-6px) rotate(7deg) rotateY(16deg) scale(1.04,.94)", offset: 0.76 },
+            { transform: "translate(15px,0) rotate(2.5deg)", offset: 0.92 },
             { transform: "translate(16px,0) rotate(2deg)" }
-          ], { duration: 760, delay: 1360, easing: EASE, fill: "forwards" }, g)
+          ], { duration: 1200, easing: SPRING, fill: "forwards" }, g)
         ]);
       })
 
-      /* 6+7) "Match" squeezes, flies up leaving a red heart,
-              then flies back and lands in its place */
+      /* 7) 7.8-9.2s: "Match" squeezes, flies up leaving a glowing
+         heart, arcs back to its exact place, squash-stretch */
       .then(function () {
-        var hx = m.cx - 27, hy = m.cy - 25;
-        var up = Math.max(64, m.cy - 58);
+        var hx = clamp(m.cx - 27, 4, heroW - 58), hy = Math.max(6, m.top - 58);
+        var up = Math.max(66, m.cy - 60);
         return Promise.all([
           play(match, [
             { transform: "translate(16px,0) rotate(2deg) scale(1,1)" },
-            { transform: "translate(16px,7px) rotate(-3deg) scale(.5,1.3)", offset: 0.17 },
-            { transform: "translate(34px," + (-up * 0.78) + "px) rotate(-14deg) scale(1.09,.9)", offset: 0.4 },
-            { transform: "translate(-42px," + (-up) + "px) rotate(11deg) scale(1,1)", offset: 0.6 },
-            { transform: "translate(-13px," + (-up * 0.42) + "px) rotate(-5deg) scale(1,1)", offset: 0.79 },
-            { transform: "translate(0,5px) rotate(0deg) scale(1.13,.85)", offset: 0.91 },
+            { transform: "translate(16px,8px) rotate(-3deg) scale(.55,1.28)", offset: 0.16 },
+            { transform: "translate(36px," + (-up * 0.8) + "px) rotate(-15deg) rotateY(-24deg) scale(1.09,.9)", offset: 0.42 },
+            { transform: "translate(-44px," + (-up) + "px) rotate(12deg) rotateY(20deg) scale(1,1)", offset: 0.62 },
+            { transform: "translate(-14px," + (-up * 0.42) + "px) rotate(-5deg) scale(1,1)", offset: 0.8 },
+            { transform: "translate(0,6px) rotate(0deg) scale(1.14,.84)", offset: 0.92 },
             { transform: "translate(0,0) rotate(0deg) scale(1,1)" }
-          ], { duration: 2150, easing: EASE, fill: "forwards" }, g),
+          ], { duration: 1400, easing: SPRING, fill: "forwards" }, g),
           play(heart, [
-            { transform: "translate(" + hx + "px," + hy + "px) scale(0)", opacity: 0 },
-            { transform: "translate(" + hx + "px," + hy + "px) scale(1.18)", opacity: 1, offset: 0.22 },
-            { transform: "translate(" + hx + "px," + (hy - 14) + "px) scale(1)", opacity: 1, offset: 0.68 },
-            { transform: "translate(" + hx + "px," + (hy - 52) + "px) scale(.92)", opacity: 0 }
-          ], { duration: 1850, delay: 430, easing: EASE, fill: "forwards" }, g)
+            { transform: "translate3d(" + hx + "px," + (hy + 34) + "px,70px) scale(0) rotate(-14deg)", opacity: 0 },
+            { transform: "translate3d(" + hx + "px," + hy + "px,70px) scale(1.22) rotate(5deg)", opacity: 1, offset: 0.3 },
+            { transform: "translate3d(" + hx + "px," + (hy - 8) + "px,70px) scale(0.94) rotate(-3deg)", opacity: 1, offset: 0.58 },
+            { transform: "translate3d(" + hx + "px," + hy + "px,70px) scale(1.08) rotate(2deg)", opacity: 1, offset: 0.82 },
+            { transform: "translate3d(" + hx + "px," + hy + "px,70px) scale(1) rotate(0deg)", opacity: 1 }
+          ], { duration: 1400, easing: SPRING, fill: "forwards" }, g)
         ]);
       })
 
+      /* 8) 9.2-10.0s: final hold, full title + pulsing heart */
+      .then(function () { return wait(800, g); })
       .then(function () {
         if (g !== gen) return;
-        reset();               /* title fully clean in its place */
+        var hx = clamp(m.cx - 27, 4, heroW - 58), hy = Math.max(6, m.top - 58);
+        /* clean the words to their exact place, keep the heart */
+        [billi, match, card].forEach(function (el) {
+          el.getAnimations().forEach(function (a) { a.cancel(); });
+          el.style.transform = ""; el.style.opacity = "";
+        });
+        hero.classList.remove("hero-animating");
+        heart.animate([
+          { transform: "translate3d(" + hx + "px," + hy + "px,70px) scale(1)" },
+          { transform: "translate3d(" + hx + "px," + (hy - 5) + "px,70px) scale(1.13)" },
+          { transform: "translate3d(" + hx + "px," + hy + "px,70px) scale(1)" }
+        ], { duration: 1600, easing: SOFT, iterations: Infinity });
         running = false;
-        schedule(9000);        /* rest, then play again */
       })
       .catch(function () { /* cancelled: stop() already reset */ });
     }
 
+    function maybePlay() {
+      if (visible && !document.hidden && !running) cycle();
+    }
     if ("IntersectionObserver" in window) {
       new IntersectionObserver(function (en) {
         visible = en[0].isIntersecting;
         if (!visible && running) stop();
-        else if (visible && !running) schedule(450);
+        else if (visible && !played) { clearTimeout(timer); timer = setTimeout(maybePlay, 450); }
       }, { threshold: 0.22 }).observe(hero);
     }
     document.addEventListener("visibilitychange", function () {
       if (document.hidden && running) stop();
-      else if (!document.hidden && visible && !running) schedule(450);
+      else if (!document.hidden && visible && !played) maybePlay();
     });
     var rz = 0;
     window.addEventListener("resize", function () {
       clearTimeout(rz);
-      rz = setTimeout(function () { if (running) stop(); if (visible) schedule(700); }, 180);
+      rz = setTimeout(function () { if (running) stop(); }, 180);
     });
-    schedule(750);
+    /* replay on hover (desktop) or tap/click (mobile) */
+    [title, card].forEach(function (el) {
+      el.addEventListener("mouseenter", function () { if (played) maybePlay(); });
+      el.addEventListener("click", function () { if (played) maybePlay(); });
+    });
+    timer = setTimeout(maybePlay, 750);
   })();
 
   /* ---------- dummy swipe deck (sample profiles, auto + manual swipe) ----------
