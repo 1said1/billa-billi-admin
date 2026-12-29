@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="Billa Billi Match, 18 plus dating app, coming soon">
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="0%" r="90%">
+      <stop offset="0%" stop-color="#3b145f"/><stop offset="55%" stop-color="#160a2e"/><stop offset="100%" stop-color="#0d061d"/>
+    </radialGradient>
+    <linearGradient id="pink" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ff4fa3"/><stop offset="100%" stop-color="#e11d48"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#glow)"/>
+  <circle cx="180" cy="110" r="90" fill="#ff4fa3" opacity="0.14"/>
+  <circle cx="1040" cy="530" r="130" fill="#ffd23f" opacity="0.10"/>
+  <!-- own simple heart shape -->
+  <path d="M600 300 C560 245 480 235 455 285 C435 325 470 375 600 455 C730 375 765 325 745 285 C720 235 640 245 600 300Z" fill="url(#pink)"/>
+  <ellipse cx="535" cy="300" rx="42" ry="18" fill="#ffffff" opacity="0.35" transform="rotate(-24 535 300)"/>
+  <text x="600" y="165" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="92" font-weight="800" fill="#fff7fb">Billa Billi <tspan fill="#ff4fa3">Match</tspan></text>
+  <text x="600" y="545" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="40" fill="#ffd23f" font-weight="700">18+ Dating App · Coming Soon</text>
+  <text x="600" y="592" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="28" fill="#d8c8e8">Real people. Fun Hinglish style. Safety first.</text>
+</svg>

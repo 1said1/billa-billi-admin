@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /billa-billi-admin/home.html
+Allow: /billa-billi-admin/privacy.html
+Allow: /billa-billi-admin/terms.html
+Allow: /billa-billi-admin/banning-policy.html
+Disallow: /billa-billi-admin/index.html
+
+Sitemap: https://1said1.github.io/billa-billi-admin/sitemap.xml
