@@ -159,9 +159,10 @@ section{padding:72px 0 8px}
 .tile p{color:var(--muted);font-size:15px;position:relative}
 
 /* dummy swipe deck inside the Swipe, match, chat tile */
-.swipe-layout{position:relative;z-index:1;display:grid;grid-template-columns:1fr auto;gap:28px;align-items:center}
-.swipe-copy{min-width:0}
-.demo-deck{display:flex;flex-direction:column;align-items:center;gap:14px}
+.swipe-layout{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:22px}
+.swipe-copy{min-width:0;max-width:560px;text-align:center}
+.swipe-copy .icon{margin-inline:auto}
+.demo-deck{display:flex;flex-direction:column;align-items:center;gap:14px;margin-inline:auto;width:100%}
 .deck-stage{position:relative;width:min(280px,78vw);aspect-ratio:3/4.1;touch-action:pan-y}
 .demo-card{position:absolute;inset:0;border-radius:24px;overflow:hidden;background:#2a1150;
   border:1px solid rgba(255,255,255,.22);box-shadow:0 24px 50px rgba(0,0,0,.45);
@@ -189,8 +190,7 @@ section{padding:72px 0 8px}
 .demo-credit{font-size:12px;color:var(--faint);text-align:center;line-height:1.5}
 .demo-credit a{color:var(--muted)}
 @media (max-width:900px){
-  .swipe-layout{grid-template-columns:1fr;gap:22px}
-  .demo-deck{margin-inline:auto}
+  .swipe-layout{gap:20px}
 }
 @media (prefers-reduced-motion:reduce){
   .demo-card{transition:none}
@@ -456,6 +456,8 @@ footer{margin-top:80px;border-top:1px solid var(--line);padding:40px 0 48px;back
                  data-hi="प्रोफ़ाइल देखिए, पसंद आए तो Make a Deal दबाइए। दोनों ओर से पसंद हो तो मैच बनता है और चैट खुल जाती है। गलती से Pass हो गया तो वापस ला सकते हैं।">Look at a profile and tap Make a Deal if you like it. When both sides like each other, it is a match and chat opens. Passed by mistake, you can bring the profile back.</p>
             </div>
             <div class="demo-deck" id="demoDeck">
+              <p class="demo-note" data-hinglish="Ye sirf namuna (sample) profile hain, asli user nahi hain."
+                 data-hi="ये केवल नमूना प्रोफ़ाइल हैं, असली उपयोगकर्ता नहीं हैं।">These are sample profiles for demo only, not real users.</p>
               <div class="deck-stage" id="deckStage" role="group" aria-label="Sample profiles. Drag the card, or use the Pass and Make a Deal buttons.">
               <article class="demo-card" data-photo-page="https://unsplash.com/photos/woman-in-white-off-shoulder-dress-uR51HXLO7G0">
                 <img src="sample-photos/sample-1.svg" alt="Sample profile photo from Unsplash" loading="lazy" decoding="async" referrerpolicy="strict-origin-when-cross-origin" draggable="false">
@@ -497,8 +499,6 @@ footer{margin-top:80px;border-top:1px solid var(--line);padding:40px 0 48px;back
                 <button type="button" id="demoPass">&#10005; Pass</button>
                 <button type="button" id="demoDeal">&#9829; Make a Deal</button>
               </div>
-              <p class="demo-note" data-hinglish="Ye sirf namuna (sample) profile hain, asli user nahi hain."
-                 data-hi="ये केवल नमूना प्रोफ़ाइल हैं, असली उपयोगकर्ता नहीं हैं।">These are sample profiles for demo only, not real users.</p>
               <p class="demo-credit"><span data-hinglish="Namuna photo:" data-hi="नमूना फ़ोटो:">Sample photo:</span>
                 <a id="demoCredit" href="https://unsplash.com/photos/woman-in-white-off-shoulder-dress-uR51HXLO7G0" target="_blank" rel="noopener">Unsplash</a></p>
             </div>
@@ -821,7 +821,9 @@ footer{margin-top:80px;border-top:1px solid var(--line);padding:40px 0 48px;back
      Unsplash photo page of the photo that
      is currently on top. Auto-swipe runs every 10-15 seconds, left or
      right at random, only while the deck is on screen and the tab is
-     visible; it pauses on hover, keyboard focus and while dragging. */
+     visible. It does NOT pause on hover or keyboard focus: a resting
+     mouse, or focus left on a button after a tap, used to stop it for
+     good. It only waits while the visitor is dragging the card. */
   (function () {
     var deck = document.getElementById("demoDeck");
     var stage = document.getElementById("deckStage");
@@ -831,7 +833,7 @@ footer{margin-top:80px;border-top:1px solid var(--line);padding:40px 0 48px;back
     var credit = document.getElementById("demoCredit");
     var passBtn = document.getElementById("demoPass");
     var dealBtn = document.getElementById("demoDeal");
-    var animating = false, dragging = false, hovering = false, focused = false;
+    var animating = false, dragging = false;
     var onScreen = false, timer = null;
 
     function layout() {
@@ -859,17 +861,17 @@ footer{margin-top:80px;border-top:1px solid var(--line);padding:40px 0 48px;back
     }
 
     function canAuto() {
-      return !reduced && onScreen && !document.hidden && !animating &&
-             !dragging && !hovering && !focused;
+      return onScreen && !document.hidden && !animating && !dragging;
     }
-    function schedule() {
+    function schedule(delay) {
       if (timer) { clearTimeout(timer); timer = null; }
-      if (!canAuto()) return;
       timer = setTimeout(function () {
         timer = null;
         if (canAuto()) swipe(Math.random() < 0.5 ? -1 : 1);
-        else schedule();
-      }, 10000 + Math.random() * 5000);
+        /* Not ready (off screen, hidden tab, mid-drag): keep checking
+           instead of giving up, so auto-swipe always comes back. */
+        else schedule(2000);
+      }, delay || (10000 + Math.random() * 5000));
     }
 
     function swipe(dir) {
@@ -935,16 +937,6 @@ footer{margin-top:80px;border-top:1px solid var(--line);padding:40px 0 48px;back
     stage.addEventListener("pointerup", endDrag);
     stage.addEventListener("pointercancel", endDrag);
 
-    deck.addEventListener("pointerenter", function () {
-      hovering = true;
-      if (timer) { clearTimeout(timer); timer = null; }
-    });
-    deck.addEventListener("pointerleave", function () { hovering = false; schedule(); });
-    deck.addEventListener("focusin", function () {
-      focused = true;
-      if (timer) { clearTimeout(timer); timer = null; }
-    });
-    deck.addEventListener("focusout", function () { focused = false; schedule(); });
     document.addEventListener("visibilitychange", function () {
       if (document.hidden) { if (timer) { clearTimeout(timer); timer = null; } }
       else schedule();
@@ -956,7 +948,7 @@ footer{margin-top:80px;border-top:1px solid var(--line);padding:40px 0 48px;back
           if (onScreen) schedule();
           else if (timer) { clearTimeout(timer); timer = null; }
         });
-      }, { threshold: 0.3 });
+      }, { threshold: 0.1 });
       deckIo.observe(deck);
     } else {
       onScreen = true;
