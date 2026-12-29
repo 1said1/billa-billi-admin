@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <!-- GitHub Pages cannot set HTTP security headers, so CSP lives in meta.
      Inline script/style are required by this single-file page; everything
      else is locked to this site, the two CDNs below and Supabase. -->
@@ -631,7 +634,7 @@ body.sub tr.click:hover{background:rgba(255,62,138,.12)}
    the Offer button and its menu sat side by side (giant stretched pill,
    menu clipped). Now: title in normal content flow, deterministic
    fixed sidebar, Offer menu stacked inside the sidebar width. */
-html,body{overflow-x:hidden}
+html,body{overflow-x:hidden;overflow-x:clip}
 .hide{display:none!important}
 img,table,input,select,textarea{max-width:100%}
 table{table-layout:auto}
@@ -919,6 +922,70 @@ body.sub .sec-cat{background:rgba(12,12,16,.7);border-color:#2c2c36}
   input,select,textarea{font-size:16px}
   img.ph,img.selfie,img.maindp{max-width:100%;height:auto}
   .dash-section-summary{white-space:normal}
+}
+
+/* ---------- Mobile smooth (2026-12-29 video) ----------
+   Root cause: every tab except Users is an empty div until its
+   backend reply arrives, with no loading or error state, so on a
+   slow phone connection a tap looked like nothing opened. Users
+   has a static form, so only Users ever showed. Also the frozen
+   header never froze (overflow-x:hidden on html/body breaks
+   position:sticky; clip does not), the burger slid off the top,
+   the header was 4px wider than the phone, search/push/security
+   forms were squeezed side by side, tables needed side scroll,
+   and the user card was only part width. Old colours, minimalist,
+   desktop layout untouched. */
+.tab-loading,.tab-error{padding:22px 18px}
+.tab-loading p,.tab-error p{margin:6px 0}
+@media (max-width:760px){
+  .wrap{padding:14px 12px 40px}
+  .admin-header{margin:-14px -12px 12px;padding:12px 12px 10px;top:0}
+  .admin-header h1{font-size:20px;max-width:calc(100% - 62px)}
+  .admin-header #subTitle{font-size:12.5px;max-width:calc(100% - 62px)}
+  .burger-wrap{position:fixed;top:10px;right:12px;z-index:1000;
+    margin:0;width:auto}
+  .burger-btn{min-width:48px;min-height:48px}
+  .burger-menu{width:min(320px,calc(100vw - 24px));
+    max-width:calc(100vw - 24px);max-height:calc(100dvh - 84px)}
+  #who{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+  #cmdkBtn{flex:none;width:auto;min-height:44px;padding:8px 14px}
+  nav#tabs>button,nav#tabs #offerTabBtn{min-height:44px;height:auto}
+  .card{padding:16px 14px}
+  button{min-height:44px}
+  input,select,textarea{min-height:48px;font-size:16px}
+  .row>div:has(>input),.row>div:has(>select),.row>div:has(>textarea),
+  .row>div:has(>label){flex:1 1 100%!important;min-width:0!important}
+  .row>button{flex:1 1 auto}
+  #searchBtn{width:100%}
+  .list-filter input,.list-filter select{flex:1 1 100%;min-width:0}
+  table{display:table;width:100%;max-width:100%;table-layout:auto}
+  td,th{min-width:0;padding:7px 6px;font-size:13px;
+    overflow-wrap:anywhere;word-break:break-word}
+  .badge{white-space:normal;overflow-wrap:anywhere}
+  #usersList table.users-table{display:block;width:100%}
+  #usersList table.users-table tbody{display:block;width:100%}
+  #usersList table.users-table tr.click{width:100%;box-sizing:border-box}
+  .grid,.summary-strip,.mini-grid,.vip-record{
+    grid-template-columns:repeat(2,minmax(0,1fr))}
+  .chart-grid,.form-grid{grid-template-columns:1fr}
+  .permgrid{grid-template-columns:1fr}
+  .permgrid label{min-height:44px}
+  .permgrid input{width:22px;height:22px;min-height:22px;flex:none}
+  .offer-fields{grid-template-columns:1fr 1fr;gap:10px}
+  .offer-field input{min-height:48px;font-size:16px}
+  .cmdk-backdrop{padding:10vh 12px 12px}
+  .cmdk{max-height:calc(100dvh - 24px);overflow-y:auto}
+  img.ph,img.selfie{width:min(140px,100%);height:auto}
+  img.maindp{width:min(200px,100%);height:auto}
+  .dash-section-head{min-height:52px}
+  .onoff{min-height:48px}
+  /* User detail actions first on phones: verification/gift/ban were
+     buried below the long User story, so they looked missing. */
+  #userDetail{display:flex;flex-direction:column}
+  #userDetail .user-detail-card{order:1}
+  #userDetail .user-story-card{order:2}
+  #detailVerification,#detailGift,#detailBan{scroll-margin-top:118px}
+  .detail-jump button{flex:1 1 auto}
 }
 </style>
 </head>
@@ -1899,11 +1966,53 @@ function show(t){
   document.querySelectorAll("#aboutMenu button").forEach(b=>b.classList.toggle("on", b.dataset.aboutT===t));
   ["dash","users","photos","verify","reports","messages","deletes","offer","push","security","log","subadmins","settings","about-security"].forEach(x=>$("tab-"+x).classList.toggle("hide", x!==t));
   clearMsg();
+  // Mobile smooth: show a loading card at once. Every tab except
+  // Users is empty until its backend reply arrives, so without this
+  // a tap on a slow connection looks like nothing opened. Content
+  // already on screen stays while it refreshes.
+  const tabEl = $("tab-"+t);
+  const tabTitle = (ADMIN_TABS.find(x=>x[0]===t) || [t,t])[1];
+  const needsLoading = t === "users"
+    ? !$("usersList").innerHTML.trim()
+    : !tabEl.innerHTML.trim() || tabEl.dataset.state;
+  if(needsLoading && t !== "users"){
+    tabEl.dataset.state = "loading";
+    tabEl.innerHTML = `<div class="card tab-loading"><h2>${esc(tabTitle)}</h2>
+      <p class="muted">Loading…</p></div>`;
+  }else if(needsLoading){
+    $("usersList").innerHTML = `<p class="muted">Loading users…</p>`;
+  }
   ({dash:loadDash, users:loadUsers, photos:loadPhotos, verify:loadVerify,
     reports:loadReports, messages:loadMessages, deletes:loadDeletes, offer:loadOffer, push:loadPush, log:loadLog,
     subadmins:loadSubAdmins, settings:loadSettings, security:loadSecurity,
     "about-security":loadAboutSecurity}[t] || (()=>{}))()
-    .catch(e=>msg(t("errorPrefix") + e.message + t("fnMissing")));
+    .then(()=>{
+      if(tabEl.dataset.state === "loading"){
+        // Loader finished but left the loading card: nothing to show.
+        if(tabEl.querySelector(".tab-loading"))
+          tabEl.innerHTML = `<div class="card"><h2>${esc(tabTitle)}</h2>
+            <p class="muted">Nothing to show here.</p></div>`;
+        delete tabEl.dataset.state;
+      }
+    })
+    .catch(e=>{
+      // Error inside the tab itself, where the tap happened, with a
+      // Retry button — not only in the message box above the tabs.
+      if(tabEl.dataset.state === "loading" || !tabEl.innerHTML.trim()){
+        tabEl.dataset.state = "error";
+        tabEl.innerHTML = `<div class="card tab-error"><h2>${esc(tabTitle)}</h2>
+          <p>Could not load this section.</p>
+          <p class="muted small">${esc(e.message || e)}</p>
+          <button onclick="show('${t}')">Retry</button></div>`;
+      }else if(t === "users"){
+        $("usersList").innerHTML = `<p>Could not load users.</p>
+          <p class="muted small">${esc(e.message || e)}</p>
+          <button onclick="show('users')">Retry</button>`;
+      }else{
+        // show(t) shadows the global t() text helper here.
+        msg(T.errorPrefix + e.message + T.fnMissing);
+      }
+    });
 }
 /* Quick jump (Ctrl+K / Cmd+K, or the small Ctrl+K button): jump to any
    tab this admin is allowed to open, or search users by name/BBM code.
@@ -2888,6 +2997,7 @@ async function loadDash(){
         p:s.referral_pending_claims ?? 0, r:s.referral_rewarded_claims ?? 0})) : ""
   ];
   let vipHtml = "";
+  const vipPromise = (async () => {
   if(can("vip")){
     let v = null;
     try{ v = await rpc("admin_vip_dashboard_record"); }catch(e){ v = null; }
@@ -2912,9 +3022,12 @@ async function loadDash(){
         `<p class="muted small">⚠️ ${t("vipDashSqlMissing")}</p>`);
     }
   }
+  })();
+  const chartsPromise = can("graphs")
+    ? fetchDashboardCharts(chartsRange)
+        .then(dashboardChartsHtml).catch(()=>"")
+    : Promise.resolve("");
   let chartsHtml = "";
-  if(can("graphs"))
-    chartsHtml = dashboardChartsHtml(await fetchDashboardCharts(chartsRange));
   let offersHtml = "";
   if(can("offer") && s){
     const inr = n => "₹"+Number(n||0).toLocaleString("en-IN");
@@ -2965,6 +3078,8 @@ async function loadDash(){
     + (can("campaigns") ? campaignsHtml(campaigns) : "")
     + (can("experiments") ? experimentsHtml(experiments) : "")
     + (can("sub_admin_work") ? subWorkHtml(subWork) : "");
+  await vipPromise;
+  chartsHtml = await chartsPromise;
   $("tab-dash").innerHTML = insightsHtml + vipHtml + offersHtml + chartsHtml;
   if(can("offer") && s){
     const person = p => `<b>${esc(p?.name || "—")}</b> <span class="badge">${code(p?.code)}</span>
@@ -3015,7 +3130,7 @@ async function loadDash(){
   $("tab-dash").innerHTML = insightsHtml + vipHtml + offersHtml + chartsHtml;
 }
 function userStoryHtml(story){
-  if(!story) return `<div class="card"><h2>User story</h2>
+  if(!story) return `<div class="card user-story-card"><h2>User story</h2>
     <p class="muted small">Run backend-admin-insights.sql in the Supabase SQL Editor.</p></div>`;
   const p = story.profile || {}, c = p.counts || {};
   const rows = [
@@ -3034,7 +3149,7 @@ function userStoryHtml(story){
     ["Premium / VIP", `${p.is_premium ? "Premium" : "Free"} / ${p.is_vip ? "VIP" : "No VIP"}`],
     ["Came from", p.acquisition_campaign_code || p.acquisition_source || "Unknown"],
   ];
-  return `<div class="card"><h2>User story</h2>
+  return `<div class="card user-story-card"><h2>User story</h2>
     <p><b>${esc(p.display_name || "—")}</b> <span class="badge">${code(p.admin_code)}</span>
     <span class="badge">${genderWord(p.gender)}</span>
     ${p.is_verified ? '<span class="badge yellow">✓ Verified</span>' : ""}
@@ -3060,7 +3175,8 @@ async function openUserStory(id){
   box.scrollIntoView({behavior:"smooth", block:"start"});
   try{
     const story = await rpcSafe("admin_user_story", {p_user_id:id});
-    box.innerHTML = userStoryHtml(story);
+    box.innerHTML = userStoryHtml(story)
+    + `<div class="card"><button onclick="openUser('${aid(id)}')">Open full detail — verification, gift, ban</button></div>`;
   }catch(e){
     box.innerHTML = `<div class="card"><p>Could not open this user.</p>
       <p class="muted small">${esc(e.message || e)}</p></div>`;
@@ -3174,7 +3290,7 @@ async function openUser(id){
   const story = can("user_story")
     ? await rpcSafe("admin_user_story", {p_user_id:id}) : null;
   $("userDetail").innerHTML = (can("user_story") ? userStoryHtml(story) : "")
-    + `<div class="card">
+    + `<div class="card user-detail-card">
     <h2>${esc(u.display_name)}, ${esc(u.age)} <span class="badge">${code(u.admin_code)}</span>
     <span class="badge">${u.gender==="billi"?"Female":"Male"}</span>
     ${u.is_verified?'<span class="badge yellow">✓ Verified</span>':""}
@@ -3182,6 +3298,11 @@ async function openUser(id){
     <p>${esc(u.bio||"")}</p>
     <p class="muted">${esc(u.area?u.area+", ":"")}${esc(u.city)} · ${t("exactLoc")}</p>
     ${summaryStrip}
+    <div class="row detail-jump">
+      <button class="ghost" onclick="document.getElementById('detailVerification')?.scrollIntoView({behavior:'smooth',block:'start'})">Verification</button>
+      ${can("premium")?`<button class="ghost" onclick="document.getElementById('detailGift')?.scrollIntoView({behavior:'smooth',block:'start'})">Gift Premium</button>`:""}
+      ${can("ban")?`<button class="ghost" onclick="document.getElementById('detailBan')?.scrollIntoView({behavior:'smooth',block:'start'})">Ban / Unban</button>`:""}
+    </div>
     ${can("photos")?`<div class="row">${(u.photos||[]).map(p=>`<div>${urls[p.storage_path]?`<img class="ph" src="${esc(urls[p.storage_path])}">`:"<div class='ph'></div>"}
       <div class="small">${p.is_main?"★ Main · ":""}${esc(st(p.status))}${p.reason?"<br>"+esc(p.reason):""}</div></div>`).join("") || "<p class='muted'>"+t("noPhoto")+"</p>"}</div>`:""}
 
@@ -3198,7 +3319,7 @@ async function openUser(id){
     <tr><td>${t("preference")}</td><td>${u.settings?esc((u.settings.preferred_gender==="billi"?"Female":"Male")+" · Age "+u.settings.min_age+"–"+u.settings.max_age+" · "+u.settings.max_distance_km+" km · Language: "+u.settings.language_mode):"—"}</td></tr>
     </table>
 
-    <h3>Verification</h3>
+    <h3 id="detailVerification">Verification</h3>
     <p>${u.is_verified?t("verifiedYes")+dt(u.verified_at):t("notVerified")}</p>
     ${u.is_verified && can("verification")?`<p class="muted small">${t("revokeVerifyNote")}</p>
     <div class="row">
@@ -3229,7 +3350,7 @@ async function openUser(id){
       · ${t("ends")}${p.expires_at?dt(p.expires_at):t("lifetime")}
       ${["active","cancelled"].includes(p.status)?`<button class="red" onclick="revokePremium('${aid(p.subscription_id)}')">${t("revokeBtn")}</button>`:""}</div>`)}`:""}
 
-    ${can("premium")?`<h3>${t("giftH3")}</h3>`:""}
+    ${can("premium")?`<h3 id="detailGift">${t("giftH3")}</h3>`:""}
     ${can("premium")?`<div class="row">
       <div style="flex:1;min-width:160px"><select id="giftPlan">
         <option value="weekly">${t("planWeekly")}</option><option value="monthly" selected>${t("planMonthly")}</option>
@@ -3240,7 +3361,7 @@ async function openUser(id){
       <button class="yellow" onclick="giftPremium('${aid(u.user_id)}')">${t("giftBtn")}</button>
     </div>`:""}
 
-    ${can("ban")?`<h3>${t("banH3")}</h3>
+    ${can("ban")?`<h3 id="detailBan">${t("banH3")}</h3>
     <p class="muted small">${t("banReasonNote")}</p>
     ${u.is_banned
       ? `<div class="row"><div style="flex:2;min-width:200px"><input id="banReason" placeholder="${t("unbanReasonPh")}"></div>
@@ -4007,12 +4128,14 @@ async function toggleOfferMenu(event){
   $("offerTabBtn").setAttribute("aria-expanded", "true");
   if(!can("offer")) return; // plan/referral names only for those with "offer"
   try{
-    const data = await rpc("admin_list_offers");
+    const [data, refNew, welcomeNew] = await Promise.all([
+      rpc("admin_list_offers"),
+      rpc("admin_get_referral").catch(()=>null),
+      rpc("admin_get_welcome_offer").catch(()=>null)]);
     let ref = referralState;
-    try{ ref = await rpc("admin_get_referral"); referralState = ref; }catch(e){}
+    if(refNew){ ref = refNew; referralState = ref; }
     let welcome = welcomeOfferState;
-    try{ welcome = await rpc("admin_get_welcome_offer");
-         welcomeOfferState = welcome; }catch(e){}
+    if(welcomeNew){ welcome = welcomeNew; welcomeOfferState = welcome; }
     offerMenuItems = buildOfferMenuItems(data, ref, welcome);
     renderOfferMenu();
   }catch(e){ /* if the SQL has not run, only Launching + Referral remain */ }
@@ -4839,11 +4962,11 @@ async function loadOffer(){
   // someone with only "official"/"vip" gets only that section.
   let data = null, ref = null, welcome = null, welcomeStats = null;
   if(can("offer")){
-    try{ data = await rpc("admin_list_offers"); }catch(e){ data = null; }
-    try{ ref = await rpc("admin_get_referral"); }catch(e){ ref = null; }
-    try{ welcome = await rpc("admin_get_welcome_offer"); }catch(e){ welcome = null; }
-    try{ welcomeStats = await rpc("admin_welcome_premium_stats"); }
-    catch(e){ welcomeStats = null; }
+    [data, ref, welcome, welcomeStats] = await Promise.all([
+      rpc("admin_list_offers").catch(()=>null),
+      rpc("admin_get_referral").catch(()=>null),
+      rpc("admin_get_welcome_offer").catch(()=>null),
+      rpc("admin_welcome_premium_stats").catch(()=>null)]);
   }
   if(!data){
     // backend-admin-offers.sql not run yet — show only the old ON/OFF.
@@ -4918,11 +5041,16 @@ async function loadOffer(){
     sections.welcome = welcomeCard(welcome, welcomeStats);
     sections.referral = referralCard(ref);
   }
-  if(can("official")) sections.official = await officialSection();
-  if(can("vip")) sections.vip = await vipSection();
+  const validOfferKeys = [...Object.keys(sections),
+    ...(can("official") ? ["official"] : []),
+    ...(can("vip") ? ["vip"] : [])];
+  if(!validOfferKeys.includes(selectedOfferKey))
+    selectedOfferKey = validOfferKeys.includes(defaultOfferKey())
+      ? defaultOfferKey() : validOfferKeys[0];
+  if(selectedOfferKey === "official") sections.official = await officialSection();
+  if(selectedOfferKey === "vip") sections.vip = await vipSection();
   if(!sections[selectedOfferKey])
-    selectedOfferKey = sections[defaultOfferKey()]
-      ? defaultOfferKey() : Object.keys(sections)[0];
+    selectedOfferKey = Object.keys(sections)[0];
   offerMenuItems = buildOfferMenuItems(data, ref, welcome);
   renderOfferMenu();
   $("tab-offer").innerHTML = sections[selectedOfferKey];
