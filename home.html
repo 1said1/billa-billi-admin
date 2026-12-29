@@ -254,9 +254,13 @@ footer{margin-top:80px;border-top:1px solid var(--line);padding:40px 0 48px;back
   .reveal{opacity:1;transform:none;transition:none}
   .phone{transition:none}
 }
+.ic{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;
+  stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.verified-tick .ic{width:12px;height:12px;stroke-width:2.2}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-checkmark" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol><symbol id="i-location" viewBox="0 0 24 24"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></symbol></defs></svg>
 <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
 <canvas id="particles" aria-hidden="true"></canvas>
 
@@ -348,7 +352,7 @@ footer{margin-top:80px;border-top:1px solid var(--line);padding:40px 0 48px;back
                 <path d="M238 96 c-6 -14 -30 -14 -30 2 c0 12 16 20 30 30 c14 -10 30 -18 30 -30 c0 -16 -24 -16 -30 -2" fill="#e11d48"/>
               </svg>
               <div class="card-meta">
-                <b>Billa <span class="verified-tick">✓</span></b>
+                <b>Billa <span class="verified-tick"><svg class="ic" aria-hidden="true"><use href="#i-checkmark"/></svg></span></b>
                 <span data-hinglish="App ka mascot, asli profile nahi" data-hi="ऐप का शुभंकर, असली प्रोफ़ाइल नहीं">The app mascot, not a real profile</span>
               </div>
             </div>
@@ -357,8 +361,8 @@ footer{margin-top:80px;border-top:1px solid var(--line);padding:40px 0 48px;back
           </div>
         </div>
         <div class="phone-chips">
-          <div class="float-chip chip-verified"><span aria-hidden="true">✓</span><span><span data-hinglish="Verified profile" data-hi="सत्यापित प्रोफ़ाइल">Verified profile</span><small data-hinglish="manual selfie jaanch" data-hi="मैनुअल सेल्फ़ी जाँच">manual selfie check</small></span></div>
-          <div class="float-chip chip-near"><span aria-hidden="true">◎</span><span>Near Me<small data-hinglish="sirf ginti, exact jagah nahi" data-hi="केवल गिनती, सटीक जगह नहीं">counts only, no exact place</small></span></div>
+          <div class="float-chip chip-verified"><span aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-checkmark"/></svg></span><span><span data-hinglish="Verified profile" data-hi="सत्यापित प्रोफ़ाइल">Verified profile</span><small data-hinglish="manual selfie jaanch" data-hi="मैनुअल सेल्फ़ी जाँच">manual selfie check</small></span></div>
+          <div class="float-chip chip-near"><span aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-location"/></svg></span><span>Near Me<small data-hinglish="sirf ginti, exact jagah nahi" data-hi="केवल गिनती, सटीक जगह नहीं">counts only, no exact place</small></span></div>
         </div>
       </div>
     </div>

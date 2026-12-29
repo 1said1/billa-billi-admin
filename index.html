@@ -344,16 +344,7 @@ textarea:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
 /* Nav icons (decorative, existing labels unchanged) */
 nav button::before{display:inline-block;width:20px;flex:none;text-align:center;
   font-size:15px;line-height:1;opacity:.9}
-nav button[data-t="dash"]::before{content:"▦"}
-nav button[data-t="users"]::before{content:"◎"}
-nav button[data-t="photos"]::before{content:"▣"}
-nav button[data-t="verify"]::before{content:"✓"}
-nav button[data-t="reports"]::before{content:"⚑"}
-nav button[data-t="messages"]::before{content:"✉"}
-nav button[data-t="deletes"]::before{content:"⌫"}
-nav button[data-t="offer"]::before{content:"%"}
-nav button[data-t="push"]::before{content:"➤"}
-nav button[data-t="security"]::before{content:"⛨"}
+/* Tab icons are inline SVG now (icon-pack sprite at <body>). */
 .msg-unread{margin-left:auto}
 nav button .msg-unread{margin-left:6px}
 /* KPI cards */
@@ -1581,20 +1572,57 @@ body.sub .tab-loading p::before{border-top-color:#ff3e8a}
   a:active{opacity:1}
 }
 </style>
+
+<style id="icon-pack">
+/* One icon family (2026-12-29, Suraj: "Ek icon pack lagao"):
+   Ionicons-style outline icons, inline SVG sprite below, same
+   24 grid / stroke / currentColor everywhere. No CDN or font
+   (CSP blocks outside script/font). Old theme untouched. */
+.ic{width:18px;height:18px;flex:none;vertical-align:-3px;fill:none;
+  stroke:currentColor;stroke-width:1.6;stroke-linecap:round;
+  stroke-linejoin:round}
+.ic.sm{width:14px;height:14px;vertical-align:-2px}
+nav button::before{content:none!important}
+nav#tabs .ic{width:20px;height:20px;opacity:.85}
+nav#tabs button.on .ic{opacity:1}
+.burger-btn .ic{width:22px;height:22px;vertical-align:-5px}
+.badge{display:inline-flex;align-items:center;gap:4px}
+.badge .ic{width:13px;height:13px;vertical-align:0}
+h2 .ic{width:20px;height:20px;vertical-align:-3px;margin-right:2px}
+h3 .ic{width:17px;height:17px;vertical-align:-3px;margin-right:2px}
+.settings-menu button,.about-menu button,#settingsMenuBtn,
+#aboutMenuBtn,#logoutBtn{display:flex;align-items:center;gap:8px}
+.settings-menu button .ic,.about-menu button .ic,#settingsMenuBtn .ic,
+#aboutMenuBtn .ic,#logoutBtn .ic{width:17px;height:17px}
+#settingsAppControlBtn #appControlArrow{margin-left:auto;display:inline-flex}
+#settingsMenuBtn .ic,#aboutMenuBtn .ic,#logoutBtn .ic{margin-right:8px}
+.offer-menu button>span:first-child{display:inline-flex;align-items:center;gap:8px}
+.offer-menu .ic,.msheet-offers .ic{width:17px;height:17px}
+.msheet-offers button>span:first-child{display:inline-flex;align-items:center;gap:8px}
+.sec-cat summary .sec-cat-name{display:inline-flex;align-items:center;gap:9px}
+.sec-cat summary .ic{width:19px;height:19px;color:#ffd23e}
+body.sub .sec-cat summary .ic{color:#ff9ec4}
+.dash-section-arrow{display:inline-flex;align-items:center}
+#giftArrow{display:inline-flex;vertical-align:-2px}
+#cmdkBtn{display:inline-flex;align-items:center;gap:8px}
+</style>
 </head>
 <body>
+<!-- Icon sprite: one family for the whole panel. Dynamic rows use ic("name") which points at these symbols. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-dash" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.1M18.5 14.9c1.6.8 2.5 2.5 2.5 5.1"/></symbol><symbol id="i-photos" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M4 18l5-5 3.5 3.5L16 13l4 4"/></symbol><symbol id="i-verify" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M9 12l2 2 4-4.5"/></symbol><symbol id="i-reports" viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/></symbol><symbol id="i-messages" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol><symbol id="i-deletes" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></symbol><symbol id="i-offer" viewBox="0 0 24 24"><path d="M20.6 13.4 11 3H4v7l9.6 10.6a2 2 0 0 0 2.8 0l4.2-4.2a2 2 0 0 0 0-2.8z"/><circle cx="7.5" cy="7.5" r="1.6"/></symbol><symbol id="i-push" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></symbol><symbol id="i-security" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M12 8v4M12 15.5v.1"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol><symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></symbol><symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol><symbol id="i-chevron-up" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol><symbol id="i-checkmark" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.4l6.1-.8z"/></symbol><symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9M12 8v13M12 8c-4 0-5-1.2-5-2.6C7 3.6 8.4 3 9.4 3.6 11 4.6 12 8 12 8zm0 0c4 0 5-1.2 5-2.6 0-1.8-1.4-2.4-2.4-1.8C13 4.6 12 8 12 8z"/></symbol><symbol id="i-diamond" viewBox="0 0 24 24"><path d="M7 3h10l4 6-9 12L3 9z"/><path d="M3 9h18M12 21L8.5 9 12 3l3.5 6z"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol><symbol id="i-arrow-back" viewBox="0 0 24 24"><path d="M20 12H5M11 6l-6 6 6 6"/></symbol><symbol id="i-arrow-forward" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></symbol><symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></symbol><symbol id="i-log" viewBox="0 0 24 24"><path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h4"/></symbol><symbol id="i-subadmins" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M17 8l2 2 3.5-4"/></symbol><symbol id="i-appcontrol" viewBox="0 0 24 24"><path d="M5 7h9M18 7h1M5 12h3M12 12h7M5 17h11M20 17h-1"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="17" r="2"/></symbol><symbol id="i-about" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15" r="1.6"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.8v.1"/></symbol><symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4"/><path d="M15 8l4 4-4 4M19 12H9"/></symbol><symbol id="i-add-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 7l9 6 9-6"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="6" r="2.6"/><circle cx="18" cy="18" r="2.6"/><path d="M8.4 10.8l7.2-3.6M8.4 13.2l7.2 3.6"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8 20 3M16 7l3 3M13.5 9.5l2.5 2.5"/></symbol><symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M3 12s3.5-6 9-6c2 0 3.7.8 5.1 2M21 12s-3.5 6-9 6c-2 0-3.7-.8-5.1-2"/><path d="M4 4l16 16"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></symbol><symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol><symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/></symbol></defs></svg>
+<script>var ic=function(n,c){return '<svg class="ic '+(c||"")+'" aria-hidden="true"><use href="#i-'+n+'"/></svg>'};</script>
 <div class="wrap">
 <div class="burger-wrap hide" id="burgerWrap">
-<button id="burgerBtn" class="ghost burger-btn" aria-label="Menu" title="Menu" aria-haspopup="menu" aria-expanded="false" aria-controls="burgerMenu" onclick="toggleBurgerMenu(event)">☰</button>
+<button id="burgerBtn" class="ghost burger-btn" aria-label="Menu" title="Menu" aria-haspopup="menu" aria-expanded="false" aria-controls="burgerMenu" onclick="toggleBurgerMenu(event)"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg></button>
 <div id="burgerMenu" class="burger-menu hide" role="menu">
 <div id="burgerAccount" class="hide">
 <div class="settings-menu-wrap" id="settingsMenuWrap">
-<button id="settingsMenuBtn" class="ghost" title="Settings, Admin Log and Sub-Admins" aria-haspopup="menu" aria-expanded="false" aria-controls="settingsMenu" onclick="toggleSettingsMenu(event)">Settings</button>
+<button id="settingsMenuBtn" class="ghost" title="Settings, Admin Log and Sub-Admins" aria-haspopup="menu" aria-expanded="false" aria-controls="settingsMenu" onclick="toggleSettingsMenu(event)"><svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg>Settings</button>
 <div id="settingsMenu" class="settings-menu hide" role="menu">
-<button id="settingsLogBtn" role="menuitem" title="Open the Admin Log" data-settings-t="log" onclick="showSettingsSection('log')">Admin Log</button>
-<button id="settingsSubAdminsBtn" role="menuitem" title="Manage sub-admins (Main Admin only)" data-settings-t="subadmins" onclick="showSettingsSection('subadmins')">Sub-Admins</button>
-<button id="settingsPasswordBtn" role="menuitem" title="Change your admin password" data-settings-t="settings" onclick="showSettingsSection('settings')">Change password</button>
-<button id="settingsAppControlBtn" class="hide" role="menuitem" title="App Control — maintenance mode and minimum app version (Main Admin only)" aria-haspopup="true" aria-expanded="false" aria-controls="appControlBox" onclick="toggleAppControl(event)">App Control <span id="appControlArrow">▼</span></button>
+<button id="settingsLogBtn" role="menuitem" title="Open the Admin Log" data-settings-t="log" onclick="showSettingsSection('log')"><svg class="ic" aria-hidden="true"><use href="#i-log"/></svg>Admin Log</button>
+<button id="settingsSubAdminsBtn" role="menuitem" title="Manage sub-admins (Main Admin only)" data-settings-t="subadmins" onclick="showSettingsSection('subadmins')"><svg class="ic" aria-hidden="true"><use href="#i-subadmins"/></svg>Sub-Admins</button>
+<button id="settingsPasswordBtn" role="menuitem" title="Change your admin password" data-settings-t="settings" onclick="showSettingsSection('settings')"><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg>Change password</button>
+<button id="settingsAppControlBtn" class="hide" role="menuitem" title="App Control — maintenance mode and minimum app version (Main Admin only)" aria-haspopup="true" aria-expanded="false" aria-controls="appControlBox" onclick="toggleAppControl(event)"><svg class="ic" aria-hidden="true"><use href="#i-appcontrol"/></svg>App Control <span id="appControlArrow"><svg class="ic sm" aria-hidden="true"><use href="#i-chevron-down"/></svg></span></button>
 <div id="appControlBox" class="app-control hide">
 <div class="app-control-row"><span>Maintenance mode</span><button type="button" id="appControlMaintToggle" class="onoff" role="switch" aria-checked="false" aria-label="Maintenance mode" title="Maintenance mode ON / OFF" onclick="toggleMaintenanceDraft()"><span class="track"><span class="knob"></span></span><span class="state" id="appControlMaintState">OFF</span></button></div>
 <label class="small muted">Maintenance message<textarea id="appControlMaintMsg" rows="2" maxlength="300" placeholder="Shown in the app while maintenance is ON"></textarea></label>
@@ -1605,12 +1633,12 @@ body.sub .tab-loading p::before{border-top-color:#ff3e8a}
 </div>
 </div>
 <div class="about-menu-wrap hide" id="aboutMenuWrap">
-<button id="aboutMenuBtn" class="ghost" title="About this admin panel (Main Admin only)" aria-haspopup="menu" aria-expanded="false" aria-controls="aboutMenu" onclick="toggleAboutMenu(event)">About</button>
+<button id="aboutMenuBtn" class="ghost" title="About this admin panel (Main Admin only)" aria-haspopup="menu" aria-expanded="false" aria-controls="aboutMenu" onclick="toggleAboutMenu(event)"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg>About</button>
 <div id="aboutMenu" class="about-menu hide" role="menu">
-<button id="aboutSecurityBtn" role="menuitem" title="Open About — Security (Main Admin only)" data-about-t="about-security" onclick="showAboutSection('about-security')">Security</button>
+<button id="aboutSecurityBtn" role="menuitem" title="Open About — Security (Main Admin only)" data-about-t="about-security" onclick="showAboutSection('about-security')"><svg class="ic" aria-hidden="true"><use href="#i-about"/></svg>Security</button>
 </div>
 </div>
-<button id="logoutBtn" class="ghost burger-logout" title="Log out of the admin panel" onclick="doLogout()">Logout</button>
+<button id="logoutBtn" class="ghost burger-logout" title="Log out of the admin panel" onclick="doLogout()"><svg class="ic" aria-hidden="true"><use href="#i-logout"/></svg>Logout</button>
 </div>
 </div>
 </div>
@@ -1646,22 +1674,22 @@ body.sub .tab-loading p::before{border-top-color:#ff3e8a}
 <section id="app" class="hide">
 <div class="row" style="justify-content:space-between;align-items:center">
 <div id="who" class="muted"></div>
-<button id="cmdkBtn" class="ghost cmdk-hint" title="Search users, or jump to any tab (Ctrl+K)" onclick="openCmdk()"><span>Search users or jump to a tab</span><span class="cmdk-kbd">Ctrl+K</span></button>
+<button id="cmdkBtn" class="ghost cmdk-hint" title="Search users, or jump to any tab (Ctrl+K)" onclick="openCmdk()"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><span>Search users or jump to a tab</span><span class="cmdk-kbd">Ctrl+K</span></button>
 </div>
 <nav id="tabs">
-<button data-t="dash" title="Open Dashboard" class="on" onclick="show('dash')"><span class="nav-label">Dashboard</span></button>
-<button data-t="users" title="Open Users" onclick="show('users')"><span class="nav-label">Users</span></button>
-<button data-t="photos" title="Open Photos" onclick="show('photos')"><span class="nav-label">Photos</span><span id="photosPendingBadge" class="msg-unread hide">0</span></button>
-<button data-t="verify" title="Open Verification" onclick="show('verify')"><span class="nav-label">Verification</span><span id="verifyPendingBadge" class="msg-unread hide">0</span></button>
-<button data-t="reports" title="Open Reports" onclick="show('reports')"><span class="nav-label">Reports</span><span id="reportsPendingBadge" class="msg-unread hide">0</span></button>
-<button data-t="messages" title="Open Messages" onclick="show('messages')"><span id="messagesTabLabel" class="nav-label">Messages</span><span id="messagesUnreadBadge" class="msg-unread hide">0</span></button>
-<button data-t="deletes" title="Open Delete Requests" onclick="show('deletes')"><span class="nav-label">Delete Requests</span><span id="deletesPendingBadge" class="msg-unread hide">0</span></button>
+<button data-t="dash" title="Open Dashboard" class="on" onclick="show('dash')"><svg class="ic" aria-hidden="true"><use href="#i-dash"/></svg><span class="nav-label">Dashboard</span></button>
+<button data-t="users" title="Open Users" onclick="show('users')"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><span class="nav-label">Users</span></button>
+<button data-t="photos" title="Open Photos" onclick="show('photos')"><svg class="ic" aria-hidden="true"><use href="#i-photos"/></svg><span class="nav-label">Photos</span><span id="photosPendingBadge" class="msg-unread hide">0</span></button>
+<button data-t="verify" title="Open Verification" onclick="show('verify')"><svg class="ic" aria-hidden="true"><use href="#i-verify"/></svg><span class="nav-label">Verification</span><span id="verifyPendingBadge" class="msg-unread hide">0</span></button>
+<button data-t="reports" title="Open Reports" onclick="show('reports')"><svg class="ic" aria-hidden="true"><use href="#i-reports"/></svg><span class="nav-label">Reports</span><span id="reportsPendingBadge" class="msg-unread hide">0</span></button>
+<button data-t="messages" title="Open Messages" onclick="show('messages')"><svg class="ic" aria-hidden="true"><use href="#i-messages"/></svg><span id="messagesTabLabel" class="nav-label">Messages</span><span id="messagesUnreadBadge" class="msg-unread hide">0</span></button>
+<button data-t="deletes" title="Open Delete Requests" onclick="show('deletes')"><svg class="ic" aria-hidden="true"><use href="#i-deletes"/></svg><span class="nav-label">Delete Requests</span><span id="deletesPendingBadge" class="msg-unread hide">0</span></button>
 <span class="offer-menu-wrap" id="offerMenuWrap">
-<button id="offerTabBtn" data-t="offer" title="Offers — pick one from the list" aria-haspopup="menu" aria-expanded="false" aria-controls="offerMenu" onclick="toggleOfferMenu(event)"><span class="nav-label">Offer ▾</span></button>
+<button id="offerTabBtn" data-t="offer" title="Offers — pick one from the list" aria-haspopup="menu" aria-expanded="false" aria-controls="offerMenu" onclick="toggleOfferMenu(event)"><svg class="ic" aria-hidden="true"><use href="#i-offer"/></svg><span class="nav-label">Offer <svg class="ic sm" aria-hidden="true"><use href="#i-chevron-down"/></svg></span></button>
 <div id="offerMenu" class="offer-menu hide" role="menu"></div>
 </span>
-<button data-t="push" title="Open Push" onclick="show('push')"><span class="nav-label">Push</span></button>
-<button data-t="security" title="Open Security Alerts" onclick="show('security')"><span class="nav-label">Security Alerts</span><span id="securityUnreadBadge" class="msg-unread hide">0</span></button>
+<button data-t="push" title="Open Push" onclick="show('push')"><svg class="ic" aria-hidden="true"><use href="#i-push"/></svg><span class="nav-label">Push</span></button>
+<button data-t="security" title="Open Security Alerts" onclick="show('security')"><svg class="ic" aria-hidden="true"><use href="#i-security"/></svg><span class="nav-label">Security Alerts</span><span id="securityUnreadBadge" class="msg-unread hide">0</span></button>
 </nav>
 
 <div id="tab-dash"></div>
@@ -1672,7 +1700,7 @@ body.sub .tab-loading p::before{border-top-color:#ff3e8a}
 <div style="flex:2;min-width:200px"><input id="q" placeholder="Search name, BBM-1042, email or city"></div>
 <div style="flex:1;min-width:140px"><select id="qGender" onchange="loadUsers()"><option value="">Male + Female</option><option value="billa">Male</option><option value="billi">Female</option></select></div>
 <div style="flex:1;min-width:140px"><select id="qFilter" onchange="loadUsers()"><option value="">All</option><option value="verified">Verified</option><option value="unverified">Unverified</option><option value="premium">Premium</option><option value="banned">Banned</option></select></div>
-<button id="searchBtn" title="Search users with these filters" onclick="loadUsers()">Search</button>
+<button id="searchBtn" title="Search users with these filters" onclick="loadUsers()"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg> Search</button>
 </div>
 <div id="deepFilters" class="form-grid hide">
 <div><input id="qCity" placeholder="City / area"></div>
@@ -1702,7 +1730,7 @@ body.sub .tab-loading p::before{border-top-color:#ff3e8a}
 <div class="cmdk" role="dialog" aria-modal="true" aria-label="Quick jump">
 <input id="cmdkInput" placeholder="Jump to a tab, or type a name / BBM code to search users" autocomplete="off" title="Type to filter, Enter to open" oninput="cmdkIndex=0;renderCmdk()" onkeydown="cmdkKey(event)">
 <div id="cmdkList" class="cmdk-list" role="listbox"></div>
-<p class="muted small" style="margin:8px 2px 0">↑ ↓ choose · Enter open · Esc close</p>
+<p class="muted small" style="margin:8px 2px 0"><svg class="ic sm" aria-hidden="true"><use href="#i-chevron-up"/></svg> <svg class="ic sm" aria-hidden="true"><use href="#i-chevron-down"/></svg> choose · Enter open · Esc close</p>
 </div>
 </div>
 </div>
@@ -1962,7 +1990,7 @@ const T = {
  giftNotRecorded:"Not recorded (old gift)", giftViewBtn:"View who gave to whom",
  giftSqlMissing:"Run backend-admin-gift-detail.sql for this list.",
  giftEndsLine:"Ends: {d}", giftDaysLine:"{n} days",
- verifiedTag:"✓ Verified", notVerifiedTag:"Not verified", rewardGiven:"Given ({n} days)", rewardPending:"Pending — verification awaited", rewardExpired:"Expired",
+ verifiedTag:"Verified", notVerifiedTag:"Not verified", rewardGiven:"Given ({n} days)", rewardPending:"Pending — verification awaited", rewardExpired:"Expired",
  thPhoto:"Photo", thUser:"User", thCity:"City", thStatus:"Status", thReports:"Reports", thAccount:"Account",
  lastLogin:"Last login", noUser:"No user found.", nothing:"Nothing here.",
  exactLoc:"Exact location is not shown even to the admin.", noPhoto:"No photo.",
@@ -1972,14 +2000,14 @@ const T = {
  accountLogin:"Account and login", accountMade:"Account created", loginMethod:"Login method",
  anonymous:" (anonymous/guest)", revealBtn:"Show full (will be logged)",
  emailConfirmYes:"Confirmed", emailConfirmNo:"Not confirmed", preference:"Preference",
- verifiedYes:"✓ Verified — ", notVerified:"Not verified.", decision:"Decision: ",
+ verifiedYes:"Verified — ", notVerified:"Not verified.", decision:"Decision: ",
  revokeVerifyBtn:"Revoke verification", revokeVerifyReasonPh:"Reason for revoke (required, the user may see it)",
  revokeVerifyReasonRequired:"Write the reason for the verification revoke first — it will not happen without a reason.",
  revokeVerifyNote:"Revoking removes the ✓ badge and verification benefits at once. The user will have to do selfie verification again.",
  revokeVerifyConfirm:"Revoke this user's verification? The ✓ badge will be removed and they will have to verify again.",
  revokeVerifyDone:"Verification revoked. It has been written to the Admin Log.",
  revokeVerifySqlMissing:"First run backend-verification-revoke-permission.sql in the Supabase SQL Editor, then this button will work.",
- grantVerifyBtn:"Give verification ✓", grantVerifyReasonPh:"Reason for giving verification (required, saved in Admin Log)",
+ grantVerifyBtn:"Give verification", grantVerifyReasonPh:"Reason for giving verification (required, saved in Admin Log)",
  grantVerifyReasonRequired:"Write the reason first — verification will not be given without a reason.",
  grantVerifyNote:"Give verification directly, without the selfie flow. The ✓ badge and all verification benefits apply at once.",
  grantVerifyConfirm:"Give this user verification without selfies? The ✓ badge and benefits will apply at once.",
@@ -2035,7 +2063,7 @@ const T = {
  photoRejectDefault:"The photo is not clear, please add another photo",
  pendingVerifyH:"Pending Verification ({n})",
  selfieNote:"Selfies are for review only. Do not download or share them anywhere.",
- mainDpLabel:"★ Main DP — compare with the selfies", noMainDp:"No Main DP on this profile.", mainDpPending:"Main DP is still pending photo approval.",
+ mainDpLabel:"Main DP — compare with the selfies", noMainDp:"No Main DP on this profile.", mainDpPending:"Main DP is still pending photo approval.",
  noPendingVerify:"No pending verification.",
  verifyRejectDefault:"The selfie is not clear, please try again",
  reportsInboxH:"Reports Inbox ({n})", lookFirst:"Look first",
@@ -2046,7 +2074,7 @@ const T = {
  messagesThLast:"Last message", messagesThWhen:"Time", messagesThUnread:"Unread",
  messagesUnread:"{n} unread", messagesTotal:"{n} messages in total",
  messagesSensitive:"Sensitive", messagesSensitiveTag:"Sensitive message",
- messagesBack:"← Back to Messages list", messagesMarkRead:"✓ Mark as read",
+ messagesBack:"Back to Messages list", messagesMarkRead:"Mark as read",
  messagesMarked:"Marked as read ✓ ({n} messages)", messagesAllRead:"All read ✓",
  messagesUnreadTag:"Unread", messagesReadAt:"Read: {d}",
  messagesRefresh:"Refresh", messagesLoading:"Loading messages…",
@@ -2076,13 +2104,13 @@ const T = {
  reportBanReasonPrompt:"Write the reason for the ban (required, it goes to the Admin Log):",
  reportBanReasonRequired:"A reason for the ban is required — it will not happen without one.",
  reportBanNote:"Banned on report (admin website)", reportDismissNote:"Report dismissed (admin website)",
- reportDoneBtn:"Done ✓", reportDoneNote:"Help report handled (admin website)",
+ reportDoneBtn:"Done", reportDoneNote:"Help report handled (admin website)",
  voiceEvidenceBtn:"Voice evidence", voiceEvidenceH:"Voice evidence",
  voiceEvidenceNote:"Play in this panel only — there is no download. Every play is written to the Admin Log with your name.",
  voiceEvidenceNoPerm:"Voice evidence needs both the Reports and Chat evidence permissions. Ask the Main Admin to turn on both ticks for you. The backend blocks it too, so there is no Play button here.",
  voiceEvidenceLoading:"Loading voice evidence…",
  voiceEvidenceEmpty:"No voice evidence on this report.",
- voiceEvidencePlay:"▶ Play", voiceEvidencePlaying:"Loading the 60-second play link…",
+ voiceEvidencePlay:"Play", voiceEvidencePlaying:"Loading the 60-second play link…",
  voiceEvidenceReady:"Ready", voiceEvidenceAwaiting:"Awaiting upload",
  voiceEvidenceDeleted:"Deleted",
  voiceEvidenceAwaitingNote:"The reporter's phone has not uploaded the playable copy yet, so it cannot be played right now.",
@@ -2119,8 +2147,8 @@ const T = {
  offerUpdated:"Price changed. The new price will show on the app paywall.",
  offerInvalid:"Keep the name at least 2 characters, offer price ₹0 or more (₹0 = free), actual price not below the offer price, and days between 0 and 3650.",
  offerSqlMissing:"To add/edit offers, first run backend-admin-offers.sql in the Supabase SQL Editor. Until then only ON/OFF will work.",
- welcomeMenu:"🎁 Welcome Offer Girls",
- welcomeH:"🎁 Welcome Offer — 90 days free Premium for verified girls",
+ welcomeMenu:"Welcome Offer Girls",
+ welcomeH:"Welcome Offer — 90 days free Premium for verified girls",
  welcomeNowOn:"The Welcome Offer is <b>ON</b> right now.",
  welcomeNowOff:"The Welcome Offer is <b>OFF</b> right now.",
  welcomeDesc:"ON: a verified girl (18+, verification approved) gets 90 days of free Premium automatically on approval. One claim per device. OFF: no new grants start; girls who already got the 90 days keep them until they finish. Referral or paid Premium stacks after it.",
@@ -2164,7 +2192,7 @@ const T = {
  ooListH:"Sent official offers ({n})", ooListEmpty:"No official offer sent yet.",
  ooClaims:"Claims: {n}", ooClaimsBtn:"See who claimed (chat)", ooClaimsHide:"Close chat",
  ooClaimsH:"Official chat — users who claimed ({n})", ooClaimsEmpty:"Nobody has claimed yet.",
- ooClaimedAt:"Claimed:", ooClaimedBadge:"Claimed ✓", ooSentAt:"Sent:", ooFromTo:"Starts: {a} · Ends: {b}",
+ ooClaimedAt:"Claimed:", ooClaimedBadge:"Claimed", ooSentAt:"Sent:", ooFromTo:"Starts: {a} · Ends: {b}",
  ooDaysLine:"{n} days Premium will be given", ooMsgOnly:"Message only (no premium)",
  ooOnDone:"Official offer is ON. Users can claim (within the dates).",
  ooOffDone:"Official offer is OFF. No new claims now.",
@@ -2194,7 +2222,7 @@ const T = {
  vipSegmentL:"Segment", vipSegmentAll:"All (no segment)",
  vipSegPurchased:"Most Purchased", vipSegLoyal:"Loyal", vipSegReferral:"Most Referral",
  vipLimitL:"Up to how many users (limit, empty = all)", vipLimitPh:"For example: 100",
- vipSpecialH:"⭐ A different price for a special user",
+ vipSpecialH:"A different price for a special user",
  vipSpecialNote:"Bulk only: special users are ADDED to everyone matching the filter above — adding one special user here does NOT make it a one-person offer. For only one person, use the BBM ID box at the top. Their own price: leave it empty and the normal price applies.",
  vipSpecialSearchPh:"Search BBM-1042 or email", vipSearchBtn:"Search",
  vipSearchFirst:"Write a BBM code or email first, then search.",
@@ -2403,13 +2431,13 @@ function applyStaticText(){
   $("resetNewL").textContent = t("newPassL");
   $("resetConfirmL").textContent = t("confirmPassL");
   $("resetBtn").textContent = t("resetBtn");
-  $("settingsMenuBtn").textContent = t("settingsTab");
-  $("settingsLogBtn").textContent = t("adminLog");
-  $("settingsSubAdminsBtn").textContent = t("subAdminsTab");
-  $("settingsPasswordBtn").textContent = t("changePassBtn");
+  $("settingsMenuBtn").innerHTML = ic("settings") + esc(t("settingsTab"));
+  $("settingsLogBtn").innerHTML = ic("log") + esc(t("adminLog"));
+  $("settingsSubAdminsBtn").innerHTML = ic("subadmins") + esc(t("subAdminsTab"));
+  $("settingsPasswordBtn").innerHTML = ic("key") + esc(t("changePassBtn"));
   $("q").placeholder = t("searchPh");
   $("qFilter").options[0].textContent = t("filterAll");
-  $("searchBtn").textContent = t("searchBtn");
+  $("searchBtn").innerHTML = ic("search") + " " + esc(t("searchBtn"));
   $("messagesTabLabel").textContent = t("messagesTab");
   if(whoEmail) $("who").textContent = whoText();
 }
@@ -2770,7 +2798,7 @@ function toggleGiftList(){
   if(!box) return;
   const open = box.classList.toggle("hide") === false;
   const arrow = $("giftArrow");
-  if(arrow) arrow.textContent = open ? "▲" : "▼";
+  if(arrow) arrow.innerHTML = ic(open ? "chevron-up" : "chevron-down", "sm");
 }
 /* Dashboard sections start closed (minimalist). Clicking the title
    opens/closes that section; the open state survives a dashboard
@@ -2784,7 +2812,7 @@ function toggleDashSection(id){
   const head = $("dash-head-" + id);
   if(head) head.setAttribute("aria-expanded", open ? "true" : "false");
   const arrow = $("dash-arrow-" + id);
-  if(arrow) arrow.textContent = open ? "▲" : "▼";
+  if(arrow) arrow.innerHTML = ic(open ? "chevron-up" : "chevron-down", "sm");
 }
 function dashSection(id, title, summary, body, cardClass){
   const open = dashOpenSections.has(id);
@@ -2795,7 +2823,7 @@ function dashSection(id, title, summary, body, cardClass){
       onclick="toggleDashSection('${id}')">
       <span class="dash-section-title">${title}</span>
       ${summary ? `<span class="dash-section-summary">${summary}</span>` : ""}
-      <span class="dash-section-arrow" id="dash-arrow-${id}">${open ? "▲" : "▼"}</span>
+      <span class="dash-section-arrow" id="dash-arrow-${id}">${ic(open ? "chevron-up" : "chevron-down", "sm")}</span>
     </button>
     <div id="dash-body-${id}" class="dash-section-body${open ? "" : " hide"}">${body}</div>
   </div>`;
@@ -3214,7 +3242,7 @@ async function loadDuplicatePurchases(){
     <td>${who(r)}</td><td>${inrFmt(r.amount_inr)}</td>
     <td class="small">${dt(r.first_at)}<br>${dt(r.second_at)}</td>
     <td class="small">${esc(r.seconds_between ?? "—")} sec<br>
-      ${esc(r.first_source || "")} → ${esc(r.second_source || "")}</td>
+      ${esc(r.first_source || "")} ${ic("arrow-forward","sm")} ${esc(r.second_source || "")}</td>
     </tr>`).join("");
   const blockedRows = blocked.map(r => `<tr>
     <td>${who(r)}</td><td>${inrFmt(r.amount_inr)}</td>
@@ -3285,7 +3313,7 @@ function fakeHtml(f){
         <span class="muted small">${esc(extra ? extra(g) : "")}</span>
         <div class="small">${(g.accounts || []).map(u =>
           `${userLink(u)} · ${genderWord(u.gender)} · ${esc(u.city || "")}
-           ${u.is_verified ? "· ✓" : ""}${u.is_banned ? "· Banned" : ""}`).join("<br>")}</div>
+           ${u.is_verified ? "· " + ic("checkmark","sm") : ""}${u.is_banned ? "· Banned" : ""}`).join("<br>")}</div>
       </div>`).join("")
       : `<p class="muted small">Nothing found.</p>`);
   const total = (f.duplicate_photo_groups || []).length
@@ -3479,10 +3507,10 @@ function subWorkHtml(w){
     <td><b>${numFmt(a.total_actions)}</b>
       <div class="muted small">${numFmt(a.active_days)} active days</div></td>
     <td>${numFmt(Number(a.verification_approved || 0) + Number(a.verification_rejected || 0))}
-      <div class="muted small">✓ ${numFmt(a.verification_approved)} · ✕ ${numFmt(a.verification_rejected)}
+      <div class="muted small">${ic("checkmark","sm")} ${numFmt(a.verification_approved)} · ${ic("close","sm")} ${numFmt(a.verification_rejected)}
       · wait ${mins(a.verification_avg_wait_minutes)}</div></td>
     <td>${numFmt(Number(a.photos_approved || 0) + Number(a.photos_rejected || 0))}
-      <div class="muted small">✓ ${numFmt(a.photos_approved)} · ✕ ${numFmt(a.photos_rejected)}</div></td>
+      <div class="muted small">${ic("checkmark","sm")} ${numFmt(a.photos_approved)} · ${ic("close","sm")} ${numFmt(a.photos_rejected)}</div></td>
     <td>${numFmt(Number(a.reports_actioned || 0) + Number(a.reports_dismissed || 0)
         + Number(a.report_bans || 0))}
       <div class="muted small">warn ${numFmt(a.warnings)} · wait ${mins(a.report_avg_wait_minutes)}</div></td>
@@ -3583,7 +3611,7 @@ function toggleAppControl(event){
   const willOpen = box.classList.contains("hide");
   box.classList.toggle("hide", !willOpen);
   $("settingsAppControlBtn").setAttribute("aria-expanded", String(willOpen));
-  $("appControlArrow").textContent = willOpen ? "▲" : "▼";
+  $("appControlArrow").innerHTML = ic(willOpen ? "chevron-up" : "chevron-down", "sm");
   if(willOpen && !appControlLoaded) loadAppControl();
 }
 async function setAppConfigKey(key, value){
@@ -3698,7 +3726,7 @@ async function loadDash(){
     const inner = `<span class="dq-label">${esc(label)}</span>`
       + `<span class="dq-num">${esc(val ?? "—")}</span>`
       + (sub ? `<span class="dq-sub">${esc(sub)}</span>` : "")
-      + (tab ? `<span class="dq-open">${esc(openLabel)} →</span>` : "");
+      + (tab ? `<span class="dq-open">${esc(openLabel)} ${ic("arrow-forward","sm")}</span>` : "");
     return tab
       ? `<button type="button" class="dash-quick-card${attn}" `
         + `title="${esc(openLabel)}" onclick="show('${tab}')">${inner}</button>`
@@ -3786,7 +3814,7 @@ async function loadDash(){
         <td>${esc(s.referral_users_came ?? 0)}</td><td>₹0</td></tr>
       <tr class="click" tabindex="0" title="Open / close the admin gift list" onclick="toggleGiftList()">
         <td><b>${t("giftRowName")}</b>
-        <div class="muted small">${t("giftViewBtn")} <span id="giftArrow">▼</span></div></td><td>₹0</td>
+        <div class="muted small">${t("giftViewBtn")} <span id="giftArrow">${ic("chevron-down","sm")}</span></div></td><td>₹0</td>
         <td>${esc(s.admin_gifts_total ?? 0)}</td><td>—</td><td>₹0</td></tr>
       </table>
       <p class="muted small">${t("purchasesTodayLine",
@@ -3820,7 +3848,7 @@ async function loadDash(){
   if(can("offer") && s){
     const person = p => `<b>${esc(p?.name || "—")}</b> <span class="badge">${code(p?.code)}</span>
       <div class="muted small">${esc(maskEmail(p?.email_masked))} ·
-      ${p?.is_verified ? esc(t("verifiedTag")) : esc(t("notVerifiedTag"))}</div>`;
+      ${p?.is_verified ? ic("checkmark","sm") + " " + esc(t("verifiedTag")) : esc(t("notVerifiedTag"))}</div>`;
     const giver = g => !g ? `<span class="muted">${t("giftNotRecorded")}</span>`
       : `<b>${esc(g.name || (g.is_main ? t("mainAdminWord") : t("subAdminWord")))}</b>
          ${g.category ? `<span class="badge pink">${esc(g.category)}</span>` : ""}
@@ -3887,7 +3915,7 @@ function userStoryHtml(story){
   return `<div class="card user-story-card"><h2>User story</h2>
     <p><b>${esc(p.display_name || "—")}</b> <span class="badge">${code(p.admin_code)}</span>
     <span class="badge">${genderWord(p.gender)}</span>
-    ${p.is_verified ? '<span class="badge yellow">✓ Verified</span>' : ""}
+    ${p.is_verified ? '<span class="badge yellow">' + ic("checkmark","sm") + ' Verified</span>' : ""}
     ${p.is_banned ? '<span class="badge red">Banned</span>' : ""}</p>
     <p class="muted small">${esc(p.area ? p.area + ", " : "")}${esc(p.city || "")}
       · Age ${esc(p.age ?? "—")}</p>
@@ -3963,16 +3991,16 @@ async function renderUsersPage(){
     ? `${usersRows.length} user${usersRows.length === 1 ? "" : "s"}`
     : `${usersRows.length}+ users`;
   const pager = `<div class="users-pager" aria-label="Users pages">
-    <button class="ghost" title="Previous page" onclick="goUsersPage(${usersPage - 1})"${usersPage <= 1 ? " disabled" : ""}>← Previous</button>
+    <button class="ghost" title="Previous page" onclick="goUsersPage(${usersPage - 1})"${usersPage <= 1 ? " disabled" : ""}>${ic("arrow-back","sm")} Previous</button>
     <span class="users-page-info">Page ${usersPage} of ${totalPages} · ${totalLabel}</span>
-    <button title="Next page" onclick="goUsersPage(${usersPage + 1})"${usersPage >= totalPages ? " disabled" : ""}>Next →</button>
+    <button title="Next page" onclick="goUsersPage(${usersPage + 1})"${usersPage >= totalPages ? " disabled" : ""}>Next ${ic("arrow-forward","sm")}</button>
     </div>` + (usersTotalExact ? "" :
     `<p class="muted small users-pager-note">Showing the first ${usersRows.length} users. Search or filter to narrow the list.</p>`);
   $("usersList").innerHTML = `<table class="users-table"><tr><th>${t("thPhoto")}</th><th>${t("thUser")}</th><th>${t("thCity")}</th><th>${t("thStatus")}</th><th>${t("thReports")}</th><th>${t("thAccount")}</th><th></th></tr>` +
     pageRows.map(r=>`<tr class="click" tabindex="0" onclick="${canDetail ? `openUser('${aid(r.user_id)}')` : `openUserStory('${aid(r.user_id)}')`}">
       <td class="cell-photo">${urls[r.main_photo_path]?`<img class="ph" alt="" style="width:54px;height:68px" src="${esc(urls[r.main_photo_path])}">`:"—"}</td>
       <td class="cell-user"><b>${esc(r.display_name)}</b>, ${esc(r.age)}<br><span class="badge">${code(r.admin_code)}</span>
-      <span class="badge">${r.gender==="billi"?"Female":"Male"}</span>${r.is_verified?'<span class="badge yellow">✓ Verified</span>':""}${r.is_premium?'<span class="badge pink">Premium</span>':""}${r.is_vip?'<span class="badge pink">VIP</span>':""}${r.is_banned?'<span class="badge red">Banned</span>':""}</td>
+      <span class="badge">${r.gender==="billi"?"Female":"Male"}</span>${r.is_verified?'<span class="badge yellow">' + ic("checkmark","sm") + ' Verified</span>':""}${r.is_premium?'<span class="badge pink">Premium</span>':""}${r.is_vip?'<span class="badge pink">VIP</span>':""}${r.is_banned?'<span class="badge red">Banned</span>':""}</td>
       <td data-label="${t("thCity")}">${esc(r.area?r.area+", ":"")}${esc(r.city)}</td>
       <td class="small" data-label="${t("thStatus")}">${t("lastLogin")}: ${dt(r.last_sign_in_at)}</td>
       <td data-label="${t("thReports")}">${esc(r.open_reports_count ?? r.reports_count ?? "—")}
@@ -4092,7 +4120,7 @@ async function openUser(id){
     : `<p class="muted">${t("devicesEmpty")}</p>`}`;
   const summaryStrip=`<div class="summary-strip">
     <div class="summary-cell"><div class="k">${t("sumVerified")}</div>
-      <div class="v">${u.is_verified?"✓ Verified":"Not verified"}</div>
+      <div class="v">${u.is_verified?ic("checkmark","sm")+" Verified":"Not verified"}</div>
       ${u.is_verified&&u.verified_at?`<div class="muted small">${dt(u.verified_at)}</div>`:""}</div>
     <div class="summary-cell"><div class="k">${t("sumPremium")}</div>
       <div class="v">${activePurchase
@@ -4112,7 +4140,7 @@ async function openUser(id){
     + `<div class="card user-detail-card">
     <h2>${esc(u.display_name)}, ${esc(u.age)} <span class="badge">${code(u.admin_code)}</span>
     <span class="badge">${u.gender==="billi"?"Female":"Male"}</span>
-    ${u.is_verified?'<span class="badge yellow">✓ Verified</span>':""}
+    ${u.is_verified?'<span class="badge yellow">' + ic("checkmark","sm") + ' Verified</span>':""}
     ${u.is_banned?'<span class="badge red">Banned</span>':""}</h2>
     <p>${esc(u.bio||"")}</p>
     <p class="muted">${esc(u.area?u.area+", ":"")}${esc(u.city)} · ${t("exactLoc")}</p>
@@ -4123,7 +4151,7 @@ async function openUser(id){
       ${can("ban")?`<button class="ghost" onclick="document.getElementById('detailBan')?.scrollIntoView({behavior:'smooth',block:'start'})">Ban / Unban</button>`:""}
     </div>
     ${can("photos")?`<div class="row">${(u.photos||[]).map(p=>`<div>${urls[p.storage_path]?`<img class="ph" alt="" src="${esc(urls[p.storage_path])}">`:"<div class='ph'></div>"}
-      <div class="small">${p.is_main?"★ Main · ":""}${esc(st(p.status))}${p.reason?"<br>"+esc(p.reason):""}</div></div>`).join("") || "<p class='muted'>"+t("noPhoto")+"</p>"}</div>`:""}
+      <div class="small">${p.is_main?ic("star","sm")+" Main · ":""}${esc(st(p.status))}${p.reason?"<br>"+esc(p.reason):""}</div></div>`).join("") || "<p class='muted'>"+t("noPhoto")+"</p>"}</div>`:""}
 
     <h3>${t("accountLogin")}</h3>
     <table>
@@ -4139,7 +4167,7 @@ async function openUser(id){
     </table>
 
     <h3 id="detailVerification">Verification</h3>
-    <p>${u.is_verified?t("verifiedYes")+dt(u.verified_at):t("notVerified")}</p>
+    <p>${u.is_verified?ic("checkmark","sm")+" "+t("verifiedYes")+dt(u.verified_at):t("notVerified")}</p>
     ${u.is_verified && can("verification")?`<p class="muted small">${t("revokeVerifyNote")}</p>
     <div class="row">
       <div style="flex:2;min-width:200px"><input id="revokeVerifyReason" maxlength="300" placeholder="${t("revokeVerifyReasonPh")}"></div>
@@ -4148,7 +4176,7 @@ async function openUser(id){
     ${!u.is_verified && can("grant_verification")?`<p class="muted small">${t("grantVerifyNote")}</p>
     <div class="row">
       <div style="flex:2;min-width:200px"><input id="grantVerifyReason" maxlength="300" placeholder="${t("grantVerifyReasonPh")}"></div>
-      <button class="green" onclick="grantVerification('${aid(u.user_id)}')">${t("grantVerifyBtn")}</button>
+      <button class="green" onclick="grantVerification('${aid(u.user_id)}')">${ic("checkmark","sm")} ${t("grantVerifyBtn")}</button>
     </div>`:""}
     ${can("verification")?list(u.verification_history,v=>`<div class="small">${dt(v.created_at)} — <b>${esc(st(v.status))}</b>${v.reason?" · "+esc(v.reason):""}${v.reviewed_at?" · "+t("decision")+dt(v.reviewed_at):""}</div>`):""}
 
@@ -4310,7 +4338,7 @@ async function loadPhotos(){
       `<option value="">All photos</option><option value="main">Main photo only</option>`)
       +`<div class="row">`+rows.map(r=>`<div class="card filter-item" data-tags="${r.is_main?"main":""}" style="margin:0">
       ${urls[r.storage_path]?`<img class="ph" alt="" src="${esc(urls[r.storage_path])}">`:""}
-      <div><b>${esc(r.display_name)}</b> · ${r.gender==="billi"?"Female":"Male"} · ${esc(r.city)}${r.is_main?" · ★ Main":""}</div>
+      <div><b>${esc(r.display_name)}</b> · ${r.gender==="billi"?"Female":"Male"} · ${esc(r.city)}${r.is_main?" · "+ic("star","sm")+" Main":""}</div>
       <div class="muted small">${dt(r.created_at)}</div>
       <div class="row"><button class="green" title="Approve this photo" onclick="reviewPhoto('${aid(r.photo_id)}',true)">Approve</button>
       <button class="red" title="Reject this photo (reason asked)" onclick="reviewPhoto('${aid(r.photo_id)}',false)">Reject</button></div></div>`).join("")+"</div>"
@@ -4340,10 +4368,10 @@ async function loadVerify(){
     html += `<div class="card filter-item" data-tags="${r.gender==="billi"?"billi":"billa"}"><b>${esc(r.display_name)}</b> · ${r.gender==="billi"?"Female":"Male"} · ${esc(r.city)}
       <span class="muted small">${dt(r.created_at)}</span>
       <div class="row"><div>${dpUrls[r.main_dp_path]?`<img class="maindp" alt="" src="${esc(dpUrls[r.main_dp_path])}">`:`<p class="muted">${t("noMainDp")}</p>`}
-        <div class="small"><b>${t("mainDpLabel")}</b>${r.main_dp_status&&r.main_dp_status!=="approved"?`<br><span class="muted">${t("mainDpPending")}</span>`:""}</div></div>
+        <div class="small"><b>${ic("star","sm")} ${t("mainDpLabel")}</b>${r.main_dp_status&&r.main_dp_status!=="approved"?`<br><span class="muted">${t("mainDpPending")}</span>`:""}</div></div>
       ${steps.map(([step,path])=>`<div>${urls[path]?`<img class="selfie" alt="" src="${esc(urls[path])}">`:""}
         <div class="small">${esc(step)}</div></div>`).join("")}</div>
-      <div class="row"><button class="green" title="Approve verification and give the ✓ badge" onclick="reviewVerify('${aid(r.request_id)}',true)">Approve ✓</button>
+      <div class="row"><button class="green" title="Approve verification and give the ✓ badge" onclick="reviewVerify('${aid(r.request_id)}',true)">Approve ${ic("checkmark","sm")}</button>
       <button class="red" title="Reject verification (reason asked)" onclick="reviewVerify('${aid(r.request_id)}',false)">Reject</button></div></div>`;
   }
   $("tab-verify").innerHTML = html + "</div>";
@@ -4465,7 +4493,7 @@ async function toggleVoiceEvidence(id){
         const eid = e.evidence_id || e.id || "";
         const status = e.status || "ready";
         const who = [e.reporter_name, e.reported_name].filter(Boolean)
-          .map(esc).join(" → ");
+          .map(esc).join(" " + ic("arrow-forward","sm") + " ");
         return `<div class="chat-msg">
           <span class="badge ${status === "ready" ? "yellow" : "red"}">${esc(statusLabel(status))}</span>
           ${e.duration_seconds ? `<span class="muted small">${t("voiceEvidenceSeconds",{n:e.duration_seconds})}</span>` : ""}
@@ -4473,7 +4501,7 @@ async function toggleVoiceEvidence(id){
           ${who ? `<div class="small">${who}</div>` : ""}
           ${status === "ready" && eid
             ? `<div class="row" style="margin-top:8px">
-                 <button class="ghost" onclick="playVoiceEvidence('${aid(eid)}', this)">${t("voiceEvidencePlay")}</button>
+                 <button class="ghost" onclick="playVoiceEvidence('${aid(eid)}', this)">${ic("play","sm")} ${t("voiceEvidencePlay")}</button>
                </div>
                <audio id="voice-audio-${aid(eid)}" class="hide" controls
                  controlsList="nodownload" preload="none"
@@ -4522,7 +4550,7 @@ async function loadReports(){
     ${r.is_sensitive?'<span class="badge red">'+t("lookFirst")+'</span>':""}${kindBadge(r)}
     <b>${esc(r.kind==="help"?(r.help_option||r.reason):r.reason)}</b> · ${esc(st(r.status))} · <span class="muted small">${dt(r.created_at)}</span><br>
     Report: <a href="#" onclick="openUser('${aid(r.reporter_id)}');return false">${esc(r.reporter_name)} (${code(r.reporter_code)})</a>
-    ${r.reported_id?`→ <a href="#" onclick="openUser('${aid(r.reported_id)}');return false">${esc(r.reported_name)} (${code(r.reported_code)})</a>`:""}
+    ${r.reported_id?`${ic("arrow-forward","sm")} <a href="#" onclick="openUser('${aid(r.reported_id)}');return false">${esc(r.reported_name)} (${code(r.reported_code)})</a>`:""}
     ${r.details?"<br>"+esc(r.details):""}${r.admin_note?"<br><span class='muted'>"+t("adminNote")+esc(r.admin_note)+"</span>":""}
     <div class="row" style="margin-top:8px">
       ${can("chat_evidence") && r.reported_id
@@ -4533,7 +4561,7 @@ async function loadReports(){
         ${r.reported_id ? `<button class="yellow" onclick="reportAction('${aid(r.report_id)}','warn')">Warning</button>` : ""}
         ${r.reported_id && can("ban") ? `<button class="red" onclick="reportAction('${aid(r.report_id)}','ban')">Ban</button>` : ""}
         <button class="ghost" onclick="reportAction('${aid(r.report_id)}','dismiss')">Dismiss</button>
-        <button class="green" onclick="reportAction('${aid(r.report_id)}','actioned')">${t("reportDoneBtn")}</button>` : ""}
+        <button class="green" onclick="reportAction('${aid(r.report_id)}','actioned')">${t("reportDoneBtn")} ${ic("checkmark","sm")}</button>` : ""}
     </div>
     <div id="evidence-${aid(r.report_id)}" class="evidence-box hide"></div>
     <div id="voice-evidence-${aid(r.report_id)}" class="evidence-box hide"></div>
@@ -4591,7 +4619,7 @@ async function refreshMessagesBadge(){
 }
 function messagesSqlCard(e, back){
   return `<div class="card"><h2>${t("messagesH",{n:0})}</h2>
-    ${back?`<button class="ghost" onclick="loadMessages()">${t("messagesBack")}</button>`:""}
+    ${back?`<button class="ghost" onclick="loadMessages()">${ic("arrow-back","sm")} ${t("messagesBack")}</button>`:""}
     <p>${t("messagesSqlMissing")}</p>
     <p class="muted small">${esc(e.message||"")}</p></div>`;
 }
@@ -4649,7 +4677,7 @@ async function openMessageThread(userId){
 async function loadMessageThread(userId){
   if(!can("messages")){ $("tab-messages").innerHTML = ""; return; }
   const u = currentMessageUser || {user_id:userId};
-  const head = `<button class="ghost" onclick="loadMessages()">${t("messagesBack")}</button>
+  const head = `<button class="ghost" onclick="loadMessages()">${ic("arrow-back","sm")} ${t("messagesBack")}</button>
     <h2>${esc(u.display_name || "—")}
       <span class="badge">${esc(bbmCode(u.bbm_code))}</span></h2>
     <p><span class="badge red">${t("messagesNoReply")}</span></p>`;
@@ -4663,7 +4691,7 @@ async function loadMessageThread(userId){
   $("tab-messages").innerHTML = `<div class="card">${head}
     <div class="row" style="align-items:center">
       <button id="markReadBtn" class="green" ${unread?"":"disabled"}
-        onclick="markMessageThreadRead('${aid(userId)}')">${t("messagesMarkRead")}</button>
+        onclick="markMessageThreadRead('${aid(userId)}')">${ic("checkmark","sm")} ${t("messagesMarkRead")}</button>
       <span class="muted small">${unread
         ? t("messagesUnread",{n:unread}) : t("messagesAllRead")}</span>
     </div>
@@ -4883,7 +4911,7 @@ function readOffer(prefix, actualOptional){
      actual === null || actual < offer || days === null) return null;
   return {name, offer, actual, days};
 }
-// Offer dropdown: the Offer ▾ button at the top; clicking it opens the
+// Offer dropdown: the Offer button at the top; clicking it opens the
 // list of offer names below; picking a name closes the list and only
 // that offer's section shows.
 let selectedOfferKey = "launching";
@@ -4914,10 +4942,13 @@ function onOffSwitch(active, onclick, id){
 function offerSection(titleHtml, bodyHtml){
   return `<div class="card"><h2>${titleHtml}</h2>${bodyHtml}</div>`;
 }
+function offerIcon(key){ return ic(key === "new" ? "add-circle"
+  : key === "official" ? "mail" : key === "vip" ? "diamond"
+  : key === "welcome" ? "gift" : key === "referral" ? "share" : "offer"); }
 function renderOfferMenu(){
   $("offerMenu").innerHTML = offerMenuItems.map(it =>
     `<button role="menuitem" class="${it.key===selectedOfferKey?"on":""}"
-       onclick="pickOffer('${aid(it.key)}')"><span>${it.label}</span>` +
+       onclick="pickOffer('${aid(it.key)}')"><span>${offerIcon(it.key)}${it.label}</span>` +
     (it.meta ? `<span class="offer-menu-meta">${it.meta}</span>` : "") +
     `</button>`).join("");
 }
@@ -5003,7 +5034,7 @@ function welcomeCard(welcome, stats){
   if(!can("offer")) return "";
   welcomeOfferState = welcome;
   welcomeStatsState = stats;
-  if(!welcome) return offerSection(t("welcomeH"),
+  if(!welcome) return offerSection(ic("gift") + " " + t("welcomeH"),
     `<p class="muted">${t("welcomeSqlMissing")}</p>`);
   const active = welcomeOfferActive(welcome) === true;
   const statsHtml = stats ? `
@@ -5019,7 +5050,7 @@ function welcomeCard(welcome, stats){
     : `<p class="muted small">${t("welcomeStatsMissing")}</p>`;
   const days = welcomeDaysValue(welcome);
   return offerSection(
-    `🎁 Welcome Offer — ${days} days free Premium for verified girls ${active?`<span class="badge yellow">ON</span>`:`<span class="badge red">OFF</span>`}`, `
+    `${ic("gift")} Welcome Offer — ${days} days free Premium for verified girls ${active?`<span class="badge yellow">ON</span>`:`<span class="badge red">OFF</span>`}`, `
     <p>${active?t("welcomeNowOn"):t("welcomeNowOff")}</p>
     <p class="muted">${t("welcomeDesc").replaceAll("90 days", days + " days")}</p>
     <div class="offer-fields" style="grid-template-columns:minmax(160px,240px)">
@@ -5349,7 +5380,7 @@ async function toggleOfficialClaims(id, btn){
     </div>` +
     (claims.length ? claims.map(c => `<div class="card" style="margin:8px 0">
       <b>${esc(ooName(c))}</b> <span class="badge">${esc(ooCode(c))}</span>
-      <span class="badge pink">${t("ooClaimedBadge")}</span>
+      <span class="badge pink">${t("ooClaimedBadge")} ${ic("checkmark","sm")}</span>
       <div class="muted small">${t("ooClaimedAt")} ${dt(c.claimed_at)}</div>
     </div>`).join("") : `<p class="muted">${t("ooClaimsEmpty")}</p>`);
   box.classList.remove("hide");
@@ -5377,7 +5408,7 @@ const vipCode = u => (u.admin_code !== undefined && u.admin_code !== null)
   ? code(u.admin_code) : ooCode(u);
 function vipUserLine(u){
   return `<b>${esc(ooName(u))}</b> <span class="badge">${esc(vipCode(u))}</span>
-    <span class="badge">${u.gender==="billi"?"Female":"Male"}</span>${u.is_premium?'<span class="badge pink">👑 Premium</span>':""}
+    <span class="badge">${u.gender==="billi"?"Female":"Male"}</span>${u.is_premium?'<span class="badge pink">' + ic("diamond","sm") + ' Premium</span>':""}
     <span class="muted small">${esc(u.area?u.area+", ":"")}${esc(u.city||"")}</span>`;
 }
 function vipSpecialListHtml(){
@@ -5530,7 +5561,7 @@ async function vipSection(){
       <div style="flex:1;min-width:170px"><label class="small muted">${t("vipLimitL")}</label>
         <input id="vip-limit" type="number" min="1" step="1" placeholder="${esc(t("vipLimitPh"))}"></div>
     </div>
-    <h3>${t("vipSpecialH")}</h3>
+    <h3>${ic("star")} ${t("vipSpecialH")}</h3>
     <p class="muted small">${t("vipSpecialNote")}</p>
     <div class="row">
       <div style="flex:2;min-width:200px"><input id="vip-special-q" placeholder="${esc(t("vipSpecialSearchPh"))}"></div>
@@ -6487,12 +6518,12 @@ async function refreshSecurityBadge(){
 async function loadAboutSecurity(){
   if(myRole !== "main") return;
   const box = $("tab-about-security");
-  box.innerHTML = `<div class="card"><h2>Security</h2>
+  box.innerHTML = `<div class="card"><h2>${ic("about")} Security</h2>
     <p class="muted">Loading…</p></div>`;
   let page;
   try{ page = await rpc("admin_security_page"); }
   catch(e){
-    box.innerHTML = `<div class="card"><h2>Security</h2>
+    box.innerHTML = `<div class="card"><h2>${ic("about")} Security</h2>
       <p>The security list will come from the backend — run the
       security patch SQL first, then this page will work.</p>
       <p class="muted small">${esc(e.message || "")}</p></div>`;
@@ -6501,7 +6532,7 @@ async function loadAboutSecurity(){
   const cats = (Array.isArray(page) ? page : [])
     .filter(c => Array.isArray(c) && Array.isArray(c[1]));
   if(!cats.length){
-    box.innerHTML = `<div class="card"><h2>Security</h2>
+    box.innerHTML = `<div class="card"><h2>${ic("about")} Security</h2>
       <p>The security list will come from the backend — run the
       security patch SQL first, then this page will work.</p></div>`;
     return;
@@ -6509,12 +6540,25 @@ async function loadAboutSecurity(){
   const total = cats.reduce((n,c)=>n+c[1].length,0);
   const clsOk = cls => ["live","apk","sql","launch"].includes(cls)
     ? cls : "sql";
+  // Category names come from the backend and may start with an emoji:
+  // strip that glyph and show one icon from the panel family instead.
+  const secCatIcon = cat => {
+    const s = String(cat || "").toLowerCase();
+    return ic(/pass|login|account|auth|otp/.test(s) ? "key"
+      : /data|privacy|contact|photo|media/.test(s) ? "eye-off"
+      : /api|server|network|database|backend/.test(s) ? "globe"
+      : /app|mobile|apk|device|android/.test(s) ? "phone"
+      : /pay|money|premium|price|refund/.test(s) ? "card"
+      : /admin|panel|control|setting/.test(s) ? "settings" : "shield");
+  };
+  const secCatName = cat =>
+    String(cat || "").replace(/^[^\p{L}\p{N}]+/u, "");
   box.innerHTML = `<div class="card">
-    <h2>Security</h2>
+    <h2>${ic("about")} Security</h2>
     <p class="muted small">Every security feature added so far — ${total} in total.
     Status is honest: pending work is never shown as live. Main Admin only.</p>
     ${cats.map(([cat,rows],i)=>`<details class="sec-cat"${i===0?" open":""}>
-      <summary><span>${esc(cat)}</span><span class="sec-count">${rows.length} features</span></summary>
+      <summary><span class="sec-cat-name">${secCatIcon(cat)}${esc(secCatName(cat))}</span><span class="sec-count">${rows.length} features</span></summary>
       <div class="sec-list">${rows.map(row=>{
         const [name,desc,status,cls] = Array.isArray(row) ? row : [];
         return `<div class="sec-row">
@@ -6527,13 +6571,13 @@ async function loadAboutSecurity(){
 async function loadSecurity(){
   if(!can("security_alerts")){ $("tab-security").innerHTML = ""; return; }
   $("tab-security").innerHTML =
-    `<div class="card"><h2>Security Alerts</h2>
+    `<div class="card"><h2>${ic("security")} Security Alerts</h2>
      <p class="muted">Loading…</p></div>`;
   let rows;
   try{ rows = await rpc("admin_security_alerts",{p_limit:100}); }
   catch(e){
     $("tab-security").innerHTML = `<div class="card">
-      <h2>Security Alerts</h2>
+      <h2>${ic("security")} Security Alerts</h2>
       <p>First run backend-final-fix.sql in the Supabase SQL Editor, then this section will work.</p>
       <p class="muted small">${esc(e.message||"")}</p></div>`;
     return;
@@ -6556,7 +6600,7 @@ async function loadSecurity(){
     return name + code + guest + banned + mail;
   };
   $("tab-security").innerHTML = `<div class="card">
-    <h2>Security Alerts (${rows.length})</h2>
+    <h2>${ic("security")} Security Alerts (${rows.length})</h2>
     <p class="muted small">Fake admin doors (honeypot) that the real app never uses.
     Touching one records an alert here with who, when and what was tried.
     No real data is kept in the trap. Ban needs a reason, same as everywhere.</p>
@@ -6867,29 +6911,7 @@ if(isRecovery){
    as they were. Nothing here runs visibly above 768px. */
 (function(){
   const mq = window.matchMedia("(max-width:768px)");
-  const I = {
-    dash:'<rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/>',
-    users:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.1M18.5 14.9c1.6.8 2.5 2.5 2.5 5.1"/>',
-    verify:'<path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M9 12l2 2 4-4.5"/>',
-    reports:'<path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/>',
-    more:'<circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/>',
-    photos:'<rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M4 18l5-5 3.5 3.5L16 13l4 4"/>',
-    messages:'<path d="M4 5h16v11H9l-5 4z"/>',
-    deletes:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',
-    offer:'<rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9M12 8v13M12 8c-4 0-5-1.2-5-2.6C7 3.6 8.4 3 9.4 3.6 11 4.6 12 8 12 8zm0 0c4 0 5-1.2 5-2.6 0-1.8-1.4-2.4-2.4-1.8C13 4.6 12 8 12 8z"/>',
-    push:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/>',
-    security:'<path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M12 8v4M12 15.5v.1"/>',
-    log:'<path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h4"/>',
-    subadmins:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M17 8l2 2 3.5-4"/>',
-    settings:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/>',
-    appcontrol:'<path d="M5 7h9M18 7h1M5 12h3M12 12h7M5 17h11M20 17h-1"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="17" r="2"/>',
-    about:'<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15" r="1.6"/>',
-    search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/>',
-    logout:'<path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4"/><path d="M15 8l4 4-4 4M19 12H9"/>'
-  };
-  const icon = k => '<svg viewBox="0 0 24 24" fill="none" ' +
-    'stroke="currentColor" stroke-width="1.5" stroke-linecap="round" ' +
-    'stroke-linejoin="round" aria-hidden="true">' + I[k] + '</svg>';
+  const icon = k => ic(k);
   const BADGE = {verify:"verifyPendingBadge", reports:"reportsPendingBadge",
     photos:"photosPendingBadge", messages:"messagesUnreadBadge",
     deletes:"deletesPendingBadge", security:"securityUnreadBadge"};
@@ -6985,7 +7007,7 @@ if(isRecovery){
       const mode = mq.matches ? "mobile" : "desktop";
       if(btn.dataset.mode !== mode){
         btn.dataset.mode = mode;
-        btn.innerHTML = "<span>Search users or jump to a tab</span>" +
+        btn.innerHTML = ic("search") + "<span>Search users or jump to a tab</span>" +
           (mq.matches ? "" : '<span class="cmdk-kbd">Ctrl+K</span>');
       }
     }
@@ -7002,7 +7024,7 @@ if(isRecovery){
       ? offerMenuItems.map(it =>
           '<button type="button" data-offer-key="' + aid(it.key) +
           '" class="' + (it.key === selectedOfferKey ? "on" : "") +
-          '"><span>' + it.label + '</span>' +
+          '"><span>' + offerIcon(it.key) + it.label + '</span>' +
           (it.meta ? '<span class="offer-menu-meta">' + it.meta +
             '</span>' : '') + '</button>').join("")
       : '<p class="muted">Nothing to show here.</p>');
