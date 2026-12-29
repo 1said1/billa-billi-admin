@@ -87,7 +87,7 @@ h1 .pink{color:var(--pink)}
 .stat span{display:block;margin-top:4px;font-size:13px;color:var(--faint);line-height:1.45}
 
 /* ---------- phone mockup (Tilted Card style) ---------- */
-.phone-zone{display:flex;justify-content:center;perspective:1200px}
+.phone-zone{display:flex;flex-direction:column;align-items:center;perspective:1200px}
 .phone{width:min(320px,86vw);border-radius:40px;padding:12px;position:relative;
   background:linear-gradient(160deg,#2c1150,#170833);
   border:1px solid rgba(255,255,255,.2);
@@ -98,8 +98,8 @@ h1 .pink{color:var(--pink)}
 .screen-top b{font-size:16px;font-weight:600}
 .chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;
   padding:4px 10px;border-radius:999px;background:var(--pink-soft);color:#ffb3d4;border:1px solid rgba(255,79,163,.4)}
-.swipe-card{margin:2px 14px 0;border-radius:22px;overflow:hidden;position:relative;
-  background:linear-gradient(165deg,#ffd9e8 0,#ffb3d4 55%,#ff8fbf 100%);aspect-ratio:4/4.6}
+.swipe-card{margin:4px 18px 0;border-radius:22px;overflow:hidden;position:relative;
+  background:linear-gradient(165deg,#ffd9e8 0,#ffb3d4 55%,#ff8fbf 100%);aspect-ratio:4/4.3}
 .swipe-card svg{position:absolute;inset:0;width:100%;height:100%}
 .card-meta{position:absolute;left:16px;bottom:14px;color:#2a0e2e;text-shadow:0 1px 0 rgba(255,255,255,.35)}
 .card-meta b{font-size:20px;font-weight:600;display:flex;align-items:center;gap:6px}
@@ -113,14 +113,12 @@ h1 .pink{color:var(--pink)}
 .tabbar{display:flex;border-top:1px solid var(--line);margin-top:8px}
 .tabbar span{flex:1;text-align:center;padding:11px 0 13px;font-size:12px;color:var(--faint)}
 .tabbar span.on{color:var(--pink);font-weight:600}
-.float-chip{position:absolute;display:flex;align-items:center;gap:8px;padding:10px 14px;
+.phone-chips{display:flex;flex-direction:column;gap:10px;
+  width:min(320px,86vw);margin-top:18px}
+.float-chip{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 14px;max-width:100%;
   border-radius:14px;background:rgba(27,11,54,.92);border:1px solid var(--line);
-  box-shadow:0 16px 40px rgba(0,0,0,.45);font-size:13px;font-weight:600;white-space:nowrap;
-  animation:floaty 5.5s ease-in-out infinite}
+  box-shadow:0 16px 40px rgba(0,0,0,.45);font-size:13px;font-weight:600;white-space:nowrap}
 .float-chip small{display:block;font-weight:400;color:var(--faint);font-size:12px}
-.fc1{top:64px;left:-58px}
-.fc2{bottom:120px;right:-52px;animation-delay:-2.6s}
-@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
 
 /* ---------- marquee (cinematic strip) ---------- */
 .marquee{border-block:1px solid var(--line);background:rgba(255,255,255,.03);
@@ -218,9 +216,6 @@ footer{margin-top:80px;border-top:1px solid var(--line);padding:40px 0 48px;back
 .foot-base a{color:var(--muted)}
 
 /* ---------- responsive ---------- */
-@media (max-width:1100px){
-  .fc1{left:-14px}.fc2{right:-14px}
-}
 @media (max-width:900px){
   .hero-grid{grid-template-columns:1fr;gap:48px}
   .hero{padding-top:48px}
@@ -229,7 +224,6 @@ footer{margin-top:80px;border-top:1px solid var(--line);padding:40px 0 48px;back
   .steps{grid-template-columns:1fr}
   .nav{display:none}
   .langbar{margin-left:auto}
-  .fc1{left:-6px}.fc2{right:-6px}
 }
 @media (max-width:600px){
   .wrap{width:calc(100% - 32px)}
@@ -245,12 +239,11 @@ footer{margin-top:80px;border-top:1px solid var(--line);padding:40px 0 48px;back
   .langbar{gap:4px;margin-left:auto}
   .langbar button{padding:5px 7px;font-size:11px;min-height:34px}
   .float-chip{font-size:12px;padding:8px 11px}
-  .fc1{top:36px}.fc2{bottom:96px}
   .hero-cta .btn{flex:1}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
-  .aurora i,.float-chip,.badge .dot,.marquee-track{animation:none}
+  .aurora i,.badge .dot,.marquee-track{animation:none}
   .reveal{opacity:1;transform:none;transition:none}
   .phone{transition:none}
 }
@@ -306,8 +299,6 @@ footer{margin-top:80px;border-top:1px solid var(--line);padding:40px 0 48px;back
 
       <div class="phone-zone">
         <div class="phone" id="phone">
-          <div class="float-chip fc1"><span aria-hidden="true">✓</span><span><span data-hinglish="Verified profile" data-hi="सत्यापित प्रोफ़ाइल">Verified profile</span><small data-hinglish="manual selfie jaanch" data-hi="मैनुअल सेल्फ़ी जाँच">manual selfie check</small></span></div>
-          <div class="float-chip fc2"><span aria-hidden="true">◎</span><span>Near Me<small data-hinglish="sirf ginti, exact jagah nahi" data-hi="केवल गिनती, सटीक जगह नहीं">counts only, no exact place</small></span></div>
           <div class="screen" aria-hidden="true">
             <div class="screen-top"><b>Swipe</b><span class="chip">Near Me</span></div>
             <div class="swipe-card">
@@ -330,7 +321,7 @@ footer{margin-top:80px;border-top:1px solid var(--line);padding:40px 0 48px;back
                   <path d="M52 214 h-30 M56 228 l-28 8 M220 214 h30 M216 228 l28 8" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".85"/>
                 </g>
                 <!-- billi -->
-                <g>
+                <g transform="translate(-16,0)">
                   <path d="M196 210 L212 164 L242 198 Z" fill="#fde68a"/>
                   <path d="M282 198 L306 162 L314 214 Z" fill="#fde68a"/>
                   <ellipse cx="256" cy="262" rx="62" ry="54" fill="#fef3c7"/>
@@ -357,6 +348,10 @@ footer{margin-top:80px;border-top:1px solid var(--line);padding:40px 0 48px;back
             <div class="card-actions"><span class="act-pass">Pass</span><span class="act-deal">Make a Deal</span></div>
             <div class="tabbar"><span class="on">Swipe</span><span>Near Me</span><span>Chats</span><span>Me</span></div>
           </div>
+        </div>
+        <div class="phone-chips">
+          <div class="float-chip"><span aria-hidden="true">✓</span><span><span data-hinglish="Verified profile" data-hi="सत्यापित प्रोफ़ाइल">Verified profile</span><small data-hinglish="manual selfie jaanch" data-hi="मैनुअल सेल्फ़ी जाँच">manual selfie check</small></span></div>
+          <div class="float-chip"><span aria-hidden="true">◎</span><span>Near Me<small data-hinglish="sirf ginti, exact jagah nahi" data-hi="केवल गिनती, सटीक जगह नहीं">counts only, no exact place</small></span></div>
         </div>
       </div>
     </div>
