@@ -159,7 +159,10 @@ section{padding:72px 0 8px}
 .tile p{color:var(--muted);font-size:15px;position:relative}
 .rings{margin-top:18px;position:relative}
 .near-map{position:relative;aspect-ratio:3/2;border-radius:14px;overflow:hidden;
-  border:1px solid var(--line);background:#e9e2d4}
+  border:1px solid var(--line);background:#e9e2d4;touch-action:pan-y;
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.near-map .map-stage{position:absolute;inset:0;transform-origin:50% 50%;will-change:transform}
+.near-map .map-stage>*{pointer-events:none}
 .near-map .tiles{position:absolute;inset:0;display:grid;
   grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr)}
 .near-map .tiles img{width:100%;height:100%;display:block;object-fit:cover}
@@ -174,10 +177,18 @@ section{padding:72px 0 8px}
 .ring-legend{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px;color:var(--muted)}
 .ring-legend li{display:flex;align-items:center;gap:8px;white-space:nowrap}
 .ring-legend .sw{width:12px;height:12px;border-radius:50%;flex:none;border:2px dashed rgba(255,79,163,.85)}
-.ring-legend li:nth-child(2) .sw{border-color:rgba(255,210,63,.9)}
-.ring-legend li:nth-child(3) .sw{border-style:solid;border-color:rgba(255,255,255,.65)}
-.near-map .tiles.dynamic{inset:auto;left:-16.667%;top:-25%;width:133.334%;height:150%;
-  grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr)}
+.near-map .tiles.dynamic{display:block}
+.near-map .tiles.dynamic img{position:absolute;width:33.334%;height:50%}
+.near-map .zoom-ctl{position:absolute;right:8px;top:8px;z-index:3;display:flex;
+  flex-direction:column;border-radius:12px;overflow:hidden;
+  border:1px solid rgba(255,255,255,.35);box-shadow:0 4px 14px rgba(18,7,34,.35)}
+.near-map .zoom-ctl button{width:40px;height:40px;border:0;cursor:pointer;
+  font:inherit;font-size:22px;font-weight:700;line-height:1;color:#fff;
+  background:rgba(27,11,54,.92);display:grid;place-items:center}
+.near-map .zoom-ctl button+button{border-top:1px solid rgba(255,255,255,.25)}
+.near-map .zoom-ctl button:hover{background:rgba(59,20,95,.95)}
+.near-map .zoom-ctl button:active{transform:scale(.96)}
+.near-map .zoom-ctl button:disabled{opacity:.38;cursor:default;transform:none}
 .map-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:12px;position:relative}
 .map-actions button{font:inherit;font-size:13px;font-weight:600;cursor:pointer;min-height:36px;
   color:var(--text);background:rgba(255,255,255,.06);border:1px solid var(--line);
@@ -407,41 +418,39 @@ footer{margin-top:80px;border-top:1px solid var(--line);padding:40px 0 48px;back
         <article class="tile reveal">
           <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg></div>
           <h3>Near Me</h3>
-          <p data-hinglish="Map par sirf ginti dikhti hai, kisi ki exact jagah nahi. Mashhoor jagahon ke paas ki ginti bhi dikhti hai."
-             data-hi="मानचित्र पर केवल गिनती दिखती है, किसी की सटीक जगह नहीं। प्रसिद्ध स्थानों के पास की गिनती भी दिखती है।">The map shows counts only, never anyone's exact place. Counts near famous places are shown too.</p>
+          <p data-hinglish="Map par 10 km ke radius mein sirf ginti dikhti hai, kisi ki exact jagah nahi. Mashhoor jagahon ke paas ki ginti bhi dikhti hai."
+             data-hi="मानचित्र पर 10 किमी के दायरे में केवल गिनती दिखती है, किसी की सटीक जगह नहीं। प्रसिद्ध स्थानों के पास की गिनती भी दिखती है।">The map shows the count within a 10 km radius only, never anyone's exact place. Counts near famous places are shown too.</p>
           <div class="rings">
-            <div class="near-map" id="nearMap" role="img" aria-label="Example Near Me street map with count rings for 0 to 10, 10 to 20 and 20 to 30 kilometres. No exact place is shown.">
+            <div class="near-map" id="nearMap" role="group" aria-label="Example Near Me street map showing the count within a 10 kilometre radius. No exact place is shown. Use the plus and minus buttons, or pinch, to zoom.">
+              <div class="map-stage" id="nearStage">
               <div class="tiles" id="nearTiles" aria-hidden="true">
-                <img src="https://tile.openstreetmap.org/12/2925/1707.png" alt="" loading="lazy" decoding="async" referrerpolicy="strict-origin-when-cross-origin" draggable="false">
-                <img src="https://tile.openstreetmap.org/12/2926/1707.png" alt="" loading="lazy" decoding="async" referrerpolicy="strict-origin-when-cross-origin" draggable="false">
-                <img src="https://tile.openstreetmap.org/12/2927/1707.png" alt="" loading="lazy" decoding="async" referrerpolicy="strict-origin-when-cross-origin" draggable="false">
-                <img src="https://tile.openstreetmap.org/12/2925/1708.png" alt="" loading="lazy" decoding="async" referrerpolicy="strict-origin-when-cross-origin" draggable="false">
-                <img src="https://tile.openstreetmap.org/12/2926/1708.png" alt="" loading="lazy" decoding="async" referrerpolicy="strict-origin-when-cross-origin" draggable="false">
-                <img src="https://tile.openstreetmap.org/12/2927/1708.png" alt="" loading="lazy" decoding="async" referrerpolicy="strict-origin-when-cross-origin" draggable="false">
+                <img src="https://tile.openstreetmap.org/11/1462/853.png" alt="" loading="lazy" decoding="async" referrerpolicy="strict-origin-when-cross-origin" draggable="false">
+                <img src="https://tile.openstreetmap.org/11/1463/853.png" alt="" loading="lazy" decoding="async" referrerpolicy="strict-origin-when-cross-origin" draggable="false">
+                <img src="https://tile.openstreetmap.org/11/1464/853.png" alt="" loading="lazy" decoding="async" referrerpolicy="strict-origin-when-cross-origin" draggable="false">
+                <img src="https://tile.openstreetmap.org/11/1462/854.png" alt="" loading="lazy" decoding="async" referrerpolicy="strict-origin-when-cross-origin" draggable="false">
+                <img src="https://tile.openstreetmap.org/11/1463/854.png" alt="" loading="lazy" decoding="async" referrerpolicy="strict-origin-when-cross-origin" draggable="false">
+                <img src="https://tile.openstreetmap.org/11/1464/854.png" alt="" loading="lazy" decoding="async" referrerpolicy="strict-origin-when-cross-origin" draggable="false">
               </div>
               <svg class="ring-overlay" viewBox="0 0 300 200" aria-hidden="true">
-                <circle cx="170" cy="101" r="88" fill="rgba(59,20,95,.08)" stroke="rgba(18,7,34,.55)" stroke-width="5"/>
-                <circle cx="170" cy="101" r="88" fill="none" stroke="#ffffff" stroke-width="2"/>
-                <circle cx="170" cy="101" r="60" fill="rgba(255,210,63,.10)" stroke="rgba(18,7,34,.55)" stroke-width="5" stroke-dasharray="6 5"/>
-                <circle cx="170" cy="101" r="60" fill="none" stroke="#ffd23f" stroke-width="2" stroke-dasharray="6 5"/>
-                <circle cx="170" cy="101" r="32" fill="rgba(255,79,163,.16)" stroke="rgba(18,7,34,.55)" stroke-width="5" stroke-dasharray="5 4"/>
-                <circle cx="170" cy="101" r="32" fill="none" stroke="#ff4fa3" stroke-width="2.4" stroke-dasharray="5 4"/>
-                <circle cx="170" cy="101" r="7" fill="#ff4fa3" stroke="#ffffff" stroke-width="2.5"/>
+                <circle class="ring-halo" cx="123" cy="100" r="58" fill="rgba(255,79,163,.16)" stroke="rgba(18,7,34,.55)" stroke-width="5" stroke-dasharray="5 4"/>
+                <circle class="ring-line" cx="123" cy="100" r="58" fill="none" stroke="#ff4fa3" stroke-width="2.4" stroke-dasharray="5 4"/>
+                <circle class="ring-dot" cx="123" cy="100" r="7" fill="#ff4fa3" stroke="#ffffff" stroke-width="2.5"/>
               </svg>
-              <span class="count-chip" style="left:63.5%;top:38%" aria-hidden="true">128</span>
-              <span class="count-chip" style="left:43.8%;top:27.5%" aria-hidden="true">342</span>
-              <span class="count-chip" style="left:80.7%;top:75.7%" aria-hidden="true">517</span>
+              <span class="count-chip" id="nearCount" style="left:54.8%;top:29.4%" aria-hidden="true">128</span>
+              </div>
+              <div class="zoom-ctl">
+                <button type="button" id="nearZoomIn" aria-label="Zoom in">+</button>
+                <button type="button" id="nearZoomOut" aria-label="Zoom out">&minus;</button>
+              </div>
               <a class="map-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
             </div>
             <ul class="ring-legend">
               <li><span class="sw"></span>0–10 km · 128</li>
-              <li><span class="sw"></span>10–20 km · 342</li>
-              <li><span class="sw"></span>20–30 km · 517</li>
             </ul>
             <div class="map-actions">
               <button type="button" id="nearGpsBtn" data-hinglish="Map par mera ilaaka dikhao" data-hi="मानचित्र पर मेरा इलाक़ा दिखाइए">Show my area on the map</button>
-              <small data-hinglish="Sheher ka andaza internet connection se lagta hai. Tumhari jagah save nahi hoti."
-                     data-hi="शहर का अंदाज़ा इंटरनेट कनेक्शन से लगता है। आपकी जगह सहेजी नहीं जाती।">Your city is guessed from your internet connection. Your location is not saved.</small>
+              <small data-hinglish="Sheher ka andaza internet connection se lagta hai. Tumhari jagah save nahi hoti. + / − ya pinch se zoom karo."
+                     data-hi="शहर का अंदाज़ा इंटरनेट कनेक्शन से लगता है। आपकी जगह सहेजी नहीं जाती। + / − या पिंच से ज़ूम कीजिए।">Your city is guessed from your internet connection. Your location is not saved. Zoom with + / − or pinch.</small>
             </div>
           </div>
         </article>
@@ -714,49 +723,179 @@ footer{margin-top:80px;border-top:1px solid var(--line);padding:40px 0 48px;back
   }
 
   /* ---------- Near Me map: visitor's own area (IP city guess, GPS on tap) ----------
+     Example map only: one 10 km radius ring with its sample count.
      The location is used only in this browser to centre the example map.
      It is never sent to our backend and never saved. GPS coordinates are
-     rounded to about 2 km before use, so the map shows an area, not a door. */
+     rounded to about 2 km before use, so the map shows an area, not a door.
+     Zoom: + / - buttons and two-finger pinch. One finger still scrolls
+     the page (touch-action: pan-y), and the mouse wheel is left alone. */
   (function () {
     var mapEl = document.getElementById("nearMap");
+    var stageEl = document.getElementById("nearStage");
     var tilesEl = document.getElementById("nearTiles");
+    var chipEl = document.getElementById("nearCount");
     var gpsBtn = document.getElementById("nearGpsBtn");
-    if (!mapEl || !tilesEl) return;
-    var ZOOM = 12, N = Math.pow(2, ZOOM);
+    var zoomInBtn = document.getElementById("nearZoomIn");
+    var zoomOutBtn = document.getElementById("nearZoomOut");
+    if (!mapEl || !stageEl || !tilesEl) return;
 
-    function setMap(lat, lon) {
-      if (!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 85 || Math.abs(lon) > 180) return;
-      var x = (lon + 180) / 360 * N;
-      var latRad = lat * Math.PI / 180;
-      var y = (1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2 * N;
-      var originX = Math.floor(x) - ((x - Math.floor(x)) >= 0.5 ? 1 : 2);
-      var originY = Math.floor(y) - 1;
+    var MIN_ZOOM = 10, MAX_ZOOM = 14;
+    var zoom = 11; /* whole 10 km ring fits inside the card at this zoom */
+    var center = { lat: 28.6139, lon: 77.209 }; /* Delhi until IP/GPS answers */
+    var animating = false;
+
+    /* Map geometry: the card is 300x200 units (the SVG viewBox). One tile
+       is drawn 100 units wide, so 1 unit = 2.56 tile pixels. The ring
+       radius below is the true 10 km at the current zoom and latitude. */
+    function ringRadius() {
+      var metresPerTilePixel =
+        156543.03392 * Math.cos(center.lat * Math.PI / 180) / Math.pow(2, zoom);
+      return 10000 / (metresPerTilePixel * 2.56);
+    }
+
+    function render() {
+      var n = Math.pow(2, zoom);
+      var world = 100 * n; /* world width/height in map units */
+      var cx = (center.lon + 180) / 360 * world;
+      var latRad = center.lat * Math.PI / 180;
+      var cy = (1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2 * world;
+      /* tiles covering the card plus a margin, so pinch/zoom-out
+         animation never shows empty edges */
       var html = "";
-      for (var row = 0; row < 3; row++) {
-        for (var col = 0; col < 4; col++) {
-          var tx = ((originX + col) % N + N) % N;
-          var ty = Math.min(N - 1, Math.max(0, originY + row));
-          html += '<img src="https://tile.openstreetmap.org/' + ZOOM + "/" + tx + "/" + ty +
+      var tx0 = Math.floor((cx - 240) / 100), tx1 = Math.floor((cx + 240) / 100);
+      var ty0 = Math.floor((cy - 160) / 100), ty1 = Math.floor((cy + 160) / 100);
+      for (var ty = ty0; ty <= ty1; ty++) {
+        if (ty < 0 || ty >= n) continue;
+        for (var tx = tx0; tx <= tx1; tx++) {
+          var wrapped = ((tx % n) + n) % n;
+          html += '<img src="https://tile.openstreetmap.org/' + zoom + "/" + wrapped + "/" + ty +
             '.png" alt="" loading="lazy" decoding="async" ' +
-            'referrerpolicy="strict-origin-when-cross-origin" draggable="false">';
+            'referrerpolicy="strict-origin-when-cross-origin" draggable="false" style="left:' +
+            ((tx * 100 - cx + 150) / 3).toFixed(3) + "%;top:" +
+            ((ty * 100 - cy + 100) / 2).toFixed(3) + '%">';
         }
       }
       tilesEl.innerHTML = html;
       tilesEl.classList.add("dynamic");
-      /* shift the tile layer so the visitor's area sits at the map centre */
-      var shiftX = (2 - (x - originX)) / 4 * 100;
-      var shiftY = (1.5 - (y - originY)) / 3 * 100;
-      tilesEl.style.transform = "translate(" + shiftX + "%," + shiftY + "%)";
-      /* move the rings and count chips to the centre */
-      mapEl.querySelectorAll(".ring-overlay circle").forEach(function (c) {
+      /* the single 10 km ring, centred, true to the map scale */
+      var r = ringRadius();
+      mapEl.querySelectorAll(".ring-halo,.ring-line").forEach(function (c) {
         c.setAttribute("cx", "150"); c.setAttribute("cy", "100");
+        c.setAttribute("r", r.toFixed(1));
       });
-      var chips = mapEl.querySelectorAll(".count-chip");
-      var spots = [[56.8, 37.6], [37.1, 27.1], [74, 75.3]];
-      chips.forEach(function (chip, i) {
-        if (spots[i]) { chip.style.left = spots[i][0] + "%"; chip.style.top = spots[i][1] + "%"; }
-      });
+      var dot = mapEl.querySelector(".ring-dot");
+      if (dot) { dot.setAttribute("cx", "150"); dot.setAttribute("cy", "100"); }
+      /* count chip rides on the ring (upper right), kept inside the card
+         so the count stays visible even when zoomed right in */
+      if (chipEl) {
+        var chipX = 50 + r * Math.SQRT1_2 / 3;
+        var chipY = 50 - r * Math.SQRT1_2 / 2;
+        chipEl.style.left = Math.min(88, Math.max(12, chipX)).toFixed(1) + "%";
+        chipEl.style.top = Math.min(84, Math.max(16, chipY)).toFixed(1) + "%";
+      }
+      if (zoomInBtn) zoomInBtn.disabled = zoom >= MAX_ZOOM;
+      if (zoomOutBtn) zoomOutBtn.disabled = zoom <= MIN_ZOOM;
     }
+
+    function setVisualScale(scale, animate) {
+      stageEl.style.transition = animate ? "transform .22s ease" : "none";
+      stageEl.style.transform = "scale(" + scale + ")";
+      /* keep the count chip the same size while the map scales under it */
+      if (chipEl) {
+        chipEl.style.transform =
+          "translate(-50%,-50%) scale(" + (1 / scale).toFixed(3) + ")";
+      }
+    }
+
+    function zoomBy(delta) {
+      var target = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom + delta));
+      if (target === zoom || animating) return;
+      if (reduced) { zoom = target; render(); setVisualScale(1, false); return; }
+      animating = true;
+      if (delta > 0) {
+        /* grow the current map, then swap in the closer tiles */
+        setVisualScale(2, true);
+        setTimeout(function () {
+          zoom = target; render(); setVisualScale(1, false); animating = false;
+        }, 230);
+      } else {
+        /* swap in the wider tiles first (drawn double-size, so nothing
+           jumps), then shrink to fit */
+        zoom = target; render(); setVisualScale(2, false);
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () {
+            setVisualScale(1, true);
+            setTimeout(function () { animating = false; }, 230);
+          });
+        });
+      }
+    }
+
+    if (zoomInBtn) zoomInBtn.addEventListener("click", function () { zoomBy(1); });
+    if (zoomOutBtn) zoomOutBtn.addEventListener("click", function () { zoomBy(-1); });
+
+    /* two-finger pinch zoom; one finger is left to scroll the page */
+    var pointers = {};
+    var pinch = null;
+    function pointerList() {
+      return Object.keys(pointers).map(function (k) { return pointers[k]; });
+    }
+    function pinchDistance() {
+      var pts = pointerList();
+      var dx = pts[0].x - pts[1].x, dy = pts[0].y - pts[1].y;
+      return Math.sqrt(dx * dx + dy * dy);
+    }
+    function endPinch() {
+      if (!pinch) return;
+      var scale = pinch.scale;
+      pinch = null;
+      var target = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM,
+        Math.round(zoom + Math.log(scale) / Math.LN2)));
+      if (target !== zoom) {
+        var residual = scale / Math.pow(2, target - zoom);
+        zoom = target; render(); setVisualScale(residual, false);
+      }
+      requestAnimationFrame(function () { setVisualScale(1, true); });
+    }
+    mapEl.addEventListener("pointerdown", function (e) {
+      if (e.pointerType === "mouse") return;
+      if (e.target && e.target.closest &&
+          e.target.closest(".zoom-ctl,.map-credit")) return;
+      pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+      if (Object.keys(pointers).length === 2 && !animating) {
+        pinch = { start: pinchDistance(), scale: 1 };
+      }
+    });
+    mapEl.addEventListener("pointermove", function (e) {
+      if (!pointers[e.pointerId]) return;
+      pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+      if (pinch && Object.keys(pointers).length >= 2) {
+        e.preventDefault();
+        var minScale = Math.pow(2, MIN_ZOOM - zoom);
+        var maxScale = Math.pow(2, MAX_ZOOM - zoom);
+        pinch.scale = Math.min(maxScale, Math.max(minScale,
+          pinchDistance() / pinch.start));
+        setVisualScale(pinch.scale, false);
+      }
+    }, { passive: false });
+    function releasePointer(e) {
+      delete pointers[e.pointerId];
+      if (pinch && Object.keys(pointers).length < 2) endPinch();
+    }
+    mapEl.addEventListener("pointerup", releasePointer);
+    mapEl.addEventListener("pointercancel", releasePointer);
+    /* iOS Safari: keep its own pinch gesture off this map */
+    ["gesturestart", "gesturechange", "gestureend"].forEach(function (name) {
+      mapEl.addEventListener(name, function (e) { e.preventDefault(); },
+        { passive: false });
+    });
+
+    function setMap(lat, lon) {
+      if (!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 85 || Math.abs(lon) > 180) return;
+      center = { lat: lat, lon: lon };
+      render();
+    }
+    render();
 
     /* 1) city guess from the internet connection, no permission needed.
        Only latitude/longitude are requested; the service sees the IP. */
