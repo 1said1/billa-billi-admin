@@ -990,6 +990,49 @@ body.sub .sec-cat{background:rgba(12,12,16,.7);border-color:#2c2c36}
 }
 </style>
 
+
+<style id="admin-log-cards">
+/* ---------- Admin Log cards (2026-12-29, Suraj: "Admin log aisa
+   dikh rha hai kuch smjh NHI aarha") ----------
+   Root cause: the log was a 5-column table (When / Done by /
+   Action / Target / Detail). On a phone it squeezed letter by
+   letter, the Target was a long UUID and Detail carried raw
+   JSON (permission changes). Now every entry is one readable
+   card: what happened in plain English, who did it, when, and
+   the reason. Raw detail stays behind "More detail". Same old
+   colours, English only, desktop layout untouched. */
+.log-list{display:grid;grid-template-columns:1fr;gap:10px;margin-top:10px}
+@media (min-width:1000px){.log-list{grid-template-columns:1fr 1fr}}
+.log-card{background:rgba(255,255,255,.045);
+  border:1px solid rgba(255,255,255,.10);border-radius:16px;
+  padding:14px 16px;min-width:0}
+body.sub .log-card{background:rgba(255,255,255,.03);
+  border-color:#2c2c36}
+.log-top{display:flex;justify-content:space-between;gap:12px;
+  align-items:flex-start}
+.log-what{font-size:15.5px;line-height:1.4;overflow-wrap:anywhere}
+.log-when{flex:none;font-size:12px;color:#b9a9d6;text-align:right;
+  line-height:1.45}
+body.sub .log-when{color:#a9a9b8}
+.log-who{margin-top:5px;overflow-wrap:anywhere}
+.log-detail{margin-top:7px;line-height:1.5;overflow-wrap:anywhere}
+.log-reason{margin-top:7px;line-height:1.5;overflow-wrap:anywhere}
+.log-reason b{color:#ffd166}
+body.sub .log-reason b{color:#ff8fb8}
+.log-more{margin-top:9px}
+.log-more summary{cursor:pointer;min-height:44px;display:flex;
+  align-items:center;color:#d8c8ff;font-size:13.5px}
+body.sub .log-more summary{color:#ff8fb8}
+.log-raw{font-size:12.5px;line-height:1.55;overflow-wrap:anywhere;
+  white-space:pre-wrap;background:rgba(0,0,0,.22);border-radius:12px;
+  padding:10px 12px}
+@media (max-width:768px){
+  .log-card{padding:14px}
+  .log-top{flex-direction:column;gap:3px}
+  .log-when{text-align:left}
+}
+</style>
+
 <style id="mobile-app-shell">
 /* ---------- Mobile app shell (2026-12-29, Suraj: "Admin panel
    mobile mei mobile app jaise dikhna chahiye") ----------
@@ -1671,12 +1714,12 @@ const T = {
  offerName:"Offer name", offerPrice:"Offer price (₹)", actualPrice:"Actual price (₹)",
  daysLabel:"How many days (0 = Lifetime)", showInApp:"Show in app", saveBtn:"Save",
  newOfferH:"➕ Create a new offer",
- newOfferNote:"Just fill the name, price and how many days. Leave the actual price empty and the offer price becomes the actual price (no % OFF will show).",
+ newOfferNote:"Just fill the name, price and how many days. Offer price ₹0 means free. Leave the actual price empty and the offer price becomes the actual price (no % OFF will show).",
  offerNamePh:"For example: Sunday Boost", offerPricePh:"Offer price ₹, for example 99",
  actualPricePh:"Actual price ₹ (optional), for example 299", daysPh:"Days, for example 3 (0 = Lifetime)",
  createBtn:"Create offer", offerCreated:"New offer created 🎉 It will show on the app paywall.",
  offerUpdated:"Price changed ✅ The new price will show on the app paywall.",
- offerInvalid:"Keep the name at least 2 characters, offer price at least ₹1, actual price not below the offer price, and days between 0 and 3650.",
+ offerInvalid:"Keep the name at least 2 characters, offer price ₹0 or more (₹0 = free), actual price not below the offer price, and days between 0 and 3650.",
  offerSqlMissing:"To add/edit offers, first run backend-admin-offers.sql in the Supabase SQL Editor. Until then only ON/OFF will work.",
  welcomeMenu:"🎁 Welcome Offer Girls",
  welcomeH:"🎁 Welcome Offer — 90 days free Premium for verified girls",
@@ -4197,9 +4240,9 @@ function offerFields(prefix, o){
     <div class="offer-field"><label class="small muted">${t("offerName")}</label>
       <input id="${prefix}-name" value="${esc(o.name||"")}" placeholder="${t("offerNamePh")}"></div>
     <div class="offer-field"><label class="small muted">${t("offerPrice")}</label>
-      <input id="${prefix}-offer" type="number" min="1" step="1" value="${esc(o.offer_price_inr ?? "")}" placeholder="${t("offerPricePh")}"></div>
+      <input id="${prefix}-offer" type="number" min="0" step="1" value="${esc(o.offer_price_inr ?? "")}" placeholder="${t("offerPricePh")}"></div>
     <div class="offer-field"><label class="small muted">${t("actualPrice")}</label>
-      <input id="${prefix}-actual" type="number" min="1" step="1" value="${esc(o.actual_price_inr ?? "")}" placeholder="${t("actualPricePh")}"></div>
+      <input id="${prefix}-actual" type="number" min="0" step="1" value="${esc(o.actual_price_inr ?? "")}" placeholder="${t("actualPricePh")}"></div>
     <div class="offer-field"><label class="small muted">${t("daysLabel")}</label>
       <input id="${prefix}-days" type="number" min="0" max="3650" step="1" value="${esc(o.days ?? "")}" placeholder="${t("daysPh")}"></div>
   </div>`;
@@ -4207,10 +4250,10 @@ function offerFields(prefix, o){
 function readOffer(prefix, actualOptional){
   prefix = aid(prefix);
   const name = $(prefix+"-name").value.trim();
-  const offer = strictInt($(prefix+"-offer").value, 1, 10000000);
+  const offer = strictInt($(prefix+"-offer").value, 0, 10000000);
   const actualRaw = $(prefix+"-actual").value.trim();
   const actual = actualRaw === "" && actualOptional ? offer
-    : strictInt(actualRaw, 1, 10000000);
+    : strictInt(actualRaw, 0, 10000000);
   const days = strictInt($(prefix+"-days").value, 0, 3650);
   if(name.length < 2 || name.length > 40 || offer === null ||
      actual === null || actual < offer || days === null) return null;
@@ -5223,8 +5266,8 @@ async function togglePlanOffer(id, active){
   const o = offersById[id];
   const v = readOffer("off-"+aid(id), false) || (o && {
     name:o.name,
-    offer:strictInt(o.offer_price_inr,1,10000000),
-    actual:strictInt(o.actual_price_inr,1,10000000),
+    offer:strictInt(o.offer_price_inr,0,10000000),
+    actual:strictInt(o.actual_price_inr,0,10000000),
     days:strictInt(o.days,0,3650)});
   if(v && (v.offer === null || v.actual === null || v.actual < v.offer
      || v.days === null)){ msg(t("offerInvalid")); return; }
@@ -5539,16 +5582,9 @@ async function loadSubAdminActions(r){
     String(x.admin_email||"").trim().toLowerCase() ===
     String(r.email||"").trim().toLowerCase());
   if(head) head.textContent = t("subActionsH",{n:mine.length});
-  const detailText = x => esc(String(x.detail||"")
-    .replace(/wajah\s*:/gi,"reason:").replace(/· naam: /g,"· name: ")
-    .replace(/\(koi nahi\)/g,"(none)").replace(/, asal ₹/g,", actual ₹")
-    .replace(/keemat ₹/g,"price ₹").replace(/premium din/g,"premium days"));
   box.innerHTML = mine.length
-    ? `<table><tr><th>${t("colWhen")}</th><th>${t("colAction")}</th>
-         <th>${t("colTarget")}</th><th>${t("colDetail")}</th></tr>` +
-      mine.map(x=>`<tr><td class="small">${dt(x.created_at)}</td>
-        <td>${esc(x.action)}</td><td class="small">${esc(x.target_id||"")}</td>
-        <td class="small">${detailText(x)}</td></tr>`).join("") + "</table>"
+    ? `<div class="log-list">` +
+      mine.map(x=>logCardHtml(x, false)).join("") + "</div>"
     : `<p class="muted small">${t("subActionsEmpty")}</p>`;
 }
 async function loadSubAdmins(){
@@ -5989,25 +6025,162 @@ async function banFromAlert(userId){
     loadSecurity();
   }catch(e){ msg("Error: " + e.message); }
 }
+
+// Admin Log in plain English (2026-12-29): action codes, UUID
+// targets and raw JSON permission blobs meant nothing on a phone.
+// Every entry now reads as one sentence on a card; the raw detail
+// stays behind "More detail". Email masking for sub-admins is
+// unchanged (maskEmailsInText / displayEmail on every line).
+const LOG_ACTIONS = {
+  verification_granted_by_admin:"Gave verification ✓",
+  verification_approved:"Approved verification",
+  verification_rejected:"Rejected verification",
+  verification_revoked:"Revoked verification",
+  verification_selfies_deleted:"Deleted verification selfies",
+  user_banned:"Banned a user", user_unbanned:"Unbanned a user",
+  report_banned:"Banned a user from a report",
+  report_warned:"Warned a user from a report",
+  report_dismissed:"Dismissed a report",
+  report_evidence_viewed:"Viewed report evidence",
+  voice_evidence_listened:"Listened to voice evidence",
+  device_banned:"Banned a device", device_unbanned:"Unbanned a device",
+  user_devices_banned:"Banned all devices of a user",
+  device_users_banned:"Banned every account on a device",
+  premium_gifted:"Gifted Premium", premium_revoked:"Removed Premium",
+  vip_gifted:"Gifted VIP", vip_revoked:"Removed VIP",
+  vip_offer_created:"Sent a VIP offer",
+  vip_offer_created_single:"Sent a VIP offer to one user",
+  official_offer_created:"Sent an Official offer",
+  official_offer_on:"Switched an Official offer ON",
+  offer_created:"Created a new offer", offer_updated:"Changed an offer",
+  offer_on:"Switched the Launching Offer ON",
+  offer_off:"Switched the Launching Offer OFF",
+  offer_sent_from_messages:"Sent an offer from Messages",
+  welcome_offer_updated:"Changed the Welcome Offer",
+  welcome_girls_premium:"Welcome Premium given",
+  photo_approved:"Approved a photo", photo_rejected:"Rejected a photo",
+  push_sent:"Sent a push notification",
+  sub_admin_created:"Created a sub-admin",
+  sub_admin_permissions:"Changed sub-admin permissions",
+  sub_admin_name:"Changed a sub-admin name",
+  sub_admin_category:"Changed a sub-admin tag",
+  sub_admin_email_changed:"Changed a sub-admin email",
+  email_revealed:"Viewed a user's full email (logged)",
+  phone_revealed:"Viewed a user's full phone number (logged)",
+  data_delete_reviewed:"Reviewed a delete request",
+  account_restored:"Restored a deleted account",
+  user_data_purged:"Purged a deleted user's data",
+  campaign_saved:"Saved a campaign",
+  experiment_saved:"Saved an experiment",
+  refund_case_updated:"Updated a refund case",
+  play_fee_percent_set:"Changed the Play fee percent",
+  play_service_fee_percent:"Changed the Play fee percent",
+  set_app_config:"Changed an app setting",
+  approved:"Approved", rejected:"Rejected", blocked:"Blocked",
+  restored:"Restored", reviewed:"Reviewed"
+};
+const logPrettyKey = k => String(k).replace(/_/g," ")
+  .replace(/\b\w/g, c => c.toUpperCase());
+const logActionLabel = a => LOG_ACTIONS[a] ||
+  (a ? logPrettyKey(a) : "Admin action");
+// Old detail lines sometimes carry Hinglish words; show English.
+const logCleanWords = s => String(s ?? "")
+  .replace(/wajah\s*:/gi,"reason:").replace(/· naam: /g,"· name: ")
+  .replace(/\(koi nahi\)/g,"(none)").replace(/, asal ₹/g,", actual ₹")
+  .replace(/keemat ₹/g,"price ₹").replace(/premium din/g,"premium days");
+const LOG_UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
+// Turn JSON blobs inside a detail line into plain words. A
+// permission change is stored as {old} -> {new}; only the ticks
+// that actually changed are worth reading.
+function logJsonSummary(text){
+  const blobs = text.match(/\{[^{}]*\}/g) || [];
+  if(!blobs.length) return null;
+  const parsed = blobs.map(b=>{ try{ return JSON.parse(b); }
+    catch(e){ return null; } }).filter(x=>x && typeof x === "object");
+  if(!parsed.length) return null;
+  const boolMap = o => Object.values(o).every(v=>typeof v === "boolean");
+  if(parsed.length >= 2 && boolMap(parsed[0]) && boolMap(parsed[1])){
+    const changed = Object.keys({...parsed[0], ...parsed[1]})
+      .filter(k=>parsed[0][k] !== parsed[1][k]);
+    return changed.length
+      ? changed.map(k=>logPrettyKey(k) + " turned " +
+          (parsed[1][k] ? "ON" : "OFF")).join(", ")
+      : "Permissions saved — nothing changed";
+  }
+  const o = parsed[0];
+  if(boolMap(o)){
+    const on = Object.keys(o).filter(k=>o[k]).map(logPrettyKey);
+    return on.length ? "Permissions ON: " + on.join(", ")
+      : "All permissions OFF";
+  }
+  return Object.entries(o).slice(0,6)
+    .map(([k,v])=>logPrettyKey(k) + ": " + String(v)).join(", ");
+}
+function logParts(r){
+  const rawDetail = logCleanWords(r.detail || "");
+  let detail = rawDetail;
+  let reason = "";
+  const rm = detail.match(/\breason\s*:\s*(.+)$/i);
+  if(rm){ reason = rm[1].trim(); detail = detail.slice(0, rm.index).trim(); }
+  detail = detail.replace(/[\s·—-]+$/,"").trim();
+  // "Name (BBM-1047)" at the start of the detail is the target.
+  let target = "";
+  const tm = detail.match(/^(.{1,60}?\(BBM-\d+\))\s*[·—-]?\s*(.*)$/);
+  if(tm){ target = tm[1].trim(); detail = (tm[2] || "").trim(); }
+  const tid = String(r.target_id || "").trim();
+  if(!target && tid && !LOG_UUID.test(tid) &&
+     !["offer_active"].includes(tid) &&
+     !String(r.action || "").startsWith("offer_"))
+    target = tid.replace(/-/g," ");
+  LOG_UUID.lastIndex = 0;
+  const json = logJsonSummary(detail);
+  if(json){
+    const before = detail.slice(0, detail.indexOf("{"))
+      .replace(/[\s·—:-]+$/,"").trim();
+    detail = (before ? before + " · " : "") + json;
+  }
+  detail = detail.replace(LOG_UUID, "a user")
+    .replace(/\s{2,}/g," ").trim();
+  if(detail.toLowerCase() === target.toLowerCase()) detail = "";
+  return {target, detail:maskEmailsInText(detail),
+          reason:maskEmailsInText(reason),
+          raw:maskEmailsInText(rawDetail)};
+}
+function logCardHtml(r, showWho){
+  const p = logParts(r);
+  const label = logActionLabel(r.action);
+  const what = label + (p.target ? " — " + p.target : "");
+  const nm = String(r.admin_name || "").trim();
+  const cat = String(r.admin_category || "").trim();
+  const who = showWho
+    ? `<div class="muted small log-who">By ` +
+      (nm ? `<b>${esc(nm)}</b>` : esc(displayEmail(r.admin_email))) +
+      (cat ? ` <span class="badge pink">🏷️ ${esc(cat)}</span>` : "") +
+      (nm && r.admin_email
+        ? ` · ${esc(displayEmail(r.admin_email))}` : "") + `</div>`
+    : "";
+  const hasRaw = p.raw && (p.raw.length > 90 || p.raw.includes("{") ||
+    /[0-9a-f]{8}-[0-9a-f]{4}-/i.test(String(r.target_id || "")));
+  return `<div class="log-card filter-item">
+    <div class="log-top"><b class="log-what">${esc(what)}</b>
+      <span class="log-when">${dt(r.created_at)}</span></div>
+    ${who}
+    ${p.detail ? `<div class="small log-detail">${esc(p.detail)}</div>` : ""}
+    ${p.reason ? `<div class="small log-reason"><b>Reason:</b> ${esc(p.reason)}</div>` : ""}
+    ${hasRaw ? `<details class="log-more"><summary>More detail</summary>
+      <div class="log-raw muted">Action: ${esc(r.action || "")}` +
+      (r.target_id ? `\nTarget: ${esc(r.target_id)}` : "") +
+      (p.raw ? `\n${esc(p.raw)}` : "") + `</div></details>` : ""}
+  </div>`;
+}
 async function loadLog(){
   if(!can("admin_log")){ $("tab-log").innerHTML = ""; return; }
   const rows = await rpc("admin_action_log",{p_limit:100});
-  // If the name/category SQL has not been run, admin_name/admin_email
-  // will not come back at all — then do not show the "Done by" column.
   const whoReady = rows.some(r=>r && ("admin_name" in r || "admin_email" in r));
-  const whoCell = r=>{
-    const nm = String(r.admin_name || "").trim();
-    const cat = String(r.admin_category || "").trim();
-    return `<td class="small">${nm ? `<b>${esc(nm)}</b>` : esc(displayEmail(r.admin_email))}` +
-      (cat ? ` <span class="badge pink">🏷️ ${esc(cat)}</span>` : "") +
-      (nm && r.admin_email ? `<div class="muted">${esc(displayEmail(r.admin_email))}</div>` : "") +
-      `</td>`;
-  };
   $("tab-log").innerHTML = `<div class="card"><h2>Admin Log</h2>` +
     (rows.length?listFilterHtml("tab-log","Filter by action, admin, target or detail","")
-      +`<table><tr><th>${t("colWhen")}</th>${whoReady?`<th>${t("colWho")}</th>`:""}<th>${t("colAction")}</th><th>${t("colTarget")}</th><th>${t("colDetail")}</th></tr>`+
-      rows.map(r=>`<tr class="filter-item"><td class="small">${dt(r.created_at)}</td>${whoReady?whoCell(r):""}<td>${esc(r.action)}</td>
-      <td class="small">${esc(r.target_id||"")}</td><td class="small">${esc(maskEmailsInText(String(r.detail||"").replace(/wajah\s*:/gi,"reason:").replace(/· naam: /g,"· name: ").replace(/\(koi nahi\)/g,"(none)").replace(/, asal ₹/g,", actual ₹").replace(/keemat ₹/g,"price ₹").replace(/premium din/g,"premium days")))}</td></tr>`).join("")+"</table>"
+      +`<div class="log-list">`+
+      rows.map(r=>logCardHtml(r, whoReady)).join("")+"</div>"
     :"<p class='muted'>"+t("logEmpty")+"</p>")+"</div>";
 }
 // Password: change it from Settings, or by email recovery from the
