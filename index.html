@@ -796,6 +796,99 @@ nav#tabs .offer-menu button>span:first-child{flex:1 1 auto;min-width:0;
   overflow-wrap:normal;word-break:normal;line-height:1.3;font-size:13.5px}
 nav#tabs .offer-menu .offer-menu-meta{flex:none;margin-left:8px;
   font-size:10.5px;white-space:nowrap}
+
+/* About > Security (Main Admin only): every security feature added so
+   far, with its honest status. Pending work is never shown as live.
+   No secrets, no keys, no user data on this page. */
+const SECURITY_PAGE = [
+["👤 User Security", [
+ ["18+ only","Under-18 accounts are blocked on the screen, in the app and on the backend.","Live","live"],
+ ["Manual verification (6 selfies)","Benefits start only after a human approves the 6 labelled selfies.","Live","live"],
+ ["Admin-granted verification","Verification by BBM ID without selfies; written reason required and logged.","Live","live"],
+ ["Report, block and unmatch","Users can report, block and unmatch; reports reach the admin Reports tab.","Live","live"],
+ ["Screenshot protection","A male user viewing a female profile gets a blank capture; chat stays open for evidence.","APK 0.0.1 · phone test pending","apk"],
+ ["Near Me anonymity","Map shows counts only, never a profile or exact location; profiles reveal only when both agree.","Live on backend · phone test pending","apk"],
+ ["Exact location never shown","Only city/area and approximate distance are shown to other users.","Live","live"],
+ ["Download my data","User can download their own profile, chats and matches (Help and Safety).","SQL pending + APK 0.0.2","sql"],
+ ["Delete account","Delete from Help with a reason; data kept 45 days, reviewed within 24 hours.","Live","live"],
+ ["One generic login error","Every login failure shows the same text, so nobody can tell if an account exists.","APK 0.0.2","apk"],
+ ["Login lock","Repeated wrong login tries are slowed and locked.","Live","live"],
+]],
+["🗄️ Data Security", [
+ ["Contacts 3-layer protection","Raw contacts never leave the phone; only hashes reach the server, re-hashed with a server secret, in a locked table.","Live","live"],
+ ["Private photo buckets","Photos, selfies and evidence sit in private buckets behind expiring signed links.","Live","live"],
+ ["Signed links expire","Photo links live about 1 hour, voice notes about 5 minutes, evidence about 1 minute.","Live","live"],
+ ["Password hashing","Passwords are hashed by the backend; plain passwords are never stored or shown.","Live","live"],
+ ["Session token in secure storage","The login token is kept in the phone keystore, not plain storage.","APK 0.0.1 · phone test pending","apk"],
+ ["Email and phone masking","Sub-admins see only masked email and the last 3 phone digits.","Live","live"],
+ ["Photo checked by real bytes","An upload is recognised by its actual content, so a script renamed as a photo is rejected.","APK 0.0.2","apk"],
+ ["Upload rate limits","Photo, selfie and chat-photo uploads are capped per hour so storage cannot be flooded.","SQL pending","sql"],
+ ["Date of birth gap","Date of birth can still be read through the table API. Fix is queued; not closed yet.","Fix pending","launch"],
+]],
+["🛡️ Admin Security", [
+ ["Fail-closed login gate","No role and no permissions until the backend proves who is logged in.","Live","live"],
+ ["Permission ticks","Each sub-admin power is its own tick, OFF by default, hidden in the UI and blocked on the backend.","Live","live"],
+ ["Written reason for ban / unban / revoke","No reason, no action — for the Main Admin too; the reason is logged with the admin name.","Live","live"],
+ ["Show full (will be logged)","Full email/phone is Main Admin only; every reveal is logged without the value.","Live","live"],
+ ["Honeypot traps + Security Alerts","Fake backup and challenge traps catch attackers; alerts land in Security Alerts.","Live","live"],
+ ["CSP security header","Outside scripts cannot run on admin and public pages; connections only to the backend.","Live","live"],
+ ["Admin timeout","Admin requests stop after 30 seconds instead of hanging.","Live","live"],
+ ["Tamper-proof audit log","Hash-chained log; editing or deleting an entry is detected.","SQL pending","sql"],
+ ["Suspicious-login alerts","Admin on a new device, or many accounts on one device, raises a Security Alert.","SQL pending","sql"],
+ ["Maintenance mode + force update","App Control can pause the app or force old versions to update.","Admin live · SQL pending","sql"],
+ ["Backend health dot","Green/red dot on the Dashboard shows whether the backend is alive.","Admin live · SQL pending","sql"],
+]],
+["📱 App / Anti-Copy", [
+ ["Core logic on the server","Matching, limits, prices and verification benefits are decided on the server, not in the app.","Live","live"],
+ ["Price cannot be tampered","The app only displays prices; the real price always comes from the server.","Live","live"],
+ ["Code obfuscation (R8 + minify)","Release code is scrambled so a copy is hard to read.","APK 0.0.2","apk"],
+ ["Hermes bytecode","Release build ships bytecode instead of readable script.","APK 0.0.2","apk"],
+ ["Debug logging off","Production builds do not log requests.","APK 0.0.2","apk"],
+ ["Secret guard","Only the public key is in the app; if a secret ever slips in, the app refuses to run.","APK 0.0.2","apk"],
+ ["Admin panel code inside the APK","Data is safe, but the admin design ships inside the app. Remove before public release.","Before launch","launch"],
+ ["Domain and trademark","Name protection checked, nothing bought yet.","Before launch","launch"],
+ ["Play Integrity (signature lock)","Available free after the Play account exists.","Before launch","launch"],
+]],
+["⚙️ Backend", [
+ ["Row Level Security","Every table is locked by row rules; users can only reach their own data.","Live","live"],
+ ["SQL injection blocked","All queries are parameterised; search wildcards are escaped.","Live","live"],
+ ["IDOR checks","Changing an ID does not open another user's account; the backend checks ownership.","Live","live"],
+ ["Photo path ownership","A photo path pointing into another user's folder is rejected.","SQL pending","sql"],
+ ["XSS blocked in admin","Script typed into a name or ID cannot run in the admin panel.","Live","live"],
+ ["Name / bio script block","Angle brackets in names and bios are rejected on the backend.","SQL pending","sql"],
+ ["Mass assignment blocked","Signup cannot smuggle in an admin role.","Live","live"],
+ ["Offer / coupon replay lock","One claim per user and per device; the same offer cannot be claimed 100 times.","Live · device lock SQL pending","sql"],
+ ["Negative quantity blocked","Negative gift days and prices are rejected.","Admin live · SQL checks pending","sql"],
+ ["Rate limits","Swipe, message, verification and block limits are enforced on the server.","Live · some SQL pending","sql"],
+ ["Old-data auto cleanup","Old logs, tokens and alerts are cleaned automatically.","SQL pending","sql"],
+ ["HTTPS everywhere","All traffic is encrypted in transit; data is encrypted at rest by the platform.","Live","live"],
+]],
+["⏳ Pending / Before Launch", [
+ ["4 SQL files to run","In order: security-14-checks, reel-security-extra, production-part4, production-103. All must return true.","SQL pending","sql"],
+ ["Date of birth fix","Close the table-API date-of-birth gap without breaking profiles.","Fix pending","launch"],
+ ["Remove admin code from APK","Take the Admin Panel out of the public app build.","Before launch","launch"],
+ ["CAPTCHA","Turn on only after the app sends the token, or login will break.","Before launch","launch"],
+ ["PentAGI test","Run the AI penetration test against our own app once before launch.","Before launch","launch"],
+ ["Backups","Free plan has no automatic backup; manual copy now, paid plan after launch.","Before launch","launch"],
+ ["Delete dummy profiles","Remove all 130 dummy profiles and demo likes before launch.","Before launch","launch"],
+ ["Play Billing webhook check","Verify payment signatures when Play Billing is connected; no fake premium path exists today.","Before launch","launch"],
+]],
+];
+async function loadAboutSecurity(){
+  if(myRole !== "main") return;
+  const total = SECURITY_PAGE.reduce((n,c)=>n+c[1].length,0);
+  $("tab-about-security").innerHTML = `<div class="card">
+    <h2>🔐 Security</h2>
+    <p class="muted small">Every security feature added so far — ${total} in total.
+    Status is honest: pending work is never shown as live. Main Admin only.</p>
+    ${SECURITY_PAGE.map(([cat,rows],i)=>`<details class="sec-cat"${i===0?" open":""}>
+      <summary><span>${esc(cat)}</span><span class="sec-count">${rows.length} features</span></summary>
+      <div class="sec-list">${rows.map(([name,desc,status,cls])=>`<div class="sec-row">
+        <div><b>${esc(name)}</b><div class="sec-desc">${esc(desc)}</div></div>
+        <span class="sec-status ${cls}">${esc(status)}</span></div>`).join("")}</div>
+    </details>`).join("")}
+  </div>`;
+}
 /* Quick jump (Ctrl+K) + list filters: same old plum/pink/yellow glass,
    sub-admin black glass. Small and quiet, nothing else on screen. */
 .cmdk-hint{font-size:12px;padding:5px 11px;min-height:30px;opacity:.85}
@@ -836,6 +929,31 @@ body.sub .cmdk{background:rgba(8,8,11,.97)}
 .health-dot{width:10px;height:10px;border-radius:50%;flex:none;background:#e5484d;box-shadow:0 0 0 3px rgba(229,72,77,.18)}
 .health-dot.ok{background:#1f9d63;box-shadow:0 0 0 3px rgba(31,157,99,.18)}
 
+
+/* About > Security (Main Admin only): collapsed categories, old theme. */
+.about-menu-wrap{margin-top:8px}
+#aboutMenuBtn{display:block;width:100%;text-align:left}
+#aboutMenuBtn.on{background:#ff3e8a;border-color:#ff3e8a;color:#fff}
+.about-menu{margin-top:8px;padding:6px;background:#1a0d33;border:1px solid #3d2266;border-radius:14px}
+.about-menu button{display:block;width:100%;text-align:left;background:transparent;color:#fff;border-radius:10px}
+.about-menu button:hover,.about-menu button:focus{background:#2a1845}
+.about-menu button.on{background:#ff3e8a;color:#fff}
+body.sub .about-menu{background:#050507;border-color:#2c2c36}
+.sec-cat{border:1px solid rgba(255,62,138,.28);border-radius:16px;margin:10px 0;background:rgba(34,17,63,.55);overflow:hidden}
+body.sub .sec-cat{background:rgba(12,12,16,.7);border-color:#2c2c36}
+.sec-cat summary{cursor:pointer;padding:14px 16px;font-weight:800;list-style:none;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.sec-cat summary::-webkit-details-marker{display:none}
+.sec-cat summary .sec-count{color:#ffd23e;font-size:12px;white-space:nowrap}
+.sec-list{padding:0 16px 12px}
+.sec-row{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-top:1px solid rgba(255,255,255,.08);align-items:flex-start}
+.sec-row b{display:block}
+.sec-row .sec-desc{opacity:.78;font-size:13px;margin-top:2px}
+.sec-status{flex:none;font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.25);white-space:nowrap}
+.sec-status.live{color:#7ee2a8;border-color:rgba(31,157,99,.6)}
+.sec-status.sql{color:#ffd23e;border-color:rgba(255,210,62,.55)}
+.sec-status.apk{color:#ff9ec4;border-color:rgba(255,62,138,.6)}
+.sec-status.launch{color:#cfc4e8}
+@media(max-width:640px){.sec-row{flex-direction:column;gap:6px}}
 </style>
 </head>
 <body>
@@ -858,6 +976,12 @@ body.sub .cmdk{background:rgba(8,8,11,.97)}
 <button type="button" id="appControlSaveBtn" title="Save App Control settings" onclick="saveAppControl()">Save</button>
 <p id="appControlStatus" class="muted small app-control-status"></p>
 </div>
+</div>
+</div>
+<div class="about-menu-wrap hide" id="aboutMenuWrap">
+<button id="aboutMenuBtn" class="ghost" title="About this admin panel (Main Admin only)" aria-haspopup="menu" aria-expanded="false" aria-controls="aboutMenu" onclick="toggleAboutMenu(event)">About</button>
+<div id="aboutMenu" class="about-menu hide" role="menu">
+<button id="aboutSecurityBtn" role="menuitem" title="Open About — Security (Main Admin only)" data-about-t="about-security" onclick="showAboutSection('about-security')">🔐 Security</button>
 </div>
 </div>
 <button id="logoutBtn" class="ghost burger-logout" title="Log out of the admin panel" onclick="doLogout()">Logout</button>
@@ -946,6 +1070,7 @@ body.sub .cmdk{background:rgba(8,8,11,.97)}
 <div id="tab-log" class="hide"></div>
 <div id="tab-subadmins" class="hide"></div>
 <div id="tab-settings" class="hide"></div>
+<div id="tab-about-security" class="hide"></div>
 </section>
 <div id="cmdkBackdrop" class="cmdk-backdrop hide" onclick="if(event.target===this)closeCmdk()">
 <div class="cmdk" role="dialog" aria-modal="true" aria-label="Quick jump">
@@ -1012,7 +1137,8 @@ const ADMIN_TABS = [["dash","Dashboard"],["users","Users"],["photos","Photos"],
   ["verify","Verification"],["reports","Reports"],["messages","Messages"],
   ["deletes","Delete Requests"],["offer","Offer"],["push","Push"],
   ["security","Security Alerts"],["log","Admin Log"],
-  ["subadmins","Sub-Admins"],["settings","Settings / Change password"]];
+  ["subadmins","Sub-Admins"],["settings","Settings / Change password"],
+  ["about-security","About — Security"]];
 const tabFromHash = () => {
   const h = String(location.hash || "").replace(/^#/, "");
   return ADMIN_TABS.some(x => x[0] === h) ? h : "";
@@ -1078,6 +1204,8 @@ const TAB_PERM = {photos:"photos", verify:"verification",
 function tabAllowed(tab){
   // Managing sub-admins stays Main Admin only.
   if(tab === "subadmins") return myRole === "main";
+  // About > Security lists admin-side protections: Main Admin only.
+  if(tab === "about-security") return myRole === "main";
   if(tab === "settings") return true;
   // Dashboard opens if any one dashboard section is ticked; inside,
   // each section still follows its own tick.
@@ -1100,6 +1228,8 @@ function applyTabVisibility(){
   $("settingsSubAdminsBtn").classList.toggle("hide", myRole !== "main");
   // App Control is Main Admin only — a sub-admin never sees it.
   $("settingsAppControlBtn").classList.toggle("hide", myRole !== "main");
+  $("aboutMenuWrap").classList.toggle("hide", myRole !== "main");
+  if(myRole !== "main") closeAboutMenu();
   if(myRole !== "main") $("appControlBox").classList.add("hide");
   const deep = $("deepFilters");
   if(deep) deep.classList.toggle("hide", !can("deep_search"));
@@ -1109,7 +1239,7 @@ function applyTabVisibility(){
 function closeBurgerMenu(){
   $("burgerMenu").classList.add("hide");
   $("burgerBtn").setAttribute("aria-expanded", "false");
-  closeSettingsMenu();
+  closeSettingsMenu(); closeAboutMenu();
 }
 function toggleBurgerMenu(event){
   if(event) event.stopPropagation();
@@ -1131,6 +1261,21 @@ function toggleSettingsMenu(event){
   $("settingsMenuBtn").setAttribute("aria-expanded", String(willOpen));
 }
 function showSettingsSection(tab){
+  closeBurgerMenu();
+  show(tab);
+}
+function closeAboutMenu(){
+  const m = $("aboutMenu"); if(m) m.classList.add("hide");
+  const b = $("aboutMenuBtn"); if(b) b.setAttribute("aria-expanded", "false");
+}
+function toggleAboutMenu(event){
+  if(event) event.stopPropagation();
+  const menu = $("aboutMenu");
+  const willOpen = menu.classList.contains("hide");
+  menu.classList.toggle("hide", !willOpen);
+  $("aboutMenuBtn").setAttribute("aria-expanded", String(willOpen));
+}
+function showAboutSection(tab){
   closeBurgerMenu();
   show(tab);
 }
@@ -1782,13 +1927,16 @@ function show(t){
   document.querySelectorAll("#tabs > button, #offerTabBtn").forEach(b=>b.classList.toggle("on", b.dataset.t===t));
   closeOfferMenu();
   $("settingsMenuBtn").classList.toggle("on", ["log","subadmins","settings"].includes(t));
-  $("burgerBtn").classList.toggle("on", ["log","subadmins","settings"].includes(t));
+  $("aboutMenuBtn").classList.toggle("on", t === "about-security");
+  $("burgerBtn").classList.toggle("on", ["log","subadmins","settings","about-security"].includes(t));
   document.querySelectorAll("#settingsMenu button").forEach(b=>b.classList.toggle("on", b.dataset.settingsT===t));
-  ["dash","users","photos","verify","reports","messages","deletes","offer","push","security","log","subadmins","settings"].forEach(x=>$("tab-"+x).classList.toggle("hide", x!==t));
+  document.querySelectorAll("#aboutMenu button").forEach(b=>b.classList.toggle("on", b.dataset.aboutT===t));
+  ["dash","users","photos","verify","reports","messages","deletes","offer","push","security","log","subadmins","settings","about-security"].forEach(x=>$("tab-"+x).classList.toggle("hide", x!==t));
   clearMsg();
   ({dash:loadDash, users:loadUsers, photos:loadPhotos, verify:loadVerify,
     reports:loadReports, messages:loadMessages, deletes:loadDeletes, offer:loadOffer, push:loadPush, log:loadLog,
-    subadmins:loadSubAdmins, settings:loadSettings, security:loadSecurity}[t] || (()=>{}))()
+    subadmins:loadSubAdmins, settings:loadSettings, security:loadSecurity,
+    "about-security":loadAboutSecurity}[t] || (()=>{}))()
     .catch(e=>msg(t("errorPrefix") + e.message + t("fnMissing")));
 }
 /* Quick jump (Ctrl+K / Cmd+K, or the small Ctrl+K button): jump to any
