@@ -797,98 +797,8 @@ nav#tabs .offer-menu button>span:first-child{flex:1 1 auto;min-width:0;
 nav#tabs .offer-menu .offer-menu-meta{flex:none;margin-left:8px;
   font-size:10.5px;white-space:nowrap}
 
-/* About > Security (Main Admin only): every security feature added so
-   far, with its honest status. Pending work is never shown as live.
-   No secrets, no keys, no user data on this page. */
-const SECURITY_PAGE = [
-["👤 User Security", [
- ["18+ only","Under-18 accounts are blocked on the screen, in the app and on the backend.","Live","live"],
- ["Manual verification (6 selfies)","Benefits start only after a human approves the 6 labelled selfies.","Live","live"],
- ["Admin-granted verification","Verification by BBM ID without selfies; written reason required and logged.","Live","live"],
- ["Report, block and unmatch","Users can report, block and unmatch; reports reach the admin Reports tab.","Live","live"],
- ["Screenshot protection","A male user viewing a female profile gets a blank capture; chat stays open for evidence.","APK 0.0.1 · phone test pending","apk"],
- ["Near Me anonymity","Map shows counts only, never a profile or exact location; profiles reveal only when both agree.","Live on backend · phone test pending","apk"],
- ["Exact location never shown","Only city/area and approximate distance are shown to other users.","Live","live"],
- ["Download my data","User can download their own profile, chats and matches (Help and Safety).","SQL pending + APK 0.0.2","sql"],
- ["Delete account","Delete from Help with a reason; data kept 45 days, reviewed within 24 hours.","Live","live"],
- ["One generic login error","Every login failure shows the same text, so nobody can tell if an account exists.","APK 0.0.2","apk"],
- ["Login lock","Repeated wrong login tries are slowed and locked.","Live","live"],
-]],
-["🗄️ Data Security", [
- ["Contacts 3-layer protection","Raw contacts never leave the phone; only hashes reach the server, re-hashed with a server secret, in a locked table.","Live","live"],
- ["Private photo buckets","Photos, selfies and evidence sit in private buckets behind expiring signed links.","Live","live"],
- ["Signed links expire","Photo links live about 1 hour, voice notes about 5 minutes, evidence about 1 minute.","Live","live"],
- ["Password hashing","Passwords are hashed by the backend; plain passwords are never stored or shown.","Live","live"],
- ["Session token in secure storage","The login token is kept in the phone keystore, not plain storage.","APK 0.0.1 · phone test pending","apk"],
- ["Email and phone masking","Sub-admins see only masked email and the last 3 phone digits.","Live","live"],
- ["Photo checked by real bytes","An upload is recognised by its actual content, so a script renamed as a photo is rejected.","APK 0.0.2","apk"],
- ["Upload rate limits","Photo, selfie and chat-photo uploads are capped per hour so storage cannot be flooded.","SQL pending","sql"],
- ["Date of birth gap","Date of birth can still be read through the table API. Fix is queued; not closed yet.","Fix pending","launch"],
-]],
-["🛡️ Admin Security", [
- ["Fail-closed login gate","No role and no permissions until the backend proves who is logged in.","Live","live"],
- ["Permission ticks","Each sub-admin power is its own tick, OFF by default, hidden in the UI and blocked on the backend.","Live","live"],
- ["Written reason for ban / unban / revoke","No reason, no action — for the Main Admin too; the reason is logged with the admin name.","Live","live"],
- ["Show full (will be logged)","Full email/phone is Main Admin only; every reveal is logged without the value.","Live","live"],
- ["Honeypot traps + Security Alerts","Fake backup and challenge traps catch attackers; alerts land in Security Alerts.","Live","live"],
- ["CSP security header","Outside scripts cannot run on admin and public pages; connections only to the backend.","Live","live"],
- ["Admin timeout","Admin requests stop after 30 seconds instead of hanging.","Live","live"],
- ["Tamper-proof audit log","Hash-chained log; editing or deleting an entry is detected.","SQL pending","sql"],
- ["Suspicious-login alerts","Admin on a new device, or many accounts on one device, raises a Security Alert.","SQL pending","sql"],
- ["Maintenance mode + force update","App Control can pause the app or force old versions to update.","Admin live · SQL pending","sql"],
- ["Backend health dot","Green/red dot on the Dashboard shows whether the backend is alive.","Admin live · SQL pending","sql"],
-]],
-["📱 App / Anti-Copy", [
- ["Core logic on the server","Matching, limits, prices and verification benefits are decided on the server, not in the app.","Live","live"],
- ["Price cannot be tampered","The app only displays prices; the real price always comes from the server.","Live","live"],
- ["Code obfuscation (R8 + minify)","Release code is scrambled so a copy is hard to read.","APK 0.0.2","apk"],
- ["Hermes bytecode","Release build ships bytecode instead of readable script.","APK 0.0.2","apk"],
- ["Debug logging off","Production builds do not log requests.","APK 0.0.2","apk"],
- ["Secret guard","Only the public key is in the app; if a secret ever slips in, the app refuses to run.","APK 0.0.2","apk"],
- ["Admin panel code inside the APK","Data is safe, but the admin design ships inside the app. Remove before public release.","Before launch","launch"],
- ["Domain and trademark","Name protection checked, nothing bought yet.","Before launch","launch"],
- ["Play Integrity (signature lock)","Available free after the Play account exists.","Before launch","launch"],
-]],
-["⚙️ Backend", [
- ["Row Level Security","Every table is locked by row rules; users can only reach their own data.","Live","live"],
- ["SQL injection blocked","All queries are parameterised; search wildcards are escaped.","Live","live"],
- ["IDOR checks","Changing an ID does not open another user's account; the backend checks ownership.","Live","live"],
- ["Photo path ownership","A photo path pointing into another user's folder is rejected.","SQL pending","sql"],
- ["XSS blocked in admin","Script typed into a name or ID cannot run in the admin panel.","Live","live"],
- ["Name / bio script block","Angle brackets in names and bios are rejected on the backend.","SQL pending","sql"],
- ["Mass assignment blocked","Signup cannot smuggle in an admin role.","Live","live"],
- ["Offer / coupon replay lock","One claim per user and per device; the same offer cannot be claimed 100 times.","Live · device lock SQL pending","sql"],
- ["Negative quantity blocked","Negative gift days and prices are rejected.","Admin live · SQL checks pending","sql"],
- ["Rate limits","Swipe, message, verification and block limits are enforced on the server.","Live · some SQL pending","sql"],
- ["Old-data auto cleanup","Old logs, tokens and alerts are cleaned automatically.","SQL pending","sql"],
- ["HTTPS everywhere","All traffic is encrypted in transit; data is encrypted at rest by the platform.","Live","live"],
-]],
-["⏳ Pending / Before Launch", [
- ["4 SQL files to run","In order: security-14-checks, reel-security-extra, production-part4, production-103. All must return true.","SQL pending","sql"],
- ["Date of birth fix","Close the table-API date-of-birth gap without breaking profiles.","Fix pending","launch"],
- ["Remove admin code from APK","Take the Admin Panel out of the public app build.","Before launch","launch"],
- ["CAPTCHA","Turn on only after the app sends the token, or login will break.","Before launch","launch"],
- ["PentAGI test","Run the AI penetration test against our own app once before launch.","Before launch","launch"],
- ["Backups","Free plan has no automatic backup; manual copy now, paid plan after launch.","Before launch","launch"],
- ["Delete dummy profiles","Remove all 130 dummy profiles and demo likes before launch.","Before launch","launch"],
- ["Play Billing webhook check","Verify payment signatures when Play Billing is connected; no fake premium path exists today.","Before launch","launch"],
-]],
-];
-async function loadAboutSecurity(){
-  if(myRole !== "main") return;
-  const total = SECURITY_PAGE.reduce((n,c)=>n+c[1].length,0);
-  $("tab-about-security").innerHTML = `<div class="card">
-    <h2>🔐 Security</h2>
-    <p class="muted small">Every security feature added so far — ${total} in total.
-    Status is honest: pending work is never shown as live. Main Admin only.</p>
-    ${SECURITY_PAGE.map(([cat,rows],i)=>`<details class="sec-cat"${i===0?" open":""}>
-      <summary><span>${esc(cat)}</span><span class="sec-count">${rows.length} features</span></summary>
-      <div class="sec-list">${rows.map(([name,desc,status,cls])=>`<div class="sec-row">
-        <div><b>${esc(name)}</b><div class="sec-desc">${esc(desc)}</div></div>
-        <span class="sec-status ${cls}">${esc(status)}</span></div>`).join("")}</div>
-    </details>`).join("")}
-  </div>`;
-}
+/* About > Security styles are at the end of this stylesheet;
+   its data + loader live in the script below. */
 /* Quick jump (Ctrl+K) + list filters: same old plum/pink/yellow glass,
    sub-admin black glass. Small and quiet, nothing else on screen. */
 .cmdk-hint{font-size:12px;padding:5px 11px;min-height:30px;opacity:.85}
@@ -954,6 +864,62 @@ body.sub .sec-cat{background:rgba(12,12,16,.7);border-color:#2c2c36}
 .sec-status.apk{color:#ff9ec4;border-color:rgba(255,62,138,.6)}
 .sec-status.launch{color:#cfc4e8}
 @media(max-width:640px){.sec-row{flex-direction:column;gap:6px}}
+
+/* ---------- Mobile fix (2026-12-29 screenshot) ----------
+   Root cause: 7-column tables were squeezed into phone width and
+   td/th had overflow-wrap:anywhere + word-break:break-word, so words
+   broke letter by letter (PHOTO / REPORTS stacked vertically), and
+   the user detail opened far below the list with no loading/error
+   state, so a tap looked like nothing happened.
+   Fix: words never break mid-letter; wide tables scroll sideways
+   inside their card; the Users list becomes one card per user;
+   the opened detail sits above the list on phones. Old colours,
+   frozen header and layout above 760px are untouched. */
+#userDetail{scroll-margin-top:118px}
+@media (max-width:760px){
+  td,th{word-break:normal;overflow-wrap:break-word}
+  /* Any wide table scrolls sideways inside its card instead of
+     squeezing every column into the phone width. */
+  table{display:block;max-width:100%;overflow-x:auto;
+    -webkit-overflow-scrolling:touch}
+  td,th{min-width:96px}
+  /* Users: one tappable card per user, label + value rows. */
+  #usersList table.users-table{display:block;overflow:visible}
+  #usersList table.users-table tr{display:block}
+  #usersList table.users-table tr:first-child{display:none}
+  #usersList table.users-table tr.click{
+    border:1px solid rgba(255,255,255,.12);border-radius:16px;
+    padding:12px 14px;margin:10px 0;background:rgba(255,255,255,.03)}
+  body.sub #usersList table.users-table tr.click{
+    border-color:#26262f;background:#0d0d11}
+  #usersList table.users-table td{display:block;min-width:0;
+    border-bottom:0;padding:4px 0}
+  #usersList table.users-table td[data-label]::before{
+    content:attr(data-label);display:block;font-size:11px;
+    letter-spacing:.05em;text-transform:uppercase;color:#b9a9d6;
+    margin-bottom:1px}
+  body.sub #usersList table.users-table td[data-label]::before{color:#a9a9b8}
+  #usersList table.users-table td.cell-photo{float:left;margin:0 12px 6px 0}
+  #usersList table.users-table td.cell-user{font-size:15px}
+  #usersList table.users-table td.cell-story{clear:both;padding-top:8px}
+  #usersList table.users-table td.cell-story button{min-height:44px;width:100%}
+  .badge{white-space:nowrap}
+  /* Opened detail above the list on phones, so a tap is seen at once. */
+  #tab-users{display:flex;flex-direction:column}
+  #userDetail:not(:empty){order:-1}
+  #userDetail .card{margin-top:0}
+  /* Detail + dashboard fit the phone: nothing wider than the screen. */
+  .summary-strip,.grid,.mini-grid,.vip-record{
+    grid-template-columns:repeat(auto-fit,minmax(128px,1fr))}
+  .form-grid{grid-template-columns:1fr}
+  .row>div{min-width:0!important;flex:1 1 100%}
+  .row>button{flex:1 1 auto;min-height:44px}
+  button{min-height:44px}
+  nav#tabs>button,nav#tabs #offerTabBtn{min-height:40px}
+  input,select,textarea{font-size:16px}
+  img.ph,img.selfie,img.maindp{max-width:100%;height:auto}
+  .dash-section-summary{white-space:normal}
+}
 </style>
 </head>
 <body>
@@ -3089,9 +3055,17 @@ function userStoryHtml(story){
 }
 async function openUserStory(id){
   show("users");
-  const story = await rpcSafe("admin_user_story", {p_user_id:id});
-  $("userDetail").innerHTML = userStoryHtml(story);
-  $("userDetail").scrollIntoView({behavior:"smooth"});
+  const box = $("userDetail");
+  box.innerHTML = `<div class="card"><p class="muted">Loading user details…</p></div>`;
+  box.scrollIntoView({behavior:"smooth", block:"start"});
+  try{
+    const story = await rpcSafe("admin_user_story", {p_user_id:id});
+    box.innerHTML = userStoryHtml(story);
+  }catch(e){
+    box.innerHTML = `<div class="card"><p>Could not open this user.</p>
+      <p class="muted small">${esc(e.message || e)}</p></div>`;
+  }
+  box.scrollIntoView({behavior:"smooth", block:"start"});
 }
 async function loadUsers(){
   applyTabVisibility();
@@ -3112,17 +3086,17 @@ async function loadUsers(){
   }
   const urls = await signed("profile-photos", rows.map(r=>r.main_photo_path));
   const canDetail = can("users") || can("ban") || can("device_ban");
-  $("usersList").innerHTML = rows.length ? `<table><tr><th>${t("thPhoto")}</th><th>${t("thUser")}</th><th>${t("thCity")}</th><th>${t("thStatus")}</th><th>${t("thReports")}</th><th>${t("thAccount")}</th><th></th></tr>` +
+  $("usersList").innerHTML = rows.length ? `<table class="users-table"><tr><th>${t("thPhoto")}</th><th>${t("thUser")}</th><th>${t("thCity")}</th><th>${t("thStatus")}</th><th>${t("thReports")}</th><th>${t("thAccount")}</th><th></th></tr>` +
     rows.map(r=>`<tr class="click" onclick="${canDetail ? `openUser('${aid(r.user_id)}')` : `openUserStory('${aid(r.user_id)}')`}">
-      <td>${urls[r.main_photo_path]?`<img class="ph" style="width:54px;height:68px" src="${esc(urls[r.main_photo_path])}">`:"—"}</td>
-      <td><b>${esc(r.display_name)}</b>, ${esc(r.age)}<br><span class="badge">${code(r.admin_code)}</span>
+      <td class="cell-photo">${urls[r.main_photo_path]?`<img class="ph" style="width:54px;height:68px" src="${esc(urls[r.main_photo_path])}">`:"—"}</td>
+      <td class="cell-user"><b>${esc(r.display_name)}</b>, ${esc(r.age)}<br><span class="badge">${code(r.admin_code)}</span>
       <span class="badge">${r.gender==="billi"?"Female":"Male"}</span>${r.is_verified?'<span class="badge yellow">✓ Verified</span>':""}${r.is_premium?'<span class="badge pink">Premium</span>':""}${r.is_vip?'<span class="badge pink">VIP</span>':""}${r.is_banned?'<span class="badge red">Banned</span>':""}</td>
-      <td>${esc(r.area?r.area+", ":"")}${esc(r.city)}</td>
-      <td class="small">${t("lastLogin")}:<br>${dt(r.last_sign_in_at)}</td>
-      <td>${esc(r.open_reports_count ?? r.reports_count ?? "—")}
+      <td data-label="${t("thCity")}">${esc(r.area?r.area+", ":"")}${esc(r.city)}</td>
+      <td class="small" data-label="${t("thStatus")}">${t("lastLogin")}: ${dt(r.last_sign_in_at)}</td>
+      <td data-label="${t("thReports")}">${esc(r.open_reports_count ?? r.reports_count ?? "—")}
         ${r.matches_count != null ? `<div class="muted small">${esc(r.matches_count)} matches</div>` : ""}</td>
-      <td class="small">${dt(r.created_at)}</td>
-      <td>${can("user_story") ? `<button class="ghost"
+      <td class="small" data-label="${t("thAccount")}">${dt(r.created_at)}</td>
+      <td class="cell-story">${can("user_story") ? `<button class="ghost"
         title="Open this user's story"
         onclick="event.stopPropagation();openUserStory('${aid(r.user_id)}')">Story</button>` : ""}</td></tr>`).join("") + "</table>"
     : "<p class='muted'>"+t("noUser")+"</p>";
@@ -3130,7 +3104,12 @@ async function loadUsers(){
 let currentUser=null;
 async function openUser(id){
   show("users");
+  const box = $("userDetail");
+  box.innerHTML = `<div class="card"><p class="muted">Loading user details…</p></div>`;
+  box.scrollIntoView({behavior:"smooth", block:"start"});
+  try{
   const u = await rpc("admin_user_detail",{p_user_id:id});
+  if(!u) throw new Error("User not found.");
   currentUser=u;
   let devices=null, devicesSqlMissing=false;
   if(can("device_ban")){
@@ -3243,7 +3222,7 @@ async function openUser(id){
     ${u.is_banned?"<br>"+t("banReason")+esc(u.ban_reason||""):""}</p>
 
     <h3>${t("activity")}</h3>
-    <p class="muted">${t("activityLine",{a:u.activity.deal_given,b:u.activity.pass_given,c:u.activity.deal_received,d:u.activity.matches,e:u.activity.messages_sent})}</p>
+    <p class="muted">${t("activityLine",{a:u.activity?.deal_given ?? "—",b:u.activity?.pass_given ?? "—",c:u.activity?.deal_received ?? "—",d:u.activity?.matches ?? "—",e:u.activity?.messages_sent ?? "—"})}</p>
 
     ${can("premium")?`<h3>${t("purchaseH3")}</h3>
     ${list(u.purchases,p=>`<div class="small">${dt(p.created_at)} — <b>${esc(planLabel(p.plan))}</b> · ₹${Number(p.price_inr||0).toLocaleString("en-IN")} · ${esc(st(p.status))} · ${t("source")}${esc(p.source)}
@@ -3271,7 +3250,11 @@ async function openUser(id){
 
     ${devicesHtml}
   </div>`;
-  $("userDetail").scrollIntoView({behavior:"smooth"});
+  }catch(e){
+    box.innerHTML = `<div class="card"><p>Could not open this user.</p>
+      <p class="muted small">${esc(e.message || e)}</p></div>`;
+  }
+  box.scrollIntoView({behavior:"smooth", block:"start"});
 }
 async function revealEmail(id){
   if(myRole !== "main") return; // full email: Main Admin only, logged
@@ -5555,6 +5538,98 @@ async function refreshSecurityBadge(){
     badge.textContent = count > 99 ? "99+" : String(count);
     badge.classList.toggle("hide", count <= 0);
   }catch(e){ badge.classList.add("hide"); /* SQL not run yet: hide badge */ }
+}
+// About > Security (Main Admin only): every security feature added so
+// far, with its honest status. Pending work is never shown as live.
+// No secrets, no keys, no user data on this page.
+const SECURITY_PAGE = [
+["👤 User Security", [
+ ["18+ only","Under-18 accounts are blocked on the screen, in the app and on the backend.","Live","live"],
+ ["Manual verification (6 selfies)","Benefits start only after a human approves the 6 labelled selfies.","Live","live"],
+ ["Admin-granted verification","Verification by BBM ID without selfies; written reason required and logged.","Live","live"],
+ ["Report, block and unmatch","Users can report, block and unmatch; reports reach the admin Reports tab.","Live","live"],
+ ["Screenshot protection","A male user viewing a female profile gets a blank capture; chat stays open for evidence.","APK 0.0.1 · phone test pending","apk"],
+ ["Near Me anonymity","Map shows counts only, never a profile or exact location; profiles reveal only when both agree.","Live on backend · phone test pending","apk"],
+ ["Exact location never shown","Only city/area and approximate distance are shown to other users.","Live","live"],
+ ["Download my data","User can download their own profile, chats and matches (Help and Safety).","SQL pending + APK 0.0.2","sql"],
+ ["Delete account","Delete from Help with a reason; data kept 45 days, reviewed within 24 hours.","Live","live"],
+ ["One generic login error","Every login failure shows the same text, so nobody can tell if an account exists.","APK 0.0.2","apk"],
+ ["Login lock","Repeated wrong login tries are slowed and locked.","Live","live"],
+]],
+["🗄️ Data Security", [
+ ["Contacts 3-layer protection","Raw contacts never leave the phone; only hashes reach the server, re-hashed with a server secret, in a locked table.","Live","live"],
+ ["Private photo buckets","Photos, selfies and evidence sit in private buckets behind expiring signed links.","Live","live"],
+ ["Signed links expire","Photo links live about 1 hour, voice notes about 5 minutes, evidence about 1 minute.","Live","live"],
+ ["Password hashing","Passwords are hashed by the backend; plain passwords are never stored or shown.","Live","live"],
+ ["Session token in secure storage","The login token is kept in the phone keystore, not plain storage.","APK 0.0.1 · phone test pending","apk"],
+ ["Email and phone masking","Sub-admins see only masked email and the last 3 phone digits.","Live","live"],
+ ["Photo checked by real bytes","An upload is recognised by its actual content, so a script renamed as a photo is rejected.","APK 0.0.2","apk"],
+ ["Upload rate limits","Photo, selfie and chat-photo uploads are capped per hour so storage cannot be flooded.","SQL pending","sql"],
+ ["Date of birth gap","Date of birth can still be read through the table API. Fix is queued; not closed yet.","Fix pending","launch"],
+]],
+["🛡️ Admin Security", [
+ ["Fail-closed login gate","No role and no permissions until the backend proves who is logged in.","Live","live"],
+ ["Permission ticks","Each sub-admin power is its own tick, OFF by default, hidden in the UI and blocked on the backend.","Live","live"],
+ ["Written reason for ban / unban / revoke","No reason, no action — for the Main Admin too; the reason is logged with the admin name.","Live","live"],
+ ["Show full (will be logged)","Full email/phone is Main Admin only; every reveal is logged without the value.","Live","live"],
+ ["Honeypot traps + Security Alerts","Fake backup and challenge traps catch attackers; alerts land in Security Alerts.","Live","live"],
+ ["CSP security header","Outside scripts cannot run on admin and public pages; connections only to the backend.","Live","live"],
+ ["Admin timeout","Admin requests stop after 30 seconds instead of hanging.","Live","live"],
+ ["Tamper-proof audit log","Hash-chained log; editing or deleting an entry is detected.","SQL pending","sql"],
+ ["Suspicious-login alerts","Admin on a new device, or many accounts on one device, raises a Security Alert.","SQL pending","sql"],
+ ["Maintenance mode + force update","App Control can pause the app or force old versions to update.","Admin live · SQL pending","sql"],
+ ["Backend health dot","Green/red dot on the Dashboard shows whether the backend is alive.","Admin live · SQL pending","sql"],
+]],
+["📱 App / Anti-Copy", [
+ ["Core logic on the server","Matching, limits, prices and verification benefits are decided on the server, not in the app.","Live","live"],
+ ["Price cannot be tampered","The app only displays prices; the real price always comes from the server.","Live","live"],
+ ["Code obfuscation (R8 + minify)","Release code is scrambled so a copy is hard to read.","APK 0.0.2","apk"],
+ ["Hermes bytecode","Release build ships bytecode instead of readable script.","APK 0.0.2","apk"],
+ ["Debug logging off","Production builds do not log requests.","APK 0.0.2","apk"],
+ ["Secret guard","Only the public key is in the app; if a secret ever slips in, the app refuses to run.","APK 0.0.2","apk"],
+ ["Admin panel code inside the APK","Data is safe, but the admin design ships inside the app. Remove before public release.","Before launch","launch"],
+ ["Domain and trademark","Name protection checked, nothing bought yet.","Before launch","launch"],
+ ["Play Integrity (signature lock)","Available free after the Play account exists.","Before launch","launch"],
+]],
+["⚙️ Backend", [
+ ["Row Level Security","Every table is locked by row rules; users can only reach their own data.","Live","live"],
+ ["SQL injection blocked","All queries are parameterised; search wildcards are escaped.","Live","live"],
+ ["IDOR checks","Changing an ID does not open another user's account; the backend checks ownership.","Live","live"],
+ ["Photo path ownership","A photo path pointing into another user's folder is rejected.","SQL pending","sql"],
+ ["XSS blocked in admin","Script typed into a name or ID cannot run in the admin panel.","Live","live"],
+ ["Name / bio script block","Angle brackets in names and bios are rejected on the backend.","SQL pending","sql"],
+ ["Mass assignment blocked","Signup cannot smuggle in an admin role.","Live","live"],
+ ["Offer / coupon replay lock","One claim per user and per device; the same offer cannot be claimed 100 times.","Live · device lock SQL pending","sql"],
+ ["Negative quantity blocked","Negative gift days and prices are rejected.","Admin live · SQL checks pending","sql"],
+ ["Rate limits","Swipe, message, verification and block limits are enforced on the server.","Live · some SQL pending","sql"],
+ ["Old-data auto cleanup","Old logs, tokens and alerts are cleaned automatically.","SQL pending","sql"],
+ ["HTTPS everywhere","All traffic is encrypted in transit; data is encrypted at rest by the platform.","Live","live"],
+]],
+["⏳ Pending / Before Launch", [
+ ["4 SQL files to run","In order: security-14-checks, reel-security-extra, production-part4, production-103. All must return true.","SQL pending","sql"],
+ ["Date of birth fix","Close the table-API date-of-birth gap without breaking profiles.","Fix pending","launch"],
+ ["Remove admin code from APK","Take the Admin Panel out of the public app build.","Before launch","launch"],
+ ["CAPTCHA","Turn on only after the app sends the token, or login will break.","Before launch","launch"],
+ ["PentAGI test","Run the AI penetration test against our own app once before launch.","Before launch","launch"],
+ ["Backups","Free plan has no automatic backup; manual copy now, paid plan after launch.","Before launch","launch"],
+ ["Delete dummy profiles","Remove all 130 dummy profiles and demo likes before launch.","Before launch","launch"],
+ ["Play Billing webhook check","Verify payment signatures when Play Billing is connected; no fake premium path exists today.","Before launch","launch"],
+]],
+];
+async function loadAboutSecurity(){
+  if(myRole !== "main") return;
+  const total = SECURITY_PAGE.reduce((n,c)=>n+c[1].length,0);
+  $("tab-about-security").innerHTML = `<div class="card">
+    <h2>🔐 Security</h2>
+    <p class="muted small">Every security feature added so far — ${total} in total.
+    Status is honest: pending work is never shown as live. Main Admin only.</p>
+    ${SECURITY_PAGE.map(([cat,rows],i)=>`<details class="sec-cat"${i===0?" open":""}>
+      <summary><span>${esc(cat)}</span><span class="sec-count">${rows.length} features</span></summary>
+      <div class="sec-list">${rows.map(([name,desc,status,cls])=>`<div class="sec-row">
+        <div><b>${esc(name)}</b><div class="sec-desc">${esc(desc)}</div></div>
+        <span class="sec-status ${cls}">${esc(status)}</span></div>`).join("")}</div>
+    </details>`).join("")}
+  </div>`;
 }
 async function loadSecurity(){
   if(!can("security_alerts")){ $("tab-security").innerHTML = ""; return; }
