@@ -1606,11 +1606,269 @@ body.sub .sec-cat summary .ic{color:#ff9ec4}
 #giftArrow{display:inline-flex;vertical-align:-2px}
 #cmdkBtn{display:inline-flex;align-items:center;gap:8px}
 </style>
+
+<style id="animated-icon-pack">
+/* Animated icon pack (2026-12-30, Suraj: "Dashbord mei animated
+   Icon pack lagao (hover)", "animated pack jaisa hai"): every icon
+   plays its own full motion on hover / keyboard focus / tap -
+   bell swings with its clapper, bin lid lifts, flag waves, tick
+   draws itself, typing dots bounce, gear turns, knobs slide.
+   Our own inline SVG parts + pure CSS, nothing loaded from
+   outside, no library, colours and layout untouched. Transform
+   only, so nothing shifts or gets cut; the icon-only sidebar
+   rail and mobile bottom navigation work as before.
+   Reduced-motion users get still icons. */
+.ic{overflow:visible;transform-origin:50% 50%}
+.ic>*{transform-box:fill-box;transform-origin:center}
+.ic .tdot{fill:currentColor;stroke:none;opacity:0}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic{animation:ic-pop .85s ease-in-out infinite}
+@keyframes ic-pop{0%,100%{transform:scale(1)}40%{transform:scale(1.2)}}
+@keyframes ic-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3.2px)}}
+@keyframes ic-bob-sm{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.6px)}}
+@keyframes ic-tilt{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+@keyframes ic-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+@keyframes ic-wave{0%,100%{transform:rotate(0) skewY(0)}30%{transform:rotate(-7deg) skewY(-6deg)}65%{transform:rotate(6deg) skewY(5deg)}}
+@keyframes ic-wiggle{0%,100%{transform:rotate(0)}20%{transform:rotate(-12deg)}45%{transform:rotate(10deg)}70%{transform:rotate(-6deg)}}
+@keyframes ic-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-2px) rotate(-4deg)}45%{transform:translateX(2px) rotate(4deg)}70%{transform:translateX(-1.4px)}}
+@keyframes ic-swing{0%,100%{transform:rotate(0)}25%{transform:rotate(20deg)}55%{transform:rotate(-16deg)}80%{transform:rotate(8deg)}}
+@keyframes ic-clapper{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}55%{transform:translateX(3px)}80%{transform:translateX(-1.5px)}}
+@keyframes ic-slide-r{0%,100%{transform:translateX(0)}50%{transform:translateX(3.5px)}}
+@keyframes ic-slide-l{0%,100%{transform:translateX(0)}50%{transform:translateX(-3.5px)}}
+@keyframes ic-drop{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
+@keyframes ic-rise{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes ic-turn{to{transform:rotate(360deg)}}
+@keyframes ic-quarter{0%,100%{transform:rotate(0)}50%{transform:rotate(90deg)}}
+@keyframes ic-scan{0%,100%{transform:translate(0,0) scale(1)}30%{transform:translate(-2px,-1.4px) scale(1.12)}65%{transform:translate(2px,1.4px) scale(1.12)}}
+@keyframes ic-blink{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.45)}}
+@keyframes ic-heartbeat{0%,100%{transform:scale(1)}18%{transform:scale(1.18)}36%{transform:scale(1)}54%{transform:scale(1.13)}}
+@keyframes ic-draw{0%{stroke-dashoffset:var(--dash,20)}55%,100%{stroke-dashoffset:0}}
+@keyframes ic-tile{0%,100%{transform:scale(1)}50%{transform:scale(1.28)}}
+@keyframes ic-dotbounce{0%,100%{transform:translateY(0);opacity:.35}50%{transform:translateY(-3.4px);opacity:1}}
+@keyframes ic-lid{0%,100%{transform:rotate(0) translateY(0)}35%,65%{transform:rotate(-24deg) translateY(-2.5px)}}
+@keyframes ic-sun{0%,100%{transform:translate(0,0)}50%{transform:translate(3.5px,-2.5px)}}
+@keyframes ic-hills{0%,100%{transform:translateX(0)}50%{transform:translateX(-2px)}}
+@keyframes ic-lift{0%,100%{transform:translateY(0) rotate(0)}40%,70%{transform:translateY(-3px) rotate(-7deg)}}
+@keyframes ic-flap{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-2px) scaleY(.55)}}
+@keyframes ic-knob-r{0%,100%{transform:translateX(0)}50%{transform:translateX(3.5px)}}
+@keyframes ic-knob-l{0%,100%{transform:translateX(0)}50%{transform:translateX(-3.5px)}}
+@keyframes ic-meridian{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.15)}}
+@keyframes ic-starspin{0%,100%{transform:rotate(0) scale(1);fill:none}50%{transform:rotate(72deg) scale(1.22);fill:currentColor}}
+@keyframes ic-exit{0%,100%{transform:translateX(0);opacity:1}55%{transform:translateX(4.5px);opacity:.25}56%{transform:translateX(-3px);opacity:0}80%{opacity:1}}
+@keyframes ic-line-slide{0%,100%{transform:translateX(0)}50%{transform:translateX(2.6px)}}
+/* Dashboard tiles pop one by one. */
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="dash"]{animation:none}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="dash"] .tile{animation:ic-tile .9s ease-in-out infinite}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="dash"] .t2{animation-delay:.12s}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="dash"] .t3{animation-delay:.24s}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="dash"] .t4{animation-delay:.36s}
+/* People: head bobs, body follows, side person slides in. */
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="users"]{animation:none}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="users"] .head,:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="subadmins"] .head{animation:ic-bob .9s ease-in-out infinite}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="users"] .body,:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="subadmins"] .body{animation:ic-bob-sm .9s ease-in-out infinite}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="users"] .side{animation:ic-slide-l .9s ease-in-out infinite}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="subadmins"]{animation:none}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="subadmins"] .tick{--dash:12;stroke-dasharray:12;animation:ic-draw 1.2s ease-in-out infinite}
+/* Photo: sun travels, hills drift, frame tilts. */
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="photos"]{animation:ic-tilt 1.1s ease-in-out infinite}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="photos"] .sun{animation:ic-sun 1.1s ease-in-out infinite}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="photos"] .hills{animation:ic-hills 1.1s ease-in-out infinite}
+/* Shield pulses while its tick draws itself. */
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="verify"],:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="security"],:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="shield"]{animation:none}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="verify"] .shield,:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="security"] .shield,:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="shield"] .shield{animation:ic-pulse 1s ease-in-out infinite}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="verify"] .tick{--dash:13;stroke-dasharray:13;animation:ic-draw 1.2s ease-in-out infinite}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="security"] .bang,:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="security"] .bangdot{animation:ic-bob .8s ease-in-out infinite}
+/* Flag waves on its pole. */
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="reports"]{animation:none}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="reports"] .flag{transform-origin:0% 50%;animation:ic-wave 1s ease-in-out infinite}
+/* Chat bubble wiggles, typing dots bounce. */
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="messages"]{animation:ic-wiggle 1s ease-in-out infinite}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="messages"] .tdot{animation:ic-dotbounce .9s ease-in-out infinite}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="messages"] .d2{animation-delay:.15s}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="messages"] .d3{animation-delay:.3s}
+/* Bin lid lifts open, bin shakes. */
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="deletes"]{animation:none}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="deletes"] .lid{transform-origin:8% 100%;animation:ic-lid 1.1s ease-in-out infinite}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="deletes"] .bin,:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="deletes"] .binlines{animation:ic-shake .8s ease-in-out infinite}
+/* Tag swings from its hole. */
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="offer"]{transform-origin:32% 32%;animation:ic-swing 1.1s ease-in-out infinite}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="offer"] .hole{animation:ic-pulse .9s ease-in-out infinite}
+/* Bell swings, clapper flies the other way. */
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="push"]{transform-origin:50% 10%;animation:ic-swing 1s ease-in-out infinite}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="push"] .clapper{animation:ic-clapper 1s ease-in-out infinite}
+/* Menu lines slide in turn; more-dots bounce in turn. */
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="menu"]{animation:none}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="menu"] .mline{animation:ic-line-slide .9s ease-in-out infinite}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="menu"] .l2{animation-delay:.13s}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="menu"] .l3{animation-delay:.26s}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="more"]{animation:none}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="more"] .mdot{animation:ic-bob .85s ease-in-out infinite}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="more"] .d2{animation-delay:.14s}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="more"] .d3{animation-delay:.28s}
+/* Chevrons, arrows, logout point the way they go. */
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="chevron-down"]{animation:ic-drop .85s ease-in-out infinite}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="chevron-up"]{animation:ic-rise .85s ease-in-out infinite}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="arrow-forward"]{animation:ic-slide-r .85s ease-in-out infinite}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="arrow-back"]{animation:ic-slide-l .85s ease-in-out infinite}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="logout"]{animation:none}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="logout"] .exit{animation:ic-exit 1.15s ease-in-out infinite}
+/* Tick draws, cross spins, star spins and fills. */
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="checkmark"]{animation:none}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="checkmark"] .tick{--dash:22;stroke-dasharray:22;animation:ic-draw 1.15s ease-in-out infinite}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="close"]{animation:ic-quarter .95s ease-in-out infinite}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="star"]{animation:none}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="star"] .star{animation:ic-starspin 1.2s ease-in-out infinite}
+/* Gift lid and bow jump, box wiggles. */
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="gift"]{animation:none}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="gift"] .giftlid,:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="gift"] .bow{animation:ic-lift 1.05s ease-in-out infinite}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="gift"] .giftbox,:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="gift"] .ribbon{animation:ic-wiggle 1.05s ease-in-out infinite}
+/* Diamond sparkles, play triangle pushes forward. */
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="diamond"]{animation:ic-pulse 1s ease-in-out infinite}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="diamond"] .facets{animation:ic-meridian 1s ease-in-out infinite}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="play"]{animation:none}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="play"] .tri{animation:ic-slide-r .85s ease-in-out infinite}
+/* Search scans, gear turns. */
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="search"]{animation:ic-scan 1.15s ease-in-out infinite}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="settings"]{animation:ic-turn 1.7s linear infinite}
+/* Log lines write themselves in turn. */
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="log"]{animation:ic-tilt 1.15s ease-in-out infinite}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="log"] .lline{--dash:7;stroke-dasharray:7;animation:ic-draw 1.25s ease-in-out infinite}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="log"] .l2{animation-delay:.18s}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="log"] .l3{animation-delay:.36s}
+/* Slider knobs travel their tracks. */
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="appcontrol"]{animation:none}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="appcontrol"] .k1{animation:ic-knob-l 1.05s ease-in-out infinite}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="appcontrol"] .k2{animation:ic-knob-r 1.05s ease-in-out infinite}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="appcontrol"] .k3{animation:ic-knob-l 1.05s ease-in-out infinite}
+/* Lock shackle lifts open. */
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="about"]{animation:none}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="about"] .shackle{transform-origin:85% 100%;animation:ic-lid 1.15s ease-in-out infinite}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="about"] .lockbody,:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="about"] .keyhole{animation:ic-pulse 1.15s ease-in-out infinite}
+/* Info dot and stem bounce inside the ring. */
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="info"]{animation:none}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="info"] .ring{animation:ic-pulse 1s ease-in-out infinite}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="info"] .stem,:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="info"] .idot{animation:ic-bob .85s ease-in-out infinite}
+/* Plus turns inside its ring. */
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="add-circle"]{animation:none}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="add-circle"] .ring{animation:ic-pulse 1s ease-in-out infinite}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="add-circle"] .plus{animation:ic-quarter .95s ease-in-out infinite}
+/* Mail flap opens, envelope wiggles. */
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="mail"]{animation:ic-wiggle 1.05s ease-in-out infinite}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="mail"] .flap{transform-origin:50% 0%;animation:ic-flap 1.05s ease-in-out infinite}
+/* Share nodes pulse out from the centre. */
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="share"]{animation:none}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="share"] .node{animation:ic-pulse .95s ease-in-out infinite}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="share"] .n2{animation-delay:.16s}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="share"] .n3{animation-delay:.32s}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="share"] .links{--dash:18;stroke-dasharray:4 3;animation:ic-draw 1.1s linear infinite}
+/* Key turns in the lock. */
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="key"]{transform-origin:33% 63%;animation:ic-swing 1.05s ease-in-out infinite}
+/* Eye blinks, slash draws. */
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="eye-off"]{animation:none}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="eye-off"] .eye{animation:ic-blink 1s ease-in-out infinite}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="eye-off"] .slash{--dash:24;stroke-dasharray:24;animation:ic-draw 1.15s ease-in-out infinite}
+/* Globe meridian spins round. */
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="globe"]{animation:none}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="globe"] .meridian{animation:ic-meridian 1.2s ease-in-out infinite}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="globe"] .ring,:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="globe"] .equator{animation:ic-pulse 1.2s ease-in-out infinite}
+/* Phone vibrates, pulse line draws and beats. */
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="phone"]{animation:ic-shake .65s ease-in-out infinite}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="crashes"]{animation:ic-heartbeat 1.05s ease-in-out infinite}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="crashes"] .pulse-line{--dash:38;stroke-dasharray:38;animation:ic-draw 1.3s ease-in-out infinite}
+/* Card tilts, its stripe slides. */
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="card"]{animation:ic-tilt 1.05s ease-in-out infinite}
+:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic[data-icon="card"] .stripe{animation:ic-line-slide 1.05s ease-in-out infinite}
+/* At-a-glance cards carry their tab icon beside the label. */
+.dq-label{display:flex;align-items:center;gap:7px}
+.dq-ic{display:inline-flex;flex:none;color:#fff}
+body.sub .dq-ic{color:#ff8fb8}
+.dq-ic .ic{width:18px;height:18px;vertical-align:0}
+@media (prefers-reduced-motion:reduce){
+  :is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic,:is(button:not(:disabled),a,summary):is(:hover,:focus-visible,:active,.ic-play) .ic>*{animation:none!important}
+  .ic .tdot{opacity:0}
+}
+</style>
+
 </head>
 <body>
 <!-- Icon sprite: one family for the whole panel. Dynamic rows use ic("name") which points at these symbols. -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-dash" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.1M18.5 14.9c1.6.8 2.5 2.5 2.5 5.1"/></symbol><symbol id="i-photos" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M4 18l5-5 3.5 3.5L16 13l4 4"/></symbol><symbol id="i-verify" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M9 12l2 2 4-4.5"/></symbol><symbol id="i-reports" viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/></symbol><symbol id="i-messages" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol><symbol id="i-deletes" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></symbol><symbol id="i-offer" viewBox="0 0 24 24"><path d="M20.6 13.4 11 3H4v7l9.6 10.6a2 2 0 0 0 2.8 0l4.2-4.2a2 2 0 0 0 0-2.8z"/><circle cx="7.5" cy="7.5" r="1.6"/></symbol><symbol id="i-push" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></symbol><symbol id="i-security" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M12 8v4M12 15.5v.1"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol><symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></symbol><symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol><symbol id="i-chevron-up" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol><symbol id="i-checkmark" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.4l6.1-.8z"/></symbol><symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9M12 8v13M12 8c-4 0-5-1.2-5-2.6C7 3.6 8.4 3 9.4 3.6 11 4.6 12 8 12 8zm0 0c4 0 5-1.2 5-2.6 0-1.8-1.4-2.4-2.4-1.8C13 4.6 12 8 12 8z"/></symbol><symbol id="i-diamond" viewBox="0 0 24 24"><path d="M7 3h10l4 6-9 12L3 9z"/><path d="M3 9h18M12 21L8.5 9 12 3l3.5 6z"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol><symbol id="i-arrow-back" viewBox="0 0 24 24"><path d="M20 12H5M11 6l-6 6 6 6"/></symbol><symbol id="i-arrow-forward" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></symbol><symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></symbol><symbol id="i-log" viewBox="0 0 24 24"><path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h4"/></symbol><symbol id="i-subadmins" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M17 8l2 2 3.5-4"/></symbol><symbol id="i-appcontrol" viewBox="0 0 24 24"><path d="M5 7h9M18 7h1M5 12h3M12 12h7M5 17h11M20 17h-1"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="17" r="2"/></symbol><symbol id="i-about" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15" r="1.6"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.8v.1"/></symbol><symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4"/><path d="M15 8l4 4-4 4M19 12H9"/></symbol><symbol id="i-add-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 7l9 6 9-6"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="6" r="2.6"/><circle cx="18" cy="18" r="2.6"/><path d="M8.4 10.8l7.2-3.6M8.4 13.2l7.2 3.6"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8 20 3M16 7l3 3M13.5 9.5l2.5 2.5"/></symbol><symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M3 12s3.5-6 9-6c2 0 3.7.8 5.1 2M21 12s-3.5 6-9 6c-2 0-3.7-.8-5.1-2"/><path d="M4 4l16 16"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></symbol><symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol><symbol id="i-crashes" viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 4 12L16 12h5"/></symbol><symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/></symbol></defs></svg>
-<script>var ic=function(n,c){return '<svg class="ic '+(c||"")+'" aria-hidden="true"><use href="#i-'+n+'"/></svg>'};</script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-dash" viewBox="0 0 24 24"><rect class="tile t1" x="3" y="3" width="7" height="9" rx="2"/><rect class="tile t2" x="14" y="3" width="7" height="5" rx="2"/><rect class="tile t3" x="14" y="12" width="7" height="9" rx="2"/><rect class="tile t4" x="3" y="16" width="7" height="5" rx="2"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><circle class="head" cx="9" cy="8" r="3.5"/><path class="body" d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path class="side" d="M16 5.2a3.5 3.5 0 0 1 0 6.1M18.5 14.9c1.6.8 2.5 2.5 2.5 5.1"/></symbol>
+<symbol id="i-photos" viewBox="0 0 24 24"><rect class="frame" x="3" y="5" width="18" height="15" rx="3"/><circle class="sun" cx="9" cy="10" r="1.8"/><path class="hills" d="M4 18l5-5 3.5 3.5L16 13l4 4"/></symbol>
+<symbol id="i-verify" viewBox="0 0 24 24"><path class="shield" d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path class="tick" d="M9 12l2 2 4-4.5"/></symbol>
+<symbol id="i-reports" viewBox="0 0 24 24"><path class="pole" d="M5 21V4"/><path class="flag" d="M5 4h12l-2.5 4L17 12H5"/></symbol>
+<symbol id="i-messages" viewBox="0 0 24 24"><path class="bubble" d="M4 5h16v11H9l-5 4z"/><circle class="tdot d1" cx="8.5" cy="10.5" r="1.15"/><circle class="tdot d2" cx="12" cy="10.5" r="1.15"/><circle class="tdot d3" cx="15.5" cy="10.5" r="1.15"/></symbol>
+<symbol id="i-deletes" viewBox="0 0 24 24"><path class="lid" d="M4 7h16M9 7V4h6v3"/><path class="bin" d="M6 7l1 13h10l1-13"/><path class="binlines" d="M10 11v6M14 11v6"/></symbol>
+<symbol id="i-offer" viewBox="0 0 24 24"><path class="tag" d="M20.6 13.4 11 3H4v7l9.6 10.6a2 2 0 0 0 2.8 0l4.2-4.2a2 2 0 0 0 0-2.8z"/><circle class="hole" cx="7.5" cy="7.5" r="1.6"/></symbol>
+<symbol id="i-push" viewBox="0 0 24 24"><path class="bell" d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15z"/><path class="clapper" d="M10 21a2.2 2.2 0 0 0 4 0"/></symbol>
+<symbol id="i-security" viewBox="0 0 24 24"><path class="shield" d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path class="bang" d="M12 8v4"/><path class="bangdot" d="M12 15.5v.1"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path class="shield" d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path class="mline l1" d="M4 7h16"/><path class="mline l2" d="M4 12h16"/><path class="mline l3" d="M4 17h16"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><circle class="mdot d1" cx="5" cy="12" r="1.8"/><circle class="mdot d2" cx="12" cy="12" r="1.8"/><circle class="mdot d3" cx="19" cy="12" r="1.8"/></symbol>
+<symbol id="i-chevron-down" viewBox="0 0 24 24"><path class="chev" d="M6 9l6 6 6-6"/></symbol>
+<symbol id="i-chevron-up" viewBox="0 0 24 24"><path class="chev" d="M6 15l6-6 6 6"/></symbol>
+<symbol id="i-checkmark" viewBox="0 0 24 24"><path class="tick" d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path class="x1" d="M6 6l12 12"/><path class="x2" d="M18 6L6 18"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path class="star" d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.4l6.1-.8z"/></symbol>
+<symbol id="i-gift" viewBox="0 0 24 24"><path class="bow" d="M12 8c-4 0-5-1.2-5-2.6C7 3.6 8.4 3 9.4 3.6 11 4.6 12 8 12 8zm0 0c4 0 5-1.2 5-2.6 0-1.8-1.4-2.4-2.4-1.8C13 4.6 12 8 12 8z"/><rect class="giftlid" x="3" y="8" width="18" height="4"/><path class="giftbox" d="M5 12v9h14v-9"/><path class="ribbon" d="M12 8v13"/></symbol>
+<symbol id="i-diamond" viewBox="0 0 24 24"><path class="gem" d="M7 3h10l4 6-9 12L3 9z"/><path class="facets" d="M3 9h18M12 21L8.5 9 12 3l3.5 6z"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path class="tri" d="M8 5v14l11-7z"/></symbol>
+<symbol id="i-arrow-back" viewBox="0 0 24 24"><path class="shaft" d="M20 12H5"/><path class="ahead" d="M11 6l-6 6 6 6"/></symbol>
+<symbol id="i-arrow-forward" viewBox="0 0 24 24"><path class="shaft" d="M4 12h15"/><path class="ahead" d="M13 6l6 6-6 6"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle class="lens" cx="11" cy="11" r="6.5"/><path class="handle" d="M16 16l5 5"/></symbol>
+<symbol id="i-settings" viewBox="0 0 24 24"><circle class="hub" cx="12" cy="12" r="3.2"/><path class="spokes" d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></symbol>
+<symbol id="i-log" viewBox="0 0 24 24"><rect class="page" x="6" y="3" width="12" height="18"/><path class="lline l1" d="M9 8h6"/><path class="lline l2" d="M9 12h6"/><path class="lline l3" d="M9 16h4"/></symbol>
+<symbol id="i-subadmins" viewBox="0 0 24 24"><circle class="head" cx="9" cy="8" r="3.5"/><path class="body" d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path class="tick" d="M17 8l2 2 3.5-4"/></symbol>
+<symbol id="i-appcontrol" viewBox="0 0 24 24"><path class="tracks" d="M5 7h9M18 7h1M5 12h3M12 12h7M5 17h11M20 17h-1"/><circle class="knob k1" cx="16" cy="7" r="2"/><circle class="knob k2" cx="10" cy="12" r="2"/><circle class="knob k3" cx="18" cy="17" r="2"/></symbol>
+<symbol id="i-about" viewBox="0 0 24 24"><path class="shackle" d="M8 10V7a4 4 0 0 1 8 0v3"/><rect class="lockbody" x="5" y="10" width="14" height="10" rx="2"/><circle class="keyhole" cx="12" cy="15" r="1.6"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle class="ring" cx="12" cy="12" r="9"/><path class="stem" d="M12 11v5"/><path class="idot" d="M12 7.8v.1"/></symbol>
+<symbol id="i-logout" viewBox="0 0 24 24"><path class="door" d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4"/><path class="exit" d="M15 8l4 4-4 4M19 12H9"/></symbol>
+<symbol id="i-add-circle" viewBox="0 0 24 24"><circle class="ring" cx="12" cy="12" r="9"/><path class="plus" d="M12 8v8M8 12h8"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><rect class="env" x="3" y="6" width="18" height="12" rx="2"/><path class="flap" d="M3 7l9 6 9-6"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><path class="links" d="M8.4 10.8l7.2-3.6M8.4 13.2l7.2 3.6"/><circle class="node n1" cx="6" cy="12" r="2.6"/><circle class="node n2" cx="18" cy="6" r="2.6"/><circle class="node n3" cx="18" cy="18" r="2.6"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><circle class="bowring" cx="8" cy="15" r="4.5"/><path class="keyshaft" d="M11.2 11.8 20 3M16 7l3 3M13.5 9.5l2.5 2.5"/></symbol>
+<symbol id="i-eye-off" viewBox="0 0 24 24"><path class="eye" d="M3 12s3.5-6 9-6c2 0 3.7.8 5.1 2M21 12s-3.5 6-9 6c-2 0-3.7-.8-5.1-2"/><path class="slash" d="M4 4l16 16"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><circle class="ring" cx="12" cy="12" r="9"/><path class="equator" d="M3 12h18"/><path class="meridian" d="M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><rect class="phonebody" x="7" y="2.5" width="10" height="19" rx="2.5"/><path class="speaker" d="M11 18.5h2"/></symbol>
+<symbol id="i-crashes" viewBox="0 0 24 24"><path class="pulse-line" d="M3 12h4l2.5-6 4 12L16 12h5"/></symbol>
+<symbol id="i-card" viewBox="0 0 24 24"><rect class="cardbody" x="3" y="6" width="18" height="12" rx="2"/><path class="stripe" d="M3 10h18"/></symbol>
+</defs></svg>
+<script>
+/* Animated icon pack engine: expand each <use> icon into its real
+   parts so CSS can move the parts (bell + clapper, lid + bin,
+   head + body...). Dynamic icons are expanded as they appear.
+   Tap (pointerdown) plays the same motion as hover, for mobile. */
+var ic=function(n,c){return '<svg class="ic '+(c||"")+'" data-icon="'+n+'" aria-hidden="true"><use href="#i-'+n+'"/></svg>'};
+(function(){
+  function expand(svg){
+    if(!svg||svg.dataset.expanded)return;
+    var use=svg.querySelector('use'); if(!use)return;
+    var href=use.getAttribute('href')||'';
+    var sym=document.querySelector(href); if(!sym)return;
+    svg.setAttribute('viewBox',sym.getAttribute('viewBox')||'0 0 24 24');
+    if(!svg.dataset.icon)svg.dataset.icon=href.replace('#i-','');
+    svg.innerHTML=sym.innerHTML;
+    svg.dataset.expanded='1';
+  }
+  function expandIn(root){
+    if(!root||root.nodeType!==1)return;
+    if(root.matches&&root.matches('svg.ic'))expand(root);
+    if(root.querySelectorAll)root.querySelectorAll('svg.ic').forEach(expand);
+  }
+  new MutationObserver(function(muts){
+    muts.forEach(function(m){m.addedNodes.forEach(expandIn);});
+  }).observe(document.documentElement,{childList:true,subtree:true});
+  document.addEventListener('DOMContentLoaded',function(){expandIn(document.body);});
+  document.addEventListener('pointerdown',function(e){
+    var el=e.target.closest&&e.target.closest('button,a,summary');
+    if(!el||el.disabled)return;
+    el.classList.remove('ic-play'); void el.offsetWidth;
+    el.classList.add('ic-play');
+    clearTimeout(el._icT);
+    el._icT=setTimeout(function(){el.classList.remove('ic-play');},1200);
+  },true);
+})();
+</script>
 <div class="wrap">
 <div class="burger-wrap hide" id="burgerWrap">
 <button id="burgerBtn" class="ghost burger-btn" aria-label="Menu" title="Menu" aria-haspopup="menu" aria-expanded="false" aria-controls="burgerMenu" onclick="toggleBurgerMenu(event)"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg></button>
@@ -3726,10 +3984,10 @@ async function loadDash(){
      exactly like the tabs. Counts fall back to the Today overview
      when the dashboard stats call is not available. */
   const pendingWork = today?.pending || {};
-  const quickCard = (label, val, tab, openLabel, sub) => {
+  const quickCard = (label, icon, val, tab, openLabel, sub) => {
     const attn = tab && tab !== "users" && Number(val) > 0
       ? " has-pending" : "";
-    const inner = `<span class="dq-label">${esc(label)}</span>`
+    const inner = `<span class="dq-label"><span class="dq-ic">${ic(icon)}</span>${esc(label)}</span>`
       + `<span class="dq-num">${esc(val ?? "—")}</span>`
       + (sub ? `<span class="dq-sub">${esc(sub)}</span>` : "")
       + (tab ? `<span class="dq-open">${esc(openLabel)} ${ic("arrow-forward","sm")}</span>` : "");
@@ -3739,17 +3997,17 @@ async function loadDash(){
       : `<div class="dash-quick-card${attn}">${inner}</div>`;
   };
   const quickCards = [
-    (can("dashboard") || s) ? quickCard("New users today",
+    (can("dashboard") || s) ? quickCard("New users today", "users",
       today?.new_users_today ?? s?.new_today,
       tabAllowed("users") ? "users" : "", "Open Users",
       today ? `Male ${today.new_male_today ?? "—"} · Female ${today.new_female_today ?? "—"}` : "") : "",
-    can("verification") ? quickCard(t("pendingVerification"),
+    can("verification") ? quickCard(t("pendingVerification"), "verify",
       s?.pending_verifications ?? pendingWork.verification,
       "verify", "Open Verification") : "",
-    can("photos") ? quickCard(t("pendingPhotos"),
+    can("photos") ? quickCard(t("pendingPhotos"), "photos",
       s?.pending_photos ?? pendingWork.photos,
       "photos", "Open Photos") : "",
-    can("reports") ? quickCard(t("openReports"),
+    can("reports") ? quickCard(t("openReports"), "reports",
       s?.open_reports ?? pendingWork.reports,
       "reports", "Open Reports",
       s?.reports_today != null
