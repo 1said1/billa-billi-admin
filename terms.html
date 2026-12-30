@@ -53,7 +53,16 @@
       background: rgba(255,210,63,.1);
     }
   
-    .langbar { display: flex; justify-content: flex-end; gap: 6px; margin: 0 0 18px; flex-wrap: wrap; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px 14px; margin: 0 0 18px; flex-wrap: wrap; }
+    .homelink {
+      display: inline-flex; align-items: center; gap: 7px;
+      font-size: 15px; font-weight: 800; color: #fff7fb; text-decoration: none;
+      background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.28);
+      border-radius: 999px; padding: 7px 14px; white-space: nowrap;
+    }
+    .homelink:hover, .homelink:focus-visible { border-color: #ff4fa3; color: #fff; }
+    .homelink .homeword { color: #ff7ab8; }
+    .langbar { display: flex; justify-content: flex-end; gap: 6px; margin: 0; flex-wrap: wrap; }
     .langbar button {
       font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
       color: #eadff5; background: rgba(255,255,255,.08);
@@ -64,7 +73,7 @@
 </head>
 <body>
   <main>
-    <div class="langbar" role="group" aria-label="Language"><button type="button" data-lang="en" class="on">English</button><button type="button" data-lang="hinglish">Hinglish</button><button type="button" data-lang="hi">हिन्दी</button></div>
+    <div class="topbar"><a class="homelink" href="home.html" aria-label="Billa Billi Match home"><span aria-hidden="true">&#8962;</span> Billa Billi Match &middot; <span class="homeword" id="homeWord">Home</span></a><div class="langbar" role="group" aria-label="Language"><button type="button" data-lang="en" class="on">English</button><button type="button" data-lang="hinglish">Hinglish</button><button type="button" data-lang="hi">हिन्दी</button></div></div>
     <h1 data-k="k0">Terms of Service — Billa Billi <span>Match</span></h1>
     <p class="updated" data-k="k1">Last updated: 28 December 2026</p>
     <p data-k="k2">By creating an account or using Billa Billi Match, you agree to these Terms, our <a href="privacy.html">Privacy Policy</a>, and our <a href="banning-policy.html">Banning Policy</a>. The service is available worldwide; you must follow the laws that apply in your country.</p>
@@ -123,6 +132,8 @@
       el.innerHTML = lang === "en" ? orig[i] : T[lang][i];
     });
     document.title = lang === "en" ? origTitle : T.titles[lang];
+    var hw = document.getElementById("homeWord");
+    if (hw) hw.textContent = lang === "hi" ? "होम" : "Home";
     document.documentElement.lang = lang === "hi" ? "hi" : (lang === "hinglish" ? "hi-Latn" : "en");
     links.forEach(function (a) {
       var h = a.dataset.href0;
