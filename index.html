@@ -26,25 +26,25 @@ if(window.top !== window.self){ try{ window.top.location =
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#150a24;color:#fff}
-a{color:#ffd23e}button{cursor:pointer;border:0;border-radius:12px;padding:10px 16px;font-weight:700;background:#ff3e8a;color:#fff}
+a{color:#ffd23e}button{cursor:pointer;border:0;border-radius:12px;padding:10px 16px;font-weight:700;background:#d81b6a;color:#fff}
 button.ghost{background:#2a1845;color:#fff;border:1px solid #4a2d7a}button.yellow{background:#ffd23e;color:#24103d}
-button.red{background:#e5484d}button.green{background:#1f9d63}button:disabled{opacity:.5}
+button.red{background:#d13438}button.green{background:#147a47}button:disabled{opacity:.5}
 input,select,textarea{width:100%;padding:11px;border-radius:12px;border:1px solid #4a2d7a;background:#1e1036;color:#fff;margin:6px 0}
 .wrap{max-width:1100px;margin:0 auto;padding:16px}
 .card{background:#22113f;border:1px solid #3d2266;border-radius:18px;padding:16px;margin:12px 0}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .num{font-size:32px;font-weight:800}.muted{color:#c9b8e8;font-size:14px}
-nav{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}nav button{background:#2a1845}nav button.on{background:#ff3e8a}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}nav button{background:#2a1845}nav button.on{background:#d81b6a}
 table{width:100%;border-collapse:collapse}td,th{padding:9px;border-bottom:1px solid #3d2266;text-align:left;vertical-align:top}
 tr.click{cursor:pointer}tr.click:hover{background:#2a1845}
 .badge{display:inline-block;padding:2px 9px;border-radius:99px;background:#3d2266;font-size:12px;margin:2px}
-.badge.pink{background:#ff3e8a}.badge.yellow{background:#ffd23e;color:#24103d}.badge.red{background:#e5484d}
+.badge.pink{background:#d81b6a}.badge.yellow{background:#ffd23e;color:#24103d}.badge.red{background:#d13438}
 img.ph{width:110px;height:138px;object-fit:cover;border-radius:16px;background:#2a1845}
 div.ph{width:110px;height:138px;border-radius:16px;background:#2a1845}
 img.selfie{width:130px;height:130px;object-fit:cover;border-radius:16px;background:#2a1845}
 img.maindp{width:200px;height:250px;object-fit:cover;border-radius:16px;background:#2a1845;border:2px solid #ffd23e}
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start}
-#msg{white-space:pre-wrap;background:#2a1845;border-radius:12px;padding:12px;display:none;margin:12px 0}
+#msg{white-space:pre-wrap;background:#2a1845;border-radius:12px;padding:12px;display:none;margin:12px 0;position:sticky;top:8px;z-index:60}
 .switch{font-size:20px;padding:16px 22px}
 .onoff{display:inline-flex;align-items:center;gap:10px;background:transparent;color:inherit;padding:6px 2px;font-size:16px}
 .onoff .track{width:64px;height:34px;border-radius:99px;background:#e5484d;position:relative;flex:none;transition:background .18s}
@@ -58,7 +58,7 @@ h1{margin:8px 0}h2{margin:6px 0 12px}h3{margin:16px 0 8px}
 .burger-wrap{position:relative;display:flex;justify-content:flex-end;margin-top:10px;z-index:30}
 .burger-wrap.hide{display:none}
 .burger-btn{font-size:22px;line-height:1;padding:9px 15px}
-.burger-btn.on{background:#ff3e8a;border-color:#ff3e8a;color:#fff}
+.burger-btn.on{background:#d81b6a;border-color:#d81b6a;color:#fff}
 .burger-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:30;width:min(92vw,280px);padding:10px;background:#22113f;border:1px solid #3d2266;border-radius:16px;box-shadow:0 14px 36px rgba(0,0,0,.4)}
 #burgerAccount #settingsMenuBtn,#burgerAccount .burger-logout{display:block;width:100%;text-align:left}
 #burgerAccount .burger-logout{margin-top:8px}
@@ -72,10 +72,10 @@ body.sub input:focus,body.sub select:focus,body.sub textarea:focus{border-color:
 body.sub input[type=checkbox]{accent-color:#ff3e8a}
 body.sub button.ghost{background:#141419;color:#fff;border-color:#33333f}
 body.sub nav button{background:#141419;color:#fff}
-body.sub nav button.on{background:#ff3e8a;color:#fff}
+body.sub nav button.on{background:#d81b6a;color:#fff}
 body.sub .badge{background:#1d1d24;color:#fff}
-body.sub .badge.pink{background:#ff3e8a;color:#fff}
-body.sub .badge.red{background:#e5484d;color:#fff}
+body.sub .badge.pink{background:#d81b6a;color:#fff}
+body.sub .badge.red{background:#d13438;color:#fff}
 body.sub .badge.yellow{background:#ffd23e;color:#24103d}
 body.sub td,body.sub th{border-bottom-color:#26262f}
 body.sub tr.click:hover{background:#16161d}
@@ -87,27 +87,27 @@ body.sub .burger-menu{background:#0c0c10;border-color:#2c2c36;box-shadow:0 14px 
 .permgrid label{font-size:14px}
 .permgrid input{width:auto;margin:0 6px 0 0}
 .settings-menu-wrap{position:relative}
-#settingsMenuBtn.on{background:#ff3e8a;border-color:#ff3e8a;color:#fff}
+#settingsMenuBtn.on{background:#d81b6a;border-color:#d81b6a;color:#fff}
 .settings-menu{margin-top:8px;padding:6px;background:#1a0d33;border:1px solid #3d2266;border-radius:14px}
 .settings-menu button{display:block;width:100%;text-align:left;background:transparent;color:#fff;border-radius:10px}
 .settings-menu button:hover,.settings-menu button:focus{background:#2a1845}
-.settings-menu button.on{background:#ff3e8a;color:#fff}
+.settings-menu button.on{background:#d81b6a;color:#fff}
 body.sub .settings-menu{background:#050507;border-color:#2c2c36}
 body.sub .settings-menu button{background:transparent;color:#fff}
 body.sub .settings-menu button:hover,body.sub .settings-menu button:focus{background:#1a1a21}
-body.sub .settings-menu button.on{background:#ff3e8a;color:#fff}
+body.sub .settings-menu button.on{background:#d81b6a;color:#fff}
 .offer-menu-wrap{position:relative;display:inline-block}
 .offer-menu{position:absolute;left:0;top:calc(100% + 8px);z-index:20;min-width:260px;max-width:min(92vw,360px);padding:8px;background:#22113f;border:1px solid #3d2266;border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.35)}
 .offer-menu button{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;text-align:left;background:transparent;color:#fff;border-radius:10px;font-size:15px}
 .offer-menu button:hover,.offer-menu button:focus{background:#2a1845}
-.offer-menu button.on{background:#ff3e8a;color:#fff}
+.offer-menu button.on{background:#d81b6a;color:#fff}
 .offer-menu .offer-menu-meta{font-size:12px;opacity:.75;flex:none}
 body.sub .offer-menu{background:#0c0c10;border-color:#2c2c36;box-shadow:0 12px 32px rgba(0,0,0,.7)}
 body.sub .offer-menu button{background:transparent;color:#fff}
 body.sub .offer-menu button:hover,body.sub .offer-menu button:focus{background:#1a1a21}
-body.sub .offer-menu button.on{background:#ff3e8a;color:#fff}
+body.sub .offer-menu button.on{background:#d81b6a;color:#fff}
 /* Messages tab: unread-count badge + chat thread (read-only) */
-.msg-unread{display:inline-block;min-width:22px;padding:1px 7px;margin-left:4px;border-radius:99px;background:#e5484d;color:#fff;font-size:12px;font-weight:800;text-align:center;vertical-align:middle}
+.msg-unread{display:inline-block;min-width:22px;padding:1px 7px;margin-left:4px;border-radius:99px;background:#d13438;color:#fff;font-size:12px;font-weight:800;text-align:center;vertical-align:middle}
 nav button.on .msg-unread{background:#fff;color:#d81b6a}
 .msg-unread.hide{display:none}
 .msg-preview{white-space:pre-wrap;word-break:break-word;max-width:520px}
@@ -150,7 +150,7 @@ body.sub .chart-card{background:#0c0c10;border-color:#26262f}
 .chart-range{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px}
 .chart-range button{border-radius:999px;padding:7px 16px;font-weight:700;background:#2a1845;color:#c9b8e8;border:1px solid #3d2266}
 body.sub .chart-range button{background:#111116;color:#c2c2cf;border-color:#2a2a34}
-.chart-range button.on{background:#ff3e8a;color:#fff;border-color:#ff3e8a}
+.chart-range button.on{background:#d81b6a;color:#fff;border-color:#d81b6a}
 .chart-range button:disabled{opacity:.55}
 .chart-axis{stroke:#4a2d7a;stroke-width:1}
 body.sub .chart-axis{stroke:#33333f}
@@ -303,7 +303,7 @@ body.sub #dash-section-charts .chart-card{background:#0c0c10;border-color:#26262
   min-height:0;font-weight:700;font-size:14px;background:#2a1845;color:#c9b8e8;
   border:1px solid #3d2266}
 body.sub #dash-section-charts .chart-range button{background:#111116;color:#c2c2cf;border-color:#2a2a34}
-#dash-section-charts .chart-range button.on{background:#ff3e8a;color:#fff;border-color:#ff3e8a}
+#dash-section-charts .chart-range button.on{background:#d81b6a;color:#fff;border-color:#d81b6a}
 
 /* Burger menu frozen in one place: sticky at the exact offset where it
    starts (wrap padding-top + its margin), so scrolling never moves it.
@@ -313,7 +313,7 @@ body.sub #dash-section-charts .chart-range button{background:#111116;color:#c2c2
 @media(max-width:640px){.burger-wrap{top:26px}}
 .burger-btn{pointer-events:auto;background:#2a1845;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 body.sub .burger-btn{background:#141419}
-.burger-btn.on{background:#ff3e8a;border-color:#ff3e8a;color:#fff}
+.burger-btn.on{background:#d81b6a;border-color:#d81b6a;color:#fff}
 .burger-menu{pointer-events:auto;max-height:calc(100vh - 96px);overflow:auto}
 
 
@@ -366,14 +366,14 @@ input[type=checkbox]{accent-color:var(--pink)}
 /* ---------- Main Admin: old dark plum / pink / yellow ---------- */
 body:not(.sub){background:#150a24;color:#fff;color-scheme:dark}
 body:not(.sub) a{color:#ffd23e;font-weight:650}
-body:not(.sub) button{background:#ff3e8a;
+body:not(.sub) button{background:#d81b6a;
   color:#fff;box-shadow:0 6px 16px rgba(0,0,0,.22)}
 body:not(.sub) button.ghost{background:#2a1845;color:var(--ink);
   border:1px solid #4a2d7a;box-shadow:none}
 body:not(.sub) button.ghost:hover{border-color:#ff3e8a;background:#3d2266}
 body:not(.sub) button.yellow{background:#ffd23e;color:#24103d;box-shadow:none}
-body:not(.sub) button.red{background:#e5484d;box-shadow:none}
-body:not(.sub) button.green{background:#1f9d63;box-shadow:none}
+body:not(.sub) button.red{background:#d13438;box-shadow:none}
+body:not(.sub) button.green{background:#147a47;box-shadow:none}
 body:not(.sub) input,body:not(.sub) select,body:not(.sub) textarea{
   background:#1e1036;color:#fff;border:1px solid #4a2d7a;border-radius:999px}
 body:not(.sub) textarea{border-radius:16px}
@@ -388,14 +388,14 @@ body:not(.sub) td,body:not(.sub) th{border-bottom:1px solid #3d2266}
 body:not(.sub) th{color:var(--mut)}
 body:not(.sub) tr.click:hover{background:#2a1845}
 body:not(.sub) .badge{background:#3d2266;color:#fff}
-body:not(.sub) .badge.pink{background:#ff3e8a;color:#fff}
+body:not(.sub) .badge.pink{background:#d81b6a;color:#fff}
 body:not(.sub) .badge.yellow{background:#ffd23e;color:#24103d}
-body:not(.sub) .badge.red{background:#e5484d;color:#fff}
+body:not(.sub) .badge.red{background:#d13438;color:#fff}
 body:not(.sub) img.ph,body:not(.sub) img.selfie{background:#2a1845}
 body:not(.sub) img.maindp{background:#2a1845;border-color:#ffd23e}
 body:not(.sub) .burger-btn{background:#2a1845;color:var(--ink);border:1px solid var(--line);
   box-shadow:0 8px 24px rgba(0,0,0,.14)}
-body:not(.sub) .burger-btn.on{background:#ff3e8a;
+body:not(.sub) .burger-btn.on{background:#d81b6a;
   border-color:#ff3e8a;color:#fff}
 body:not(.sub) .burger-menu,body:not(.sub) .offer-menu{background:#22113f;
   border:1px solid var(--line);box-shadow:0 18px 44px rgba(0,0,0,.45)}
@@ -405,11 +405,11 @@ body:not(.sub) .settings-menu button,body:not(.sub) .offer-menu button{
 body:not(.sub) .settings-menu button:hover,body:not(.sub) .settings-menu button:focus,
 body:not(.sub) .offer-menu button:hover,body:not(.sub) .offer-menu button:focus{background:#2a1845}
 body:not(.sub) .settings-menu button.on,body:not(.sub) .offer-menu button.on,
-body:not(.sub) #settingsMenuBtn.on{background:#ff3e8a;
+body:not(.sub) #settingsMenuBtn.on{background:#d81b6a;
   border-color:#ff3e8a;color:#fff}
 body:not(.sub) nav button{background:transparent;color:#c9b8e8;box-shadow:none}
 body:not(.sub) nav button:hover{background:#2a1845;color:#fff}
-body:not(.sub) nav button.on{background:#ff3e8a;
+body:not(.sub) nav button.on{background:#d81b6a;
   color:#fff;box-shadow:0 8px 20px rgba(0,0,0,.30)}
 body:not(.sub) nav button.on .msg-unread{background:#fff;color:#d81b6a}
 body:not(.sub) .chat-msg{background:rgba(255,255,255,.035);border-color:rgba(255,255,255,.09)}
@@ -427,7 +427,7 @@ body:not(.sub) .summary-cell .k,body:not(.sub) .mini-stat .k,
 body:not(.sub) .mini-stat .sub{color:var(--mut)}
 body:not(.sub) .chart-card{background:#22113f;border:1px solid var(--line);box-shadow:var(--shadow)}
 body:not(.sub) .chart-range button{background:#2a1845;color:#c9b8e8;border:1px solid var(--line);box-shadow:none}
-body:not(.sub) .chart-range button.on{background:#ff3e8a;
+body:not(.sub) .chart-range button.on{background:#d81b6a;
   color:#fff;border-color:#ff3e8a}
 body:not(.sub) .chart-axis{stroke:#4a2d7a}
 body:not(.sub) .chart-card svg text{fill:#c9b8e8}
@@ -442,7 +442,7 @@ body:not(.sub) #dash-section-charts .dash-section-arrow{color:#ffd23e}
 body:not(.sub) #dash-section-charts .chart-card{background:#22113f;border:1px solid var(--line);box-shadow:none}
 body:not(.sub) #dash-section-charts .chart-range button{background:#2a1845;color:#c9b8e8;border:1px solid var(--line)}
 body:not(.sub) #dash-section-charts .chart-range button.on{
-  background:#ff3e8a;color:#fff;border-color:#ff3e8a}
+  background:#d81b6a;color:#fff;border-color:#d81b6a}
 body:not(.sub) .alert{border-color:rgba(255,210,62,.45);background:rgba(255,210,62,.08)}
 body:not(.sub) .alert.critical{border-color:rgba(229,72,77,.55);background:rgba(229,72,77,.10)}
 body:not(.sub) .timeline{border-left-color:rgba(255,255,255,.14)}
@@ -456,12 +456,12 @@ body:not(.sub) .onoff{color:var(--ink);background:transparent;box-shadow:none}
 /* ---------- Sub-admin: same full layout, old deep black / pink ---------- */
 body.sub{background:#000;color:#fff}
 body.sub a{color:#ffd23e}
-body.sub button{background:#ff3e8a;color:#fff;
+body.sub button{background:#d81b6a;color:#fff;
   box-shadow:0 6px 16px rgba(0,0,0,.25)}
 body.sub button.ghost{background:#141419;color:#fff;border:1px solid #33333f;box-shadow:none}
 body.sub button.yellow{background:#ffd23e;color:#24103d;box-shadow:none}
-body.sub button.red{background:#e5484d;box-shadow:none}
-body.sub button.green{background:#1f9d63;box-shadow:none}
+body.sub button.red{background:#d13438;box-shadow:none}
+body.sub button.green{background:#147a47;box-shadow:none}
 body.sub input,body.sub select,body.sub textarea{border-radius:999px}
 body.sub textarea{border-radius:16px}
 body.sub input:focus,body.sub select:focus,body.sub textarea:focus{
@@ -471,24 +471,24 @@ body.sub .card{background:#0c0c10;border:1px solid #26262f;box-shadow:none}
 body.sub #who{background:#0c0c10;border:1px solid #26262f;color:#fff}
 body.sub nav button{background:transparent;color:#b9b9c6;box-shadow:none}
 body.sub nav button:hover{background:#14141a;color:#fff}
-body.sub nav button.on{background:#ff3e8a;color:#fff;
+body.sub nav button.on{background:#d81b6a;color:#fff;
   box-shadow:0 8px 20px rgba(0,0,0,.35)}
 body.sub nav button.on .msg-unread{background:#fff;color:#d81b6a}
-body.sub .badge.pink{background:#ff3e8a;color:#fff}
+body.sub .badge.pink{background:#d81b6a;color:#fff}
 body.sub .badge.yellow{background:#ffd23e;color:#24103d}
 body.sub .burger-btn{background:#141419;color:#fff;border:1px solid #33333f}
-body.sub .burger-btn.on{background:#ff3e8a;
-  border-color:#ff3e8a;color:#fff}
+body.sub .burger-btn.on{background:#d81b6a;
+  border-color:#d81b6a;color:#fff}
 body.sub .settings-menu button.on,body.sub .offer-menu button.on,
-body.sub #settingsMenuBtn.on{background:#ff3e8a;color:#fff}
+body.sub #settingsMenuBtn.on{background:#d81b6a;color:#fff}
 body.sub .dash-section-head{background:transparent;color:#fff;box-shadow:none}
 body.sub .dash-section-arrow{color:#b9a9d6}
-body.sub .chart-range button.on{background:#ff3e8a;
-  color:#fff;border-color:#ff3e8a}
+body.sub .chart-range button.on{background:#d81b6a;
+  color:#fff;border-color:#d81b6a}
 body.sub .chart-card svg text{fill:#a9a9b8}
 body.sub #dash-section-charts .dash-section-arrow{color:#ffd23e}
 body.sub #dash-section-charts .chart-range button.on{
-  background:#ff3e8a;color:#fff;border-color:#ff3e8a}
+  background:#d81b6a;color:#fff;border-color:#d81b6a}
 body.sub .chat-msg.unread{border-left-color:#ffd23e}
 body.sub .msg-offer{border-top-color:#ffd23e}
 body.sub .timeline-item:before{background:#ff3e8a}
@@ -585,7 +585,7 @@ button.ghost:hover,nav#tabs button:not(.on):hover{background:rgba(255,62,138,.24
 body.sub button.ghost,body.sub nav#tabs button:not(.on),body.sub .chart-range button:not(.on){
   background:rgba(20,20,25,.48);border-color:rgba(255,255,255,.13)}
 body.sub button.ghost:hover,body.sub nav#tabs button:not(.on):hover{background:rgba(255,62,138,.22)}
-nav#tabs button.on{background:#ff3e8a;color:#fff;border-color:#ff3e8a}
+nav#tabs button.on{background:#d81b6a;color:#fff;border-color:#d81b6a}
 button.yellow{background:#ffd23e;color:#24103d}
 /* Tables stay readable on glass. */
 tr.click:hover{background:rgba(255,62,138,.14)}
@@ -821,7 +821,7 @@ body.sub .cmdk{background:rgba(8,8,11,.97)}
   gap:12px;text-align:left;background:transparent;color:inherit;
   border-radius:12px;padding:11px 12px;min-height:42px}
 .cmdk-item:hover{background:rgba(255,62,138,.18)}
-.cmdk-item.on{background:#ff3e8a}
+.cmdk-item.on{background:#d81b6a}
 .cmdk-item .cmdk-tag{opacity:.65;font-size:12px;flex:none}
 .cmdk-empty{padding:12px}
 .list-filter{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
@@ -836,8 +836,8 @@ body.sub .cmdk{background:rgba(8,8,11,.97)}
 .app-control-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;font-weight:700}
 .settings-menu .app-control button.onoff{display:inline-flex;width:auto;background:transparent;padding:4px 0}
 .settings-menu .app-control button.onoff:hover,.settings-menu .app-control button.onoff:focus{background:transparent}
-.settings-menu .app-control #appControlSaveBtn{background:#ff3e8a;text-align:center;margin-top:10px}
-.settings-menu .app-control #appControlSaveBtn:hover,.settings-menu .app-control #appControlSaveBtn:focus{background:#ff3e8a}
+.settings-menu .app-control #appControlSaveBtn{background:#d81b6a;text-align:center;margin-top:10px}
+.settings-menu .app-control #appControlSaveBtn:hover,.settings-menu .app-control #appControlSaveBtn:focus{background:#d81b6a}
 .app-control-status{margin:8px 0 0;overflow-wrap:anywhere}
 .health-line{display:flex;align-items:center;gap:7px;margin:4px 2px 10px}
 .health-dot{width:10px;height:10px;border-radius:50%;flex:none;background:#e5484d;box-shadow:0 0 0 3px rgba(229,72,77,.18)}
@@ -847,11 +847,11 @@ body.sub .cmdk{background:rgba(8,8,11,.97)}
 /* About > Security (Main Admin only): collapsed categories, old theme. */
 .about-menu-wrap{margin-top:8px}
 #aboutMenuBtn{display:block;width:100%;text-align:left}
-#aboutMenuBtn.on{background:#ff3e8a;border-color:#ff3e8a;color:#fff}
+#aboutMenuBtn.on{background:#d81b6a;border-color:#d81b6a;color:#fff}
 .about-menu{margin-top:8px;padding:6px;background:#1a0d33;border:1px solid #3d2266;border-radius:14px}
 .about-menu button{display:block;width:100%;text-align:left;background:transparent;color:#fff;border-radius:10px}
 .about-menu button:hover,.about-menu button:focus{background:#2a1845}
-.about-menu button.on{background:#ff3e8a;color:#fff}
+.about-menu button.on{background:#d81b6a;color:#fff}
 body.sub .about-menu{background:#050507;border-color:#2c2c36}
 .sec-cat{border:1px solid rgba(255,62,138,.28);border-radius:16px;margin:10px 0;background:rgba(34,17,63,.55);overflow:hidden}
 body.sub .sec-cat{background:rgba(12,12,16,.7);border-color:#2c2c36}
@@ -1115,11 +1115,11 @@ body.sub .log-more summary{color:#ff8fb8}
     font-size:11px;font-weight:700;position:relative}
   body.sub .mnav button{color:#a9a9b8}
   .mnav button svg{width:23px;height:23px;flex:none}
-  .mnav button.on{background:#ff3e8a;color:#fff;
+  .mnav button.on{background:#d81b6a;color:#fff;
     box-shadow:0 8px 20px rgba(255,62,138,.4)}
   .mnav .mbadge{position:absolute;top:4px;right:calc(50% - 22px);
     min-width:19px;height:19px;padding:0 5px;border-radius:99px;
-    background:#e5484d;color:#fff;font-size:11px;font-weight:800;
+    background:#d13438;color:#fff;font-size:11px;font-weight:800;
     display:flex;align-items:center;justify-content:center}
   .mnav .mbadge.hide{display:none}
   /* "More" bottom sheet with every remaining section. */
@@ -1158,11 +1158,11 @@ body.sub .log-more summary{color:#ff8fb8}
   .msheet-grid button svg{width:24px;height:24px;flex:none;
     color:#ffd23e}
   body.sub .msheet-grid button svg{color:#ff3e8a}
-  .msheet-grid button.on{background:#ff3e8a;border-color:#ff3e8a}
+  .msheet-grid button.on{background:#d81b6a;border-color:#d81b6a}
   .msheet-grid button.on svg{color:#fff}
   .msheet-grid .mbadge{position:absolute;top:7px;right:7px;
     min-width:19px;height:19px;padding:0 5px;border-radius:99px;
-    background:#e5484d;color:#fff;font-size:11px;font-weight:800;
+    background:#d13438;color:#fff;font-size:11px;font-weight:800;
     display:flex;align-items:center;justify-content:center}
   .msheet-grid .mbadge.hide{display:none}
   .msheet-offers{margin-top:14px}
@@ -1175,7 +1175,7 @@ body.sub .log-more summary{color:#ff8fb8}
     padding:10px 14px;margin:8px 0;font-size:14px}
   body.sub .msheet-offers button{background:#141419;
     border-color:#26262f}
-  .msheet-offers button.on{background:#ff3e8a;border-color:#ff3e8a}
+  .msheet-offers button.on{background:#d81b6a;border-color:#d81b6a}
   .msheet-offers .offer-menu-meta{opacity:.85;font-size:12px;
     white-space:nowrap}
   @media (prefers-reduced-motion:reduce){
@@ -1904,29 +1904,35 @@ var ic=function(n,c){return '<svg class="ic '+(c||"")+'" data-icon="'+n+'" aria-
 <h1>Billa Billi Match — Admin</h1>
 <p class="muted" id="subTitle">For the admin only. The backend checks again after every login.</p>
 </div>
-<div id="msg"></div>
+<div id="msg" role="status" aria-live="polite"></div>
 
 <section id="login" class="card">
 <h2>Admin Login</h2>
+<form onsubmit="doLogin();return false">
 <label>Email<input id="email" type="email" autocomplete="username" placeholder="admin email"></label>
 <label>Password<input id="password" type="password" autocomplete="current-password" placeholder="password"></label>
-<button id="loginBtn" onclick="doLogin()">Log in</button>
+<button id="loginBtn" type="submit">Log in</button>
+</form>
 <p class="muted small" id="loginNote">Use the same email and password as the Admin Panel in the app.</p>
 <p><a href="#" id="forgotLink" onclick="showForgot();return false">Forgot your password?</a></p>
 <div id="forgotBox" class="hide">
+<form onsubmit="doForgot();return false">
 <h3 id="forgotH">Recover your password</h3>
 <p class="muted small" id="forgotNote">Enter your admin email and a recovery link will be sent to it. Opening the link lets you set a new password.</p>
 <label>Email<input id="forgotEmail" type="email" autocomplete="username" placeholder="admin email"></label>
-<button id="forgotBtn" onclick="doForgot()">Send recovery email</button>
+<button id="forgotBtn" type="submit">Send recovery email</button>
+</form>
 </div>
 </section>
 
 <section id="reset" class="card hide">
+<form onsubmit="doReset();return false">
 <h2 id="resetH">Set a new password</h2>
 <p class="muted small" id="resetNote">You came from the recovery link. Set a new password; the same password will then work in the app and the admin panel.</p>
 <label><span id="resetNewL">New password</span><input id="resetNew" type="password" autocomplete="new-password"></label>
 <label><span id="resetConfirmL">New password again</span><input id="resetConfirm" type="password" autocomplete="new-password"></label>
-<button id="resetBtn" onclick="doReset()">Save new password</button>
+<button id="resetBtn" type="submit">Save new password</button>
+</form>
 </section>
 
 <section id="app" class="hide">
@@ -1956,17 +1962,17 @@ var ic=function(n,c){return '<svg class="ic '+(c||"")+'" data-icon="'+n+'" aria-
 <div id="tab-users" class="hide">
 <div class="card"><h2>Users</h2>
 <div class="row">
-<div style="flex:2;min-width:200px"><input id="q" placeholder="Search name, BBM-1042, email or city"></div>
-<div style="flex:1;min-width:140px"><select id="qGender" onchange="loadUsers()"><option value="">Male + Female</option><option value="billa">Male</option><option value="billi">Female</option></select></div>
-<div style="flex:1;min-width:140px"><select id="qFilter" onchange="loadUsers()"><option value="">All</option><option value="verified">Verified</option><option value="unverified">Unverified</option><option value="premium">Premium</option><option value="banned">Banned</option></select></div>
+<div style="flex:2;min-width:200px"><input id="q" aria-label="Search users by name, BBM code, email or city" placeholder="Search name, BBM-1042, email or city"></div>
+<div style="flex:1;min-width:140px"><select id="qGender" aria-label="Filter by gender" onchange="loadUsers()"><option value="">Male + Female</option><option value="billa">Male</option><option value="billi">Female</option></select></div>
+<div style="flex:1;min-width:140px"><select id="qFilter" aria-label="Filter by status" onchange="loadUsers()"><option value="">All</option><option value="verified">Verified</option><option value="unverified">Unverified</option><option value="premium">Premium</option><option value="banned">Banned</option></select></div>
 <button id="searchBtn" title="Search users with these filters" onclick="loadUsers()"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg> Search</button>
 </div>
 <div id="deepFilters" class="form-grid hide">
-<div><input id="qCity" placeholder="City / area"></div>
-<div><select id="qPremium" onchange="loadUsers()"><option value="">Premium: all</option><option value="yes">Premium only</option><option value="no">Not Premium</option></select></div>
-<div><select id="qVerified" onchange="loadUsers()"><option value="">Verified: all</option><option value="yes">Verified only</option><option value="no">Not verified</option></select></div>
-<div><select id="qBanned" onchange="loadUsers()"><option value="">Banned: all</option><option value="yes">Banned only</option><option value="no">Not banned</option></select></div>
-<div><select id="qVip" onchange="loadUsers()"><option value="">VIP: all</option><option value="yes">VIP only</option><option value="no">Not VIP</option></select></div>
+<div><input id="qCity" aria-label="Filter by city or area" placeholder="City / area"></div>
+<div><select id="qPremium" aria-label="Filter by Premium" onchange="loadUsers()"><option value="">Premium: all</option><option value="yes">Premium only</option><option value="no">Not Premium</option></select></div>
+<div><select id="qVerified" aria-label="Filter by verified" onchange="loadUsers()"><option value="">Verified: all</option><option value="yes">Verified only</option><option value="no">Not verified</option></select></div>
+<div><select id="qBanned" aria-label="Filter by banned" onchange="loadUsers()"><option value="">Banned: all</option><option value="yes">Banned only</option><option value="no">Not banned</option></select></div>
+<div><select id="qVip" aria-label="Filter by VIP" onchange="loadUsers()"><option value="">VIP: all</option><option value="yes">VIP only</option><option value="no">Not VIP</option></select></div>
 </div>
 <div id="usersList"></div></div>
 <div id="userDetail"></div>
@@ -1988,7 +1994,7 @@ var ic=function(n,c){return '<svg class="ic '+(c||"")+'" data-icon="'+n+'" aria-
 </section>
 <div id="cmdkBackdrop" class="cmdk-backdrop hide" onclick="if(event.target===this)closeCmdk()">
 <div class="cmdk" role="dialog" aria-modal="true" aria-label="Quick jump">
-<input id="cmdkInput" placeholder="Jump to a tab, or type a name / BBM code to search users" autocomplete="off" title="Type to filter, Enter to open" oninput="cmdkIndex=0;renderCmdk()" onkeydown="cmdkKey(event)">
+<input id="cmdkInput" aria-label="Search users or jump to a tab" placeholder="Jump to a tab, or type a name / BBM code to search users" autocomplete="off" title="Type to filter, Enter to open" oninput="cmdkIndex=0;renderCmdk()" onkeydown="cmdkKey(event)">
 <div id="cmdkList" class="cmdk-list" role="listbox"></div>
 <p class="muted small" style="margin:8px 2px 0"><svg class="ic sm" aria-hidden="true"><use href="#i-chevron-up"/></svg> <svg class="ic sm" aria-hidden="true"><use href="#i-chevron-down"/></svg> choose · Enter open · Esc close</p>
 </div>
@@ -2724,7 +2730,12 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 });
-function msg(t){ const m=$("msg"); m.style.display="block"; m.textContent=t; }
+function msg(t){ const m=$("msg"); m.style.display="block";
+  /* Errors announce immediately to screen readers; normal notes politely. */
+  const isErr = /^(error|login failed|a reason is required)/i.test(String(t||""));
+  m.setAttribute("role", isErr ? "alert" : "status");
+  m.setAttribute("aria-live", isErr ? "assertive" : "polite");
+  m.textContent=t; }
 function clearMsg(){ $("msg").style.display="none"; }
 async function rpc(name, args){
   if(!adminReady && name !== "admin_me" && name !== "admin_my_profile")
@@ -3049,10 +3060,10 @@ function applyListFilter(tabId){
 }
 function listFilterHtml(tabId, placeholder, options){
   return `<div class="list-filter">
-    <input data-list-search placeholder="${esc(placeholder)}"
+    <input data-list-search aria-label="${esc(placeholder)}" placeholder="${esc(placeholder)}"
       title="Filter this list" oninput="applyListFilter('${tabId}')">`
     + (options
-      ? `<select data-list-tag title="Filter this list"
+      ? `<select data-list-tag aria-label="Filter this list by type" title="Filter this list"
            onchange="applyListFilter('${tabId}')">${options}</select>`
       : "")
     + `</div><p class="muted hide" data-filter-empty>No match for this filter.</p>`;
@@ -3403,7 +3414,7 @@ function financeHtml(f, b){
     ])
     + `<p class="muted small">${esc(f.note || "")}</p>`
     + (myRole === "main" ? `<div class="row">
-        <div style="flex:1;min-width:180px"><label class="small muted">
+        <div style="flex:1;min-width:180px"><label for="playFeePct" class="small muted">
           Play fee % (estimate setting)</label>
           <input id="playFeePct" type="number" min="0" max="50" step="0.5"
             value="${esc(f.play_fee_percent)}"></div>
@@ -4253,13 +4264,15 @@ async function renderUsersPage(){
   const totalPages = usersTotalPages();
   const totalLabel = usersTotalExact
     ? `${usersRows.length} user${usersRows.length === 1 ? "" : "s"}`
-    : `${usersRows.length}+ users`;
+    /* At the 200 cap we cannot know there are more (it may be exactly
+       200), so never claim "200+": say how many are shown. */
+    : `${usersRows.length} users shown`;
   const pager = `<div class="users-pager" aria-label="Users pages">
     <button class="ghost" title="Previous page" onclick="goUsersPage(${usersPage - 1})"${usersPage <= 1 ? " disabled" : ""}>${ic("arrow-back","sm")} Previous</button>
     <span class="users-page-info">Page ${usersPage} of ${totalPages} · ${totalLabel}</span>
     <button title="Next page" onclick="goUsersPage(${usersPage + 1})"${usersPage >= totalPages ? " disabled" : ""}>Next ${ic("arrow-forward","sm")}</button>
     </div>` + (usersTotalExact ? "" :
-    `<p class="muted small users-pager-note">Showing the first ${usersRows.length} users. Search or filter to narrow the list.</p>`);
+    `<p class="muted small users-pager-note">The list stops at ${usersRows.length} users — there may be more. Search or filter to narrow the list.</p>`);
   $("usersList").innerHTML = `<table class="users-table"><tr><th>${t("thPhoto")}</th><th>${t("thUser")}</th><th>${t("thCity")}</th><th>${t("thStatus")}</th><th>${t("thReports")}</th><th>${t("thAccount")}</th><th></th></tr>` +
     pageRows.map(r=>`<tr class="click" tabindex="0" onclick="${canDetail ? `openUser('${aid(r.user_id)}')` : `openUserStory('${aid(r.user_id)}')`}">
       <td class="cell-photo">${urls[r.main_photo_path]?`<img class="ph" alt="" style="width:54px;height:68px" src="${esc(urls[r.main_photo_path])}">`:"—"}</td>
@@ -4280,7 +4293,7 @@ function goUsersPage(page){
   usersPage = next;
   renderUsersPage()
     .then(()=>{ $("usersList").scrollIntoView({behavior:"smooth", block:"start"}); })
-    .catch(()=>{});
+    .catch(e=>{ msg("Error: " + (e && e.message ? e.message : e)); });
 }
 async function loadUsers(){
   applyTabVisibility();
@@ -4310,7 +4323,18 @@ async function loadUsers(){
       rows = rows.concat(batch);
       if(batch.length < 200) break;
       offset += 200;
-      if(offset >= 20000){ exact = false; break; } // safety stop
+      if(offset >= 20000){
+        /* Safety stop — but probe one more row so an exact total of
+           20,000 is not labelled as "more may exist". */
+        const probe = await rpc("admin_users_search_v2", {
+          p_search:likeEsc($("q").value), p_gender:$("qGender").value,
+          p_city:likeEsc($("qCity").value), p_premium:$("qPremium").value,
+          p_verified:$("qVerified").value, p_banned:$("qBanned").value,
+          p_vip:$("qVip").value, p_limit:1, p_offset:offset}) || [];
+        if(loadSeq !== usersLoadSeq) return;
+        exact = probe.length === 0;
+        break;
+      }
     }
   }else{
     rows = await rpc("admin_users_list",{p_search:likeEsc($("q").value),p_gender:$("qGender").value,p_filter:$("qFilter").value}) || [];
@@ -4611,8 +4635,9 @@ async function loadPhotos(){
 }
 async function reviewPhoto(id, approve){
   if(!can("photos")) return;
-  const reason = approve ? null : prompt(t("photoRejectPrompt"),t("photoRejectDefault"));
-  if(!approve && reason===null) return;
+  const reason = approve ? null
+    : (prompt(t("photoRejectPrompt"),t("photoRejectDefault")) || "").trim();
+  if(!approve && !reason){ msg("A reason is required to reject a photo."); return; }
   await rpc("admin_review_photo",{p_photo_id:id,p_approve:approve,p_reason:reason});
   loadPhotos();
 }
@@ -4660,8 +4685,8 @@ async function reviewVerify(id, approve){
   if(!can("verification")) return;
   if(approve){ await rpc("admin_approve_verification",{p_request_id:id}); }
   else{
-    const reason=prompt(t("photoRejectPrompt"),t("verifyRejectDefault"));
-    if(reason===null) return;
+    const reason=(prompt(t("photoRejectPrompt"),t("verifyRejectDefault")) || "").trim();
+    if(!reason){ msg("A reason is required to reject verification."); return; }
     await rpc("admin_reject_verification",{p_request_id:id,p_reason:reason});
   }
   await cleanupSelfies();
@@ -4981,26 +5006,26 @@ function messageOfferHtml(userId, u){
     <p class="muted small">${t("msgOfferNote",
       {name:u.display_name || "—", code:bbmCode(u.bbm_code)})}</p>
     <div class="row">
-      <div style="flex:1;min-width:170px"><label class="small muted">${t("msgOfferKindL")}</label>
+      <div style="flex:1;min-width:170px"><label for="msg-offer-kind" class="small muted">${t("msgOfferKindL")}</label>
         <select id="msg-offer-kind">
           ${can("official") ? `<option value="official">${t("msgOfferKindOfficial")}</option>` : ""}
           ${can("vip") ? `<option value="vip">${t("msgOfferKindVip")}</option>` : ""}
         </select></div>
-      <div style="flex:2;min-width:220px"><label class="small muted">${t("msgOfferTitleL")}</label>
+      <div style="flex:2;min-width:220px"><label for="msg-offer-title" class="small muted">${t("msgOfferTitleL")}</label>
         <input id="msg-offer-title" maxlength="120" placeholder="${esc(t("msgOfferTitlePh"))}"></div>
     </div>
-    <label class="small muted">${t("msgOfferMessageL")}</label>
+    <label for="msg-offer-message" class="small muted">${t("msgOfferMessageL")}</label>
     <textarea id="msg-offer-message" rows="3" maxlength="1000" placeholder="${esc(t("msgOfferMessagePh"))}"></textarea>
-    <label class="small muted">${t("msgOfferTermsL")}</label>
+    <label for="msg-offer-terms" class="small muted">${t("msgOfferTermsL")}</label>
     <textarea id="msg-offer-terms" rows="3" maxlength="2000" placeholder="${esc(t("msgOfferTermsPh"))}"></textarea>
     <div class="row">
-      <div style="flex:1;min-width:150px"><label class="small muted">${t("msgOfferPriceL")}</label>
+      <div style="flex:1;min-width:150px"><label for="msg-offer-price" class="small muted">${t("msgOfferPriceL")}</label>
         <input id="msg-offer-price" type="number" min="0" step="1" placeholder="${esc(t("msgOfferPricePh"))}"></div>
-      <div style="flex:1;min-width:150px"><label class="small muted">${t("msgOfferDaysL")}</label>
+      <div style="flex:1;min-width:150px"><label for="msg-offer-days" class="small muted">${t("msgOfferDaysL")}</label>
         <input id="msg-offer-days" type="number" min="0" max="3650" step="1" placeholder="${esc(t("msgOfferDaysPh"))}"></div>
-      <div style="flex:1;min-width:190px"><label class="small muted">${t("msgOfferStartsL")}</label>
+      <div style="flex:1;min-width:190px"><label for="msg-offer-starts" class="small muted">${t("msgOfferStartsL")}</label>
         <input id="msg-offer-starts" type="datetime-local" value="${ooLocalInput(now)}"></div>
-      <div style="flex:1;min-width:190px"><label class="small muted">${t("msgOfferEndsL")}</label>
+      <div style="flex:1;min-width:190px"><label for="msg-offer-ends" class="small muted">${t("msgOfferEndsL")}</label>
         <input id="msg-offer-ends" type="datetime-local" value="${ooLocalInput(week)}"></div>
     </div>
     <p class="muted small">${t("msgOfferPayNote")}</p>
@@ -5147,19 +5172,21 @@ async function restoreUser(id){
 }
 const inr = n => "₹" + Number(n||0).toLocaleString("en-IN");
 const offPct = o => o.actual_price_inr > o.offer_price_inr
-  ? Math.round((1 - o.offer_price_inr/o.actual_price_inr)*100) + "% OFF" : "";
+  /* Floor, never round up: ₹4 on ₹1,000 is 99% OFF, not "100% OFF".
+     100% shows only when the offer price is really ₹0. */
+  ? Math.floor((1 - o.offer_price_inr/o.actual_price_inr)*100) + "% OFF" : "";
 const daysText = o => Number(o.days) === 0 ? t("lifetimeWord") : esc(o.days) + " " + t("daysWord");
 function offerFields(prefix, o){
   prefix = aid(prefix);
   o = o || {};
   return `<div class="offer-fields">
-    <div class="offer-field"><label class="small muted">${t("offerName")}</label>
+    <div class="offer-field"><label for="${prefix}-name" class="small muted">${t("offerName")}</label>
       <input id="${prefix}-name" value="${esc(o.name||"")}" placeholder="${t("offerNamePh")}"></div>
-    <div class="offer-field"><label class="small muted">${t("offerPrice")}</label>
+    <div class="offer-field"><label for="${prefix}-offer" class="small muted">${t("offerPrice")}</label>
       <input id="${prefix}-offer" type="number" min="0" step="1" value="${esc(o.offer_price_inr ?? "")}" placeholder="${t("offerPricePh")}"></div>
-    <div class="offer-field"><label class="small muted">${t("actualPrice")}</label>
+    <div class="offer-field"><label for="${prefix}-actual" class="small muted">${t("actualPrice")}</label>
       <input id="${prefix}-actual" type="number" min="0" step="1" value="${esc(o.actual_price_inr ?? "")}" placeholder="${t("actualPricePh")}"></div>
-    <div class="offer-field"><label class="small muted">${t("daysLabel")}</label>
+    <div class="offer-field"><label for="${prefix}-days" class="small muted">${t("daysLabel")}</label>
       <input id="${prefix}-days" type="number" min="0" max="3650" step="1" value="${esc(o.days ?? "")}" placeholder="${t("daysPh")}"></div>
   </div>`;
 }
@@ -5318,7 +5345,7 @@ function welcomeCard(welcome, stats){
     <p>${active?t("welcomeNowOn"):t("welcomeNowOff")}</p>
     <p class="muted">${t("welcomeDesc").replaceAll("90 days", days + " days")}</p>
     <div class="offer-fields" style="grid-template-columns:minmax(160px,240px)">
-      <div class="offer-field"><label class="small muted">${t("welcomeDaysLabel")}</label>
+      <div class="offer-field"><label for="welcome-days" class="small muted">${t("welcomeDaysLabel")}</label>
         <input id="welcome-days" type="number" min="1" max="3650" step="1" value="${esc(days)}"></div>
     </div>
     <p class="muted small">${t("welcomeDaysNote")}</p>
@@ -5366,9 +5393,9 @@ function referralCard(ref){
     <p class="muted small">${t("refStats",{p:ref.pending_claims??0,
       r:ref.rewarded_claims??0, d:ref.premium_days_given??0})}</p>
     <div class="row">
-      <div style="flex:1;min-width:140px"><label class="small muted">${t("refDays")}</label>
+      <div style="flex:1;min-width:140px"><label for="ref-days" class="small muted">${t("refDays")}</label>
         <input id="ref-days" type="number" min="1" max="365" step="1" value="${esc(ref.days ?? 5)}"></div>
-      <div style="flex:1;min-width:140px"><label class="small muted">${t("refMax")}</label>
+      <div style="flex:1;min-width:140px"><label for="ref-max" class="small muted">${t("refMax")}</label>
         <input id="ref-max" type="number" min="1" max="1000" step="1" value="${esc(ref.max_claims ?? 10)}"></div>
     </div>
     <div class="row" style="align-items:center">
@@ -5518,28 +5545,28 @@ async function officialSection(){
     list.map(o => o.photo_path).filter(Boolean)).catch(()=>({}));
   const now = new Date(), week = new Date(now.getTime() + 7*24*60*60*1000);
   const form = `<h3>${t("ooNewH")}</h3>
-    <label class="small muted">${t("ooTitleL")}</label>
+    <label for="oo-title" class="small muted">${t("ooTitleL")}</label>
     <input id="oo-title" maxlength="120" placeholder="${esc(t("ooTitlePh"))}">
-    <label class="small muted">${t("ooMessageL")}</label>
+    <label for="oo-message" class="small muted">${t("ooMessageL")}</label>
     <textarea id="oo-message" rows="3" maxlength="1000" placeholder="${esc(t("ooMessagePh"))}"></textarea>
-    <label class="small muted">${t("ooTermsL")}</label>
+    <label for="oo-terms" class="small muted">${t("ooTermsL")}</label>
     <textarea id="oo-terms" rows="3" maxlength="2000" placeholder="${esc(t("ooTermsPh"))}"></textarea>
     <div class="row">
-      <div style="flex:1;min-width:190px"><label class="small muted">${t("ooStartsL")}</label>
+      <div style="flex:1;min-width:190px"><label for="oo-starts" class="small muted">${t("ooStartsL")}</label>
         <input id="oo-starts" type="datetime-local" value="${ooLocalInput(now)}"></div>
-      <div style="flex:1;min-width:190px"><label class="small muted">${t("ooEndsL")}</label>
+      <div style="flex:1;min-width:190px"><label for="oo-ends" class="small muted">${t("ooEndsL")}</label>
         <input id="oo-ends" type="datetime-local" value="${ooLocalInput(week)}"></div>
-      <div style="flex:1;min-width:150px"><label class="small muted">${t("ooDaysL")}</label>
+      <div style="flex:1;min-width:150px"><label for="oo-days" class="small muted">${t("ooDaysL")}</label>
         <input id="oo-days" type="number" min="0" max="3650" step="1" value="0"></div>
-      <div style="flex:1;min-width:150px"><label class="small muted">${t("ooAudienceL")}</label>
+      <div style="flex:1;min-width:150px"><label for="oo-audience" class="small muted">${t("ooAudienceL")}</label>
         <select id="oo-audience">${OO_AUDIENCES.map(a =>
           `<option value="${a[0]}">${t(a[1])}</option>`).join("")}</select></div>
     </div>
     <div class="row">
-      <div style="flex:1;min-width:220px"><label class="small muted">${t("ooPhotoL")}</label>
+      <div style="flex:1;min-width:220px"><label for="oo-photo" class="small muted">${t("ooPhotoL")}</label>
         <input id="oo-photo" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
           onchange="ooPickPhoto(this)"><div id="oo-photo-preview"></div></div>
-      <div style="flex:1;min-width:220px"><label class="small muted">${t("ooAnimL")}</label>
+      <div style="flex:1;min-width:220px"><label for="oo-anim" class="small muted">${t("ooAnimL")}</label>
         <input id="oo-anim" type="file" accept=".json,.svga,application/json"
           onchange="ooPickAnim(this)"><div id="oo-anim-preview"></div></div>
     </div>
@@ -5682,7 +5709,7 @@ function vipSpecialListHtml(){
   return vipSpecialUsers.map(u => `<div class="card" style="margin:8px 0">
     ${vipUserLine(u)}
     <div class="row" style="align-items:flex-end">
-      <div style="flex:1;min-width:150px"><label class="small muted">${t("vipSpecialPriceL")}</label>
+      <div style="flex:1;min-width:150px"><label for="vip-price-${aid(u.user_id)}" class="small muted">${t("vipSpecialPriceL")}</label>
         <input id="vip-price-${aid(u.user_id)}" type="number" min="0" step="1"
           value="${esc(u.price)}" placeholder="${esc(t("vipSpecialPricePh"))}"
           onchange="vipSetSpecialPrice('${aid(u.user_id)}', this.value)"></div>
@@ -5763,66 +5790,66 @@ async function vipSection(){
     <h3>${t("vipOneH")}</h3>
     <p class="muted small">${t("vipOneNote")}</p>
     <div class="row">
-      <div style="flex:1;min-width:170px"><label class="small muted">${t("vipOneBbmL")}</label>
+      <div style="flex:1;min-width:170px"><label for="vip-one-bbm" class="small muted">${t("vipOneBbmL")}</label>
         <input id="vip-one-bbm" placeholder="${esc(t("vipOneBbmPh"))}"></div>
-      <div style="flex:2;min-width:200px"><label class="small muted">${t("vipTitleL")}</label>
+      <div style="flex:2;min-width:200px"><label for="vip-one-title" class="small muted">${t("vipTitleL")}</label>
         <input id="vip-one-title" maxlength="120" placeholder="${esc(t("vipTitlePh"))}"></div>
     </div>
-    <label class="small muted">${t("vipMessageL")}</label>
+    <label for="vip-one-message" class="small muted">${t("vipMessageL")}</label>
     <textarea id="vip-one-message" rows="3" maxlength="1000" placeholder="${esc(t("vipMessagePh"))}"></textarea>
-    <label class="small muted">${t("vipTermsL")}</label>
+    <label for="vip-one-terms" class="small muted">${t("vipTermsL")}</label>
     <textarea id="vip-one-terms" rows="2" maxlength="2000" placeholder="${esc(t("vipTermsPh"))}"></textarea>
     <div class="row">
-      <div style="flex:1;min-width:140px"><label class="small muted">${t("vipPriceL")}</label>
+      <div style="flex:1;min-width:140px"><label for="vip-one-price" class="small muted">${t("vipPriceL")}</label>
         <input id="vip-one-price" type="number" min="0" step="1" placeholder="${esc(t("vipPricePh"))}"></div>
-      <div style="flex:1;min-width:140px"><label class="small muted">${t("vipDaysL")}</label>
+      <div style="flex:1;min-width:140px"><label for="vip-one-days" class="small muted">${t("vipDaysL")}</label>
         <input id="vip-one-days" type="number" min="1" max="3650" step="1" placeholder="${esc(t("vipDaysPh"))}"></div>
-      <div style="flex:1;min-width:190px"><label class="small muted">${t("vipOneClaimByL")}</label>
+      <div style="flex:1;min-width:190px"><label for="vip-one-claimby" class="small muted">${t("vipOneClaimByL")}</label>
         <input id="vip-one-claimby" type="number" min="1" max="3650" step="1" value="365" placeholder="${esc(t("vipOneClaimByPh"))}"></div>
     </div>
     <p class="muted small">${t("vipClaimDayNote")}</p>
     <button id="vip-one-send-btn" class="green" onclick="createVipOfferForOne()">${t("vipOneSendBtn")}</button>
     <h3>${t("vipNewH")}</h3>
-    <label class="small muted">${t("vipTitleL")}</label>
+    <label for="vip-title" class="small muted">${t("vipTitleL")}</label>
     <input id="vip-title" maxlength="120" placeholder="${esc(t("vipTitlePh"))}">
-    <label class="small muted">${t("vipMessageL")}</label>
+    <label for="vip-message" class="small muted">${t("vipMessageL")}</label>
     <textarea id="vip-message" rows="3" maxlength="1000" placeholder="${esc(t("vipMessagePh"))}"></textarea>
-    <label class="small muted">${t("vipTermsL")}</label>
+    <label for="vip-terms" class="small muted">${t("vipTermsL")}</label>
     <textarea id="vip-terms" rows="3" maxlength="2000" placeholder="${esc(t("vipTermsPh"))}"></textarea>
     <div class="row">
-      <div style="flex:1;min-width:150px"><label class="small muted">${t("vipPriceL")}</label>
+      <div style="flex:1;min-width:150px"><label for="vip-price" class="small muted">${t("vipPriceL")}</label>
         <input id="vip-price" type="number" min="0" step="1" placeholder="${esc(t("vipPricePh"))}"></div>
-      <div style="flex:1;min-width:150px"><label class="small muted">${t("vipDaysL")}</label>
+      <div style="flex:1;min-width:150px"><label for="vip-days" class="small muted">${t("vipDaysL")}</label>
         <input id="vip-days" type="number" min="1" max="3650" step="1" placeholder="${esc(t("vipDaysPh"))}"></div>
-      <div style="flex:1;min-width:190px"><label class="small muted">${t("vipStartsL")}</label>
+      <div style="flex:1;min-width:190px"><label for="vip-starts" class="small muted">${t("vipStartsL")}</label>
         <input id="vip-starts" type="datetime-local" value="${ooLocalInput(now)}"></div>
-      <div style="flex:1;min-width:190px"><label class="small muted">${t("vipEndsL")}</label>
+      <div style="flex:1;min-width:190px"><label for="vip-ends" class="small muted">${t("vipEndsL")}</label>
         <input id="vip-ends" type="datetime-local" value="${ooLocalInput(week)}"></div>
     </div>
     <h3>${t("vipAudienceH")}</h3>
     <div class="row">
-      <div style="flex:1;min-width:150px"><label class="small muted">${t("vipGenderL")}</label>
+      <div style="flex:1;min-width:150px"><label for="vip-gender" class="small muted">${t("vipGenderL")}</label>
         <select id="vip-gender">
           <option value="all">${t("vipGenderAll")}</option>
           <option value="billa">Male</option>
           <option value="billi">Female</option>
         </select></div>
-      <div style="flex:1;min-width:150px"><label class="small muted">${t("vipCityL")}</label>
+      <div style="flex:1;min-width:150px"><label for="vip-city" class="small muted">${t("vipCityL")}</label>
         <input id="vip-city" placeholder="${esc(t("vipCityPh"))}"></div>
-      <div style="flex:1;min-width:170px"><label class="small muted">${t("vipPremiumL")}</label>
+      <div style="flex:1;min-width:170px"><label for="vip-premium" class="small muted">${t("vipPremiumL")}</label>
         <select id="vip-premium">
           <option value="all">${t("vipPremiumAll")}</option>
           <option value="premium">${t("vipPremiumYes")}</option>
           <option value="free">${t("vipPremiumNo")}</option>
         </select></div>
-      <div style="flex:1;min-width:190px"><label class="small muted">${t("vipSegmentL")}</label>
+      <div style="flex:1;min-width:190px"><label for="vip-segment" class="small muted">${t("vipSegmentL")}</label>
         <select id="vip-segment">
           <option value="all">${t("vipSegmentAll")}</option>
           <option value="most_purchased">${t("vipSegPurchased")}</option>
           <option value="loyal">${t("vipSegLoyal")}</option>
           <option value="most_referral">${t("vipSegReferral")}</option>
         </select></div>
-      <div style="flex:1;min-width:170px"><label class="small muted">${t("vipLimitL")}</label>
+      <div style="flex:1;min-width:170px"><label for="vip-limit" class="small muted">${t("vipLimitL")}</label>
         <input id="vip-limit" type="number" min="1" step="1" placeholder="${esc(t("vipLimitPh"))}"></div>
     </div>
     <h3>${ic("star")} ${t("vipSpecialH")}</h3>
@@ -5864,12 +5891,12 @@ async function vipSection(){
     <div id="vip-gift-results"></div>
     <div id="vip-gift-selected">${vipGiftSelectedHtml()}</div>
     <div class="row">
-      <div style="flex:1;min-width:140px"><label class="small muted">${t("vipGiftDaysL")}</label>
+      <div style="flex:1;min-width:140px"><label for="vip-gift-days" class="small muted">${t("vipGiftDaysL")}</label>
         <input id="vip-gift-days" type="number" min="1" max="3650" step="1" placeholder="${esc(t("vipGiftDaysPh"))}"></div>
-      <div style="flex:2;min-width:200px"><label class="small muted">${t("vipReasonL")}</label>
+      <div style="flex:2;min-width:200px"><label for="vip-gift-reason" class="small muted">${t("vipReasonL")}</label>
         <input id="vip-gift-reason" maxlength="300" placeholder="${esc(t("vipReasonPh"))}"></div>
     </div>
-    <label class="small muted">${t("vipGiftBbmL")}</label>
+    <label class="small muted" for="vip-gift-bbm">${t("vipGiftBbmL")}</label>
     <div class="row">
       <div style="flex:2;min-width:200px"><input id="vip-gift-bbm" placeholder="${esc(t("vipOneBbmPh"))}"></div>
       <button type="button" class="yellow" onclick="vipGiftByBbm()">${t("vipGiftBbmBtn")}</button>
@@ -6264,11 +6291,11 @@ async function loadPush(){
     <h3>${t("pushBodyL")}</h3>
     <textarea id="pushBody" maxlength="240" rows="3" placeholder="${t("pushBodyPh")}"></textarea>
     <div class="row">
-      <div style="flex:1;min-width:160px"><label class="small muted">${t("pushAudienceL")}</label>
+      <div style="flex:1;min-width:160px"><label for="pushAudience" class="small muted">${t("pushAudienceL")}</label>
         <select id="pushAudience">${aud.map(a=>`<option value="${a[0]}">${t(a[1])}</option>`).join("")}</select></div>
-      <div style="flex:1;min-width:160px"><label class="small muted">${t("pushCityL")}</label>
+      <div style="flex:1;min-width:160px"><label for="pushCity" class="small muted">${t("pushCityL")}</label>
         <input id="pushCity" placeholder="${t("pushCityPh")}"></div>
-      <div style="flex:1;min-width:160px"><label class="small muted">${t("pushScreenL")}</label>
+      <div style="flex:1;min-width:160px"><label for="pushScreen" class="small muted">${t("pushScreenL")}</label>
         <select id="pushScreen">${scr.map(a=>`<option value="${a[0]}">${t(a[1])}</option>`).join("")}</select></div>
     </div>
     <div id="pushPreviewBox" class="muted" style="margin:10px 0"></div>
@@ -6365,14 +6392,14 @@ function catControls(prefix, current, autoId){
     : `catSelectChanged('${prefix}')`;
   const onCustom = autoId
     ? ` oninput="queueSubCategorySave('${aid(autoId)}')" onblur="saveSubCategory('${aid(autoId)}', true)"` : "";
-  return `<div style="flex:1;min-width:180px"><label class="small muted">${t("subCatL")}</label>
+  return `<div style="flex:1;min-width:180px"><label for="${prefix}-cat" class="small muted">${t("subCatL")}</label>
       <select id="${prefix}-cat"${auto} onchange="${onSel}">
         <option value=""${sel===""?" selected":""}>${t("subCatNone")}</option>
         ${SUB_CATS.map(c=>`<option value="${esc(c)}"${sel===c?" selected":""}>${esc(c)}</option>`).join("")}
         <option value="__custom"${sel==="__custom"?" selected":""}>${t("subCatCustom")}</option>
       </select>${autoId ? `<div id="${prefix}-catStatus" class="small muted"></div>` : ""}</div>
     <div id="${prefix}-catCustomWrap" class="${sel==="__custom"?"":"hide"}" style="flex:1;min-width:180px">
-      <label class="small muted">${t("subCatCustomL")}</label>
+      <label for="${prefix}-catCustom" class="small muted">${t("subCatCustomL")}</label>
       <input id="${prefix}-catCustom" maxlength="40" autocomplete="off"${onCustom}
         placeholder="${esc(t("subCatCustomPh"))}" value="${sel==="__custom"?esc(cur):""}"></div>`;
 }
@@ -6453,7 +6480,7 @@ function renderSubAdminDetail(id, scroll){
     <h3>${t("subEditH")}</h3>
     <p class="muted small">${t("subEditNote")}</p>
     ${subNameReady || subCatReady ? `<div class="row" style="align-items:flex-end">
-      ${subNameReady ? `<div style="flex:1;min-width:180px"><label class="small muted">${t("subNameL")}</label>
+      ${subNameReady ? `<div style="flex:1;min-width:180px"><label for="sub-${aid(r.user_id)}-name" class="small muted">${t("subNameL")}</label>
         <input id="sub-${aid(r.user_id)}-name" maxlength="60" autocomplete="off"
           data-saved="${esc(nm)}"
           oninput="queueSubNameSave('${aid(r.user_id)}')" onblur="saveSubName('${aid(r.user_id)}', true)"
@@ -6462,7 +6489,7 @@ function renderSubAdminDetail(id, scroll){
       ${subCatReady ? catControls("sub-"+aid(r.user_id), r.category, aid(r.user_id)) : ""}
     </div>` : ""}
     <div class="row" style="align-items:flex-end">
-      <div style="flex:2;min-width:220px"><label class="small muted">${t("subEmailEditL")}</label>
+      <div style="flex:2;min-width:220px"><label for="sub-${aid(r.user_id)}-email" class="small muted">${t("subEmailEditL")}</label>
         <input id="sub-${aid(r.user_id)}-email" type="email" maxlength="254"
           autocomplete="off" placeholder="sub-admin email"
           value="${esc(r.email)}"></div>
@@ -6532,13 +6559,13 @@ async function loadSubAdmins(){
     <p class="muted small">${t("subAdminsNote")}</p>
     <h3>${t("newSubH")}</h3>
     <div class="row">
-      ${nameReady ? `<div style="flex:1;min-width:180px"><label class="small muted">${t("subNameL")}</label>
+      ${nameReady ? `<div style="flex:1;min-width:180px"><label for="subName" class="small muted">${t("subNameL")}</label>
         <input id="subName" maxlength="60" autocomplete="off" placeholder="${esc(t("subNamePh"))}"></div>` : ""}
-      <div style="flex:2;min-width:200px"><label class="small muted">${t("subEmailL")}</label>
+      <div style="flex:2;min-width:200px"><label for="subEmail" class="small muted">${t("subEmailL")}</label>
         <input id="subEmail" type="email" autocomplete="off" placeholder="sub-admin email"></div>
     </div>
     <div class="row">
-      <div style="flex:1;min-width:180px"><label class="small muted">${t("subPassL")}</label>
+      <div style="flex:1;min-width:180px"><label for="subPass" class="small muted">${t("subPassL")}</label>
         <input id="subPass" type="password" autocomplete="new-password"></div>
       ${catReady ? catControls("newsub","") : ""}
     </div>
@@ -7228,7 +7255,7 @@ if(isRecovery){
   $("login").classList.add("hide");
   $("reset").classList.remove("hide");
 }else{
-  enter().catch(()=>{});
+  enter().catch(e=>{ msg("Error: " + (e && e.message ? e.message : e)); });
 }
 </script>
 
@@ -7417,6 +7444,71 @@ if(isRecovery){
   if(mq.addEventListener) mq.addEventListener("change", sync);
   setInterval(sync, 2000);
   sync();
+})();
+</script>
+
+<script>
+/* Bug fix (2027-01-02): action fail chup-chaap nahi hoga, aur
+   double-click se dusra gift/push/offer nahi jayega.
+   - Har mutating action ek hi guard se guzarta hai: wahi action
+     wahi arguments ke saath pehle se chal raha ho to dusri call
+     wahi chalti hui call ka result leti hai, nayi request nahi bhejti.
+   - Click kiya button jawab aane tak disabled rehta hai.
+   - Fail hone par error #msg mein dikhta hai (sticky + screen-reader
+     alert), chahe action ke andar try/catch ho ya na ho. */
+(function(){
+  var lastBtn = null, lastBtnAt = 0;
+  document.addEventListener("click", function(e){
+    var b = e.target && e.target.closest ? e.target.closest("button") : null;
+    if(b){ lastBtn = b; lastBtnAt = Date.now(); }
+  }, true);
+  function showErr(e){
+    if(e && e.__bbmShown) return;
+    var text = (e && e.message) ? e.message : String(e || "Something went wrong.");
+    try{ msg("Error: " + text); }catch(_){}
+    if(e && typeof e === "object") e.__bbmShown = true;
+  }
+  /* Jo bhi async action bina catch ke fail ho (load/action dono),
+     error dikhao — chup-chaap kuch nahi. */
+  window.addEventListener("unhandledrejection", function(ev){
+    showErr(ev.reason);
+  });
+  var ACTIONS = ["doLogin","doForgot","doReset","doChangePassword",
+    "savePlayFee","createRefundCase","updateRefundCase","saveCampaign",
+    "saveExperiment","setAppConfigKey","saveAppControl","revealEmail",
+    "revealPhone","revokeVerification","grantVerification","giftPremium",
+    "revokePremium","setBan","setDeviceBan","setAllDevicesBan",
+    "setDeviceUsersBan","reviewPhoto","reviewVerify","reportAction",
+    "sendMessageUserOffer","purgeUser","purgeDue","reviewHold",
+    "restoreUser","toggleWelcomeOffer","saveWelcomeDays","toggleReferral",
+    "saveReferral","ooUpload","createOfficialOffer","toggleOfficialOffer",
+    "createVipOffer","createVipOfferForOne","vipGiftByBbm","vipGift",
+    "vipDoRevoke","vipRevokeSelected","vipRevokeUser","saveOffer",
+    "togglePlanOffer","createOffer","setOffer","sendPush","createSubAdmin",
+    "saveSubPerms","saveSubName","saveSubEmail","saveSubCategory",
+    "setSubStatus","banFromAlert","clearCrashes"];
+  ACTIONS.forEach(function(name){
+    var orig = window[name];
+    if(typeof orig !== "function") return;
+    var inFlight = {};
+    window[name] = function(){
+      var key = name + "|" + JSON.stringify(Array.prototype.slice.call(arguments));
+      if(inFlight[key]) return inFlight[key];
+      var btn = (lastBtn && Date.now() - lastBtnAt < 1500 && !lastBtn.disabled)
+        ? lastBtn : null;
+      if(btn) btn.disabled = true;
+      var p;
+      try{ p = Promise.resolve(orig.apply(this, arguments)); }
+      catch(e){ p = Promise.reject(e); }
+      inFlight[key] = p;
+      var done = function(){
+        delete inFlight[key];
+        if(btn && btn.isConnected) btn.disabled = false;
+      };
+      p.then(done, function(e){ done(); showErr(e); });
+      return p;
+    };
+  });
 })();
 </script>
 

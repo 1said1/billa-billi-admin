@@ -949,7 +949,8 @@ footer{margin-top:80px;border-top:1px solid var(--line);padding:40px 0 48px;back
     }
 
     function canAuto() {
-      return onScreen && !document.hidden && !animating && !dragging;
+      /* Reduced motion: no auto-swipe at all (manual swipe still works). */
+      return !reduced && onScreen && !document.hidden && !animating && !dragging;
     }
     function schedule(delay) {
       if (timer) { clearTimeout(timer); timer = null; }
