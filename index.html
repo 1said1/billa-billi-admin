@@ -16,9 +16,15 @@ if(window.top !== window.self){ try{ window.top.location =
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <!-- GitHub Pages cannot set HTTP security headers, so CSP lives in meta.
-     Inline script/style are required by this single-file page; everything
-     else is locked to this site, the two CDNs below and Supabase. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'">
+     'unsafe-inline' script/style cannot be removed yet: this single file
+     has inline script/style blocks, inline onclick-style handlers and
+     style attributes built by templates, and a static page cannot use a
+     secret nonce. Everything else is locked down: default 'none', only
+     the two exact CDN files below may load as scripts, network calls go
+     only to this project's Supabase host, and frames/objects/workers/
+     fonts/manifests are off. img-src keeps https: because some stored
+     photo paths are full https URLs shown as-is. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0 https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js; style-src 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https://dsfyofdyqczhfilecsxt.supabase.co; connect-src https://dsfyofdyqczhfilecsxt.supabase.co wss://dsfyofdyqczhfilecsxt.supabase.co; font-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
 <title>Billa Billi Match — Admin</title>
 <!-- Pinned exact version (same as the app package-lock). No SRI:
      a hash that is not verified against the served file would
@@ -2016,7 +2022,36 @@ const timedAdminFetch = (input, init) => {
   return fetch(input, { ...(init || {}), signal: controller.signal })
     .finally(() => clearTimeout(timer));
 };
+/* Session token storage: a static site has no server cookie, so the
+   token must live in browser storage. Keep it in sessionStorage, not
+   localStorage: it survives a refresh in the same tab, but closing the
+   tab clears it, so a closed panel does not stay logged in on a shared
+   device. The 30-minute idle auto-logout below stays as it is. Any old
+   token left in localStorage by the previous version is removed here,
+   so it cannot linger (the admin logs in once again after this update).
+   If sessionStorage is blocked, fall back to the library default so
+   login still works. detectSessionInUrl stays on for the email
+   password-recovery link. */
+try{
+  Object.keys(localStorage)
+    .filter(k => /^sb-.*-(auth-token|code-verifier)/.test(k))
+    .forEach(k => localStorage.removeItem(k));
+}catch(e){}
+const adminSessionStorage = (() => {
+  try{
+    const s = window.sessionStorage;
+    s.setItem("__bbm_storage_probe", "1");
+    s.removeItem("__bbm_storage_probe");
+    return s;
+  }catch(e){ return undefined; }
+})();
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+  auth: {
+    storage: adminSessionStorage,
+    persistSession: true,
+    autoRefreshToken: true,
+    detectSessionInUrl: true
+  },
   global: { fetch: timedAdminFetch }
 });
 const $ = id => document.getElementById(id);
@@ -2749,7 +2784,9 @@ async function signed(bucket, paths){
   const out={}; const real=(paths||[]).filter(p=>p && !/^https:\/\//.test(p));
   (paths||[]).forEach(p=>{ if(p && /^https:\/\//.test(p)) out[p]=p; });
   if(real.length){
-    const {data} = await sb.storage.from(bucket).createSignedUrls(real, 3600);
+    /* 15 minutes is enough to load the photos on screen; a shorter
+       signed link is worth less if it is copied out of the page. */
+    const {data} = await sb.storage.from(bucket).createSignedUrls(real, 900);
     (data||[]).forEach((s,i)=>{ if(s.signedUrl) out[real[i]]=s.signedUrl; });
   }
   return out;
@@ -5457,20 +5494,91 @@ let ooPhotoUrls = {};
 // login session only (publishable key). Never a secret key.
 let ooPhotoFile = null, ooAnimFile = null, ooAnimFormat = null, ooAnimData = null;
 const ooExt = f => (f.name.split(".").pop() || "").toLowerCase();
+/* Upload checks (browser side; the storage bucket rules stay the real
+   gate). Extension and MIME type are only labels a file can lie about,
+   so the file's first bytes (magic bytes) must match the claimed type,
+   a photo must really decode as an image, and an animation must really
+   be Lottie JSON / SVGA. Checked when the file is picked and again
+   right before upload. */
+const OO_PHOTO_MIME = {jpg:"image/jpeg", jpeg:"image/jpeg",
+  png:"image/png", webp:"image/webp"};
 function ooPhotoOk(f){
-  return f && ["jpg","jpeg","png","webp"].includes(ooExt(f)) &&
-    ["image/jpeg","image/png","image/webp"].includes(f.type) &&
-    f.size <= 5*1024*1024;
+  return !!f && OO_PHOTO_MIME[ooExt(f)] === f.type &&
+    f.size > 0 && f.size <= 5*1024*1024;
 }
 function ooAnimOk(f){
-  return f && ["json","svga"].includes(ooExt(f)) && f.size <= 2*1024*1024;
+  if(!f || f.size <= 0 || f.size > 2*1024*1024) return false;
+  const ext = ooExt(f);
+  if(ext === "json")
+    return ["", "application/json", "text/plain"].includes(f.type);
+  if(ext === "svga")
+    return ["", "application/octet-stream"].includes(f.type);
+  return false;
 }
-function ooPickPhoto(input){
+async function ooValidatePhoto(f){
+  if(!ooPhotoOk(f)) return null;
+  let b;
+  try{ b = new Uint8Array(await f.slice(0, 12).arrayBuffer()); }
+  catch(e){ return null; }
+  const isJpeg = b.length >= 3 && b[0] === 0xff && b[1] === 0xd8 &&
+    b[2] === 0xff;
+  const isPng = b.length >= 8 && b[0] === 0x89 && b[1] === 0x50 &&
+    b[2] === 0x4e && b[3] === 0x47 && b[4] === 0x0d && b[5] === 0x0a &&
+    b[6] === 0x1a && b[7] === 0x0a;
+  const isWebp = b.length >= 12 &&
+    String.fromCharCode(...b.slice(0, 4)) === "RIFF" &&
+    String.fromCharCode(...b.slice(8, 12)) === "WEBP";
+  const kind = isJpeg ? "jpg" : isPng ? "png" : isWebp ? "webp" : null;
+  if(!kind) return null;
+  const ext = ooExt(f);
+  if(ext !== kind && !(kind === "jpg" && ext === "jpeg")) return null;
+  /* Magic bytes alone can be faked onto a non-image; the browser must
+     also decode it as a real image of sane size. */
+  try{
+    if(window.createImageBitmap){
+      const bmp = await createImageBitmap(f);
+      const ok = bmp.width > 0 && bmp.height > 0 &&
+        bmp.width <= 12000 && bmp.height <= 12000;
+      if(bmp.close) bmp.close();
+      if(!ok) return null;
+    }
+  }catch(e){ return null; }
+  return {ext:kind, mime:OO_PHOTO_MIME[kind]};
+}
+async function ooValidateAnim(f){
+  if(!ooAnimOk(f)) return null;
+  const ext = ooExt(f);
+  if(ext === "json"){
+    let data;
+    try{ data = JSON.parse(await f.text()); }catch(e){ return null; }
+    /* A real Lottie file is an object with a non-empty layers list and
+       timing/version fields - not just any JSON. */
+    if(!data || typeof data !== "object" || Array.isArray(data) ||
+       !Array.isArray(data.layers) || !data.layers.length ||
+       (typeof data.fr !== "number" && typeof data.v !== "string"))
+      return null;
+    return {ext:"json", mime:"application/json", data};
+  }
+  /* SVGA is a ZIP package: it must start with the ZIP signature. */
+  let b;
+  try{ b = new Uint8Array(await f.slice(0, 4).arrayBuffer()); }
+  catch(e){ return null; }
+  if(!(b.length >= 4 && b[0] === 0x50 && b[1] === 0x4b &&
+       b[2] === 0x03 && b[3] === 0x04)) return null;
+  return {ext:"svga", mime:"application/octet-stream"};
+}
+let ooPhotoPickSeq = 0, ooAnimPickSeq = 0;
+async function ooPickPhoto(input){
   if(!can("official")) return;
+  const seq = ++ooPhotoPickSeq;
   const f = input.files && input.files[0];
   ooPhotoFile = null; $("oo-photo-preview").innerHTML = "";
   if(!f) return;
-  if(!ooPhotoOk(f)){ msg(t("ooPhotoBad")); input.value = ""; return; }
+  if(!(await ooValidatePhoto(f))){
+    if(seq !== ooPhotoPickSeq) return;
+    msg(t("ooPhotoBad")); input.value = ""; return;
+  }
+  if(seq !== ooPhotoPickSeq) return;
   ooPhotoFile = f; clearMsg();
   $("oo-photo-preview").innerHTML =
     `<img src="${URL.createObjectURL(f)}" alt="" style="width:140px;height:140px;object-fit:cover;border-radius:16px">
@@ -5483,16 +5591,20 @@ function ooClearPhoto(){
 }
 async function ooPickAnim(input){
   if(!can("official")) return;
+  const seq = ++ooAnimPickSeq;
   const f = input.files && input.files[0];
   ooAnimFile = null; ooAnimFormat = null; ooAnimData = null;
   $("oo-anim-preview").innerHTML = "";
   if(!f) return;
-  if(!ooAnimOk(f)){ msg(t("ooAnimBad")); input.value = ""; return; }
-  const format = ooExt(f);
-  if(format === "json"){
-    try{ ooAnimData = JSON.parse(await f.text()); }
-    catch(e){ msg(t("ooAnimJsonBad")); input.value = ""; return; }
+  const checked = await ooValidateAnim(f);
+  if(seq !== ooAnimPickSeq) return;
+  if(!checked){
+    msg(ooExt(f) === "json" && ooAnimOk(f)
+      ? t("ooAnimJsonBad") : t("ooAnimBad"));
+    input.value = ""; return;
   }
+  const format = checked.ext;
+  if(format === "json") ooAnimData = checked.data;
   ooAnimFile = f; ooAnimFormat = format; clearMsg();
   $("oo-anim-preview").innerHTML =
     `<div id="oo-anim-stage" style="width:160px;height:160px"></div>
@@ -5523,11 +5635,17 @@ function ooPlayLottiePreview(){
 }
 async function ooUpload(file, kind){
   if(!can("official")) return null;
+  /* Re-check the actual bytes right before upload, and store the file
+     under the verified extension and content type - never the labels
+     the file arrived with. */
+  const checked = kind === "photo"
+    ? await ooValidatePhoto(file) : await ooValidateAnim(file);
+  if(!checked)
+    throw new Error(t(kind === "photo" ? "ooPhotoBad" : "ooAnimBad"));
   const path = "official/" + kind + "-" + Date.now() + "-" +
-    Math.random().toString(36).slice(2, 10) + "." + ooExt(file);
+    Math.random().toString(36).slice(2, 10) + "." + checked.ext;
   const {error} = await sb.storage.from("official-media")
-    .upload(path, file, {contentType:file.type || "application/octet-stream",
-      upsert:false});
+    .upload(path, file, {contentType:checked.mime, upsert:false});
   if(error) throw error;
   return path;
 }
